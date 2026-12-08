@@ -17,9 +17,9 @@ const { date, title } = Astro.props;
         clip-rule="evenodd"></path>
     </svg>
   </div>
-  <div class="timeline-end md:mb-10">
-    <time class="italic text-4xl lg:text-lg">{date}</time>
-    <div class="text-5xl lg:text-2xl font-extrabold">{title}</div>
+  <div class="timeline-end mb-10">
+    <time class="italic text-base lg:text-lg">{date}</time>
+    <div class="text-xl lg:text-2xl font-extrabold">{title}</div>
     <slot />
   </div>
   <hr />
