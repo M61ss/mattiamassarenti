@@ -2,6 +2,29 @@
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
+import { readFile, rm, writeFile } from "node:fs/promises";
+
+/**
+ * Moves the prerendered knowledge pack (src/pages/assistant/knowledge.json.ts)
+ * next to the Netlify Function, which bundles it, and keeps it off the
+ * published site. Netlify bundles functions after the build command, so the
+ * file is always fresh.
+ * @returns {import("astro").AstroIntegration}
+ */
+function assistantKnowledge() {
+  return {
+    name: "assistant-knowledge",
+    hooks: {
+      "astro:build:done": async ({ dir, logger }) => {
+        const source = new URL("assistant/knowledge.json", dir);
+        const target = new URL("./netlify/functions/assistant/knowledge.generated.json", import.meta.url);
+        await writeFile(target, await readFile(source));
+        await rm(new URL("assistant/", dir), { recursive: true, force: true });
+        logger.info("knowledge pack written to netlify/functions/assistant/knowledge.generated.json");
+      },
+    },
+  };
+}
 
 const SITE_URL = process.env.SITE_URL ?? "https://mattiamassarenti.com";
 
@@ -17,8 +40,9 @@ export default defineConfig({
   integrations: [
     sitemap({
       i18n: { defaultLocale: "en", locales: { en: "en", it: "it" } },
-      filter: (page) => !page.includes("/dev/"),
+      filter: (page) => !page.includes("/dev/") && !page.includes("/assistant/"),
     }),
+    assistantKnowledge(),
   ],
   fonts: [
     {
