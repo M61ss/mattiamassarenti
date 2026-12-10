@@ -4,6 +4,7 @@ import { ClientRouter } from "astro:transitions";
 import Header from "../components/layout/Header.astro";
 import LanguageHint from "../components/layout/LanguageHint.astro";
 import StatusBar from "../components/layout/StatusBar.astro";
+import Assistant from "../components/assistant/Assistant.astro";
 import { alternates, defaultLocale, localeTags, localizePath, locales, useTranslations, type Locale } from "../i18n";
 import { getProfile } from "../lib/content";
 import "../styles/global.css";
@@ -36,7 +37,9 @@ const ogImage = new URL(`/og/${locale}.png`, site).href;
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {alternates(path).map((alt) => <link rel="alternate" hreflang={alt.locale} href={new URL(alt.href, site).href} />)}
+    {alternates(path).map((alt) => (
+      <link rel="alternate" hreflang={alt.locale} href={new URL(alt.href, site).href} />
+    ))}
     <link rel="alternate" hreflang="x-default" href={new URL(localizePath(path, defaultLocale), site).href} />
 
     <meta property="og:type" content={ogType} />
@@ -48,7 +51,11 @@ const ogImage = new URL(`/og/${locale}.png`, site).href;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content={localeTags[locale].og} />
-    {locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={localeTags[l].og} />)}
+    {locales
+      .filter((l) => l !== locale)
+      .map((l) => (
+        <meta property="og:locale:alternate" content={localeTags[l].og} />
+      ))}
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -63,26 +70,37 @@ const ogImage = new URL(`/og/${locale}.png`, site).href;
     <Font cssVariable="--font-mono" />
 
     <script is:inline>
-      // Applied before first paint: no flash when the glow is dialled down.
-      document.documentElement.classList.add("js");
-      try {
-        if (localStorage.getItem("glow") === "low") document.documentElement.dataset.glow = "low";
-      } catch {}
+      // Applied before first paint (no flash when the glow is dialled down) and
+      // again after every client-side navigation, which replaces <html> attributes.
+      if (!window.__rootState) {
+        window.__rootState = () => {
+          const root = document.documentElement;
+          root.classList.add("js");
+          try {
+            if (localStorage.getItem("glow") === "low") root.dataset.glow = "low";
+          } catch {}
+        };
+        document.addEventListener("astro:after-swap", window.__rootState);
+      }
+      window.__rootState();
     </script>
     <ClientRouter />
     <slot name="head" />
   </head>
   <body>
     <div class="backdrop" aria-hidden="true"></div>
-    <a class="skip-link" href="#main">{t.nav.skip}</a>
+    <a class="skip-link" href="#main">
+      {t.nav.skip}
+    </a>
     <Header locale={locale} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <LanguageHint locale={locale} />
-    <StatusBar locale={locale} timeZone={profile.location.timeZone} transition:persist={`status-${locale}`}>
+    <StatusBar locale={locale} timeZone={profile.location.timeZone}>
       <slot name="status" />
     </StatusBar>
+    <Assistant locale={locale} />
   </body>
 </html>
 
@@ -114,8 +132,7 @@ const ogImage = new URL(`/og/${locale}.png`, site).href;
     pointer-events: none;
     background:
       radial-gradient(ellipse 80% 60% at 50% 30%, rgb(11 34 51 / 0.95), transparent 70%),
-      radial-gradient(ellipse 45% 35% at 88% 92%, rgb(255 138 42 / 0.05), transparent 70%),
-      var(--void);
+      radial-gradient(ellipse 45% 35% at 88% 92%, rgb(255 138 42 / 0.05), transparent 70%), var(--void);
   }
   .backdrop::before {
     content: "";

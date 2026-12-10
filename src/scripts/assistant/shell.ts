@@ -1,0 +1,421 @@
+import { navigate } from "astro:transitions/client";
+import { dictionaries, format } from "../../i18n";
+import { isLocale, type Locale } from "../../i18n/config";
+import { ask } from "../../lib/assistant/client";
+import {
+  argumentCandidates,
+  commandArity,
+  runCommand,
+  toPlainText,
+  visibleCommandNames,
+  type Effect,
+  type Line,
+  type Segment,
+} from "../../lib/assistant/commands";
+import type { ShellData } from "../../lib/assistant/data";
+import { fallbackMessage } from "../../lib/assistant/fallback";
+import { linkify } from "../../lib/assistant/linkify";
+import { complete, parseInput } from "../../lib/assistant/parser";
+import type { ChatMessage } from "../../lib/assistant/validate";
+import { limits } from "../../lib/assistant/validate";
+
+type Entry = { kind: "input"; text: string } | { kind: "output"; lines: Line[] };
+
+interface State {
+  open: boolean;
+  greeted: boolean;
+  history: string[];
+  transcript: Entry[];
+  conversation: ChatMessage[];
+}
+
+export interface Shell {
+  open(): void;
+  close(): void;
+  toggle(): void;
+  readonly isOpen: boolean;
+}
+
+const storageKey = "assistant:v1";
+const maxTranscript = 120;
+const maxHistory = 50;
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+const currentLocale = (): Locale => {
+  const lang = document.documentElement.lang;
+  return isLocale(lang) ? lang : "en";
+};
+
+function loadState(): State {
+  const empty: State = {
+    open: false,
+    greeted: false,
+    history: [],
+    transcript: [],
+    conversation: [],
+  };
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "null") as Partial<State> | null;
+    return saved ? { ...empty, ...saved } : empty;
+  } catch {
+    return empty;
+  }
+}
+
+export function createShell(root: HTMLElement): Shell {
+  const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const launcher = $<HTMLButtonElement>("[data-launcher]");
+  const panel = $<HTMLElement>("[data-panel]");
+  const screen = $<HTMLElement>("[data-screen]");
+  const log = $<HTMLElement>("[data-log]");
+  const form = $<HTMLFormElement>("[data-form]");
+  const input = $<HTMLInputElement>("[data-input]");
+  const live = $<HTMLElement>("[data-live]");
+  const data = JSON.parse($<HTMLScriptElement>("[data-shell-data]").textContent ?? "{}") as ShellData;
+
+  const state = loadState();
+  let historyIndex = state.history.length;
+  let draft = "";
+  let busy = false;
+  let skipTyping = false;
+
+  const save = () => {
+    state.transcript = state.transcript.slice(-maxTranscript);
+    state.history = state.history.slice(-maxHistory);
+    state.conversation = state.conversation.slice(-limits.maxMessages);
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(state));
+    } catch {
+      // Storage full or disabled: the shell still works for this page.
+    }
+  };
+
+  /* ---------- labels follow the page language ---------- */
+
+  function applyLabels() {
+    const t = dictionaries[currentLocale()].assistant;
+    root.querySelectorAll<HTMLElement>("[data-label]").forEach((el) => {
+      const key = el.dataset.label as keyof typeof t;
+      el.textContent = t[key];
+    });
+    launcher.setAttribute("aria-label", t.launcher);
+    root.querySelector("[data-close]")?.setAttribute("aria-label", t.close);
+    input.setAttribute("aria-label", t.inputLabel);
+    input.placeholder = t.placeholder;
+  }
+
+  /* ---------- rendering ---------- */
+
+  function segmentElement(segment: Segment): HTMLElement {
+    if (segment.href) {
+      const link = document.createElement("a");
+      link.href = segment.href;
+      if (/^https?:/.test(segment.href) && new URL(segment.href).origin !== location.origin) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      if (segment.tone) link.dataset.tone = segment.tone;
+      return link;
+    }
+    const span = document.createElement("span");
+    if (segment.tone) span.dataset.tone = segment.tone;
+    return span;
+  }
+
+  const scrollToEnd = () => {
+    screen.scrollTop = screen.scrollHeight;
+  };
+
+  function appendInput(text: string) {
+    const item = document.createElement("li");
+    item.className = "entry entry-input";
+    const prompt = document.createElement("span");
+    prompt.className = "prompt";
+    prompt.setAttribute("aria-hidden", "true");
+    prompt.textContent = dictionaries[currentLocale()].shell.prompt;
+    const value = document.createElement("span");
+    value.textContent = text;
+    item.append(prompt, " ", value);
+    log.append(item);
+    scrollToEnd();
+  }
+
+  /** Render output lines, typing them out unless motion is reduced. */
+  async function appendOutput(lines: Line[], item = document.createElement("li"), animate = true) {
+    item.className = "entry entry-output";
+    item.replaceChildren();
+    if (!item.isConnected) log.append(item);
+    const targets: { node: Text; text: string }[] = [];
+    for (const segments of lines) {
+      const row = document.createElement("div");
+      row.className = "line";
+      for (const segment of segments) {
+        const el = segmentElement(segment);
+        const node = document.createTextNode(animate ? "" : segment.text);
+        el.append(node);
+        row.append(el);
+        targets.push({ node, text: segment.text });
+      }
+      item.append(row);
+    }
+    scrollToEnd();
+    if (!animate || reducedMotion()) {
+      targets.forEach((target) => (target.node.data = target.text));
+      return;
+    }
+    const total = targets.reduce((sum, target) => sum + target.text.length, 0);
+    const perFrame = Math.max(3, Math.ceil(total / 40));
+    for (const target of targets) {
+      for (let i = 0; i < target.text.length; i += perFrame) {
+        if (skipTyping) break;
+        target.node.data = target.text.slice(0, i + perFrame);
+        scrollToEnd();
+        await frame();
+      }
+      target.node.data = target.text;
+    }
+    scrollToEnd();
+  }
+
+  function announce(text: string) {
+    live.textContent = "";
+    // A fresh text node on the next frame makes screen readers read it again.
+    requestAnimationFrame(() => (live.textContent = text));
+  }
+
+  async function output(lines: Line[]) {
+    state.transcript.push({ kind: "output", lines });
+    save();
+    announce(toPlainText(lines));
+    await appendOutput(lines);
+  }
+
+  function restoreTranscript() {
+    log.replaceChildren();
+    for (const entry of state.transcript) {
+      if (entry.kind === "input") appendInput(entry.text);
+      else void appendOutput(entry.lines, undefined, false);
+    }
+  }
+
+  function greet() {
+    if (state.greeted) return;
+    state.greeted = true;
+    const s = dictionaries[currentLocale()].shell;
+    const hour = new Date().getHours();
+    const daypart =
+      hour >= 5 && hour < 12 ? "morning" : hour < 18 && hour >= 12 ? "afternoon" : hour >= 18 ? "evening" : "night";
+    void output([
+      [
+        {
+          text: format(s.greeting, { daypart: s.dayparts[daypart] }),
+          tone: "accent",
+        },
+      ],
+      [{ text: s.intro, tone: "muted" }],
+    ]);
+  }
+
+  /* ---------- effects ---------- */
+
+  function applyEffect(effect: Effect) {
+    switch (effect.type) {
+      case "clear":
+        state.transcript = [];
+        log.replaceChildren();
+        save();
+        break;
+      case "navigate":
+        void navigate(effect.path);
+        break;
+      case "locale":
+        try {
+          localStorage.setItem("preferred-locale", effect.locale);
+        } catch {
+          // Preference not stored; the switch still happens.
+        }
+        void navigate(effect.path);
+        break;
+      case "glow":
+        try {
+          localStorage.setItem("glow", effect.value);
+        } catch {
+          // Not persisted; applies to this page.
+        }
+        if (effect.value === "low") document.documentElement.dataset.glow = "low";
+        else delete document.documentElement.dataset.glow;
+        break;
+    }
+  }
+
+  /* ---------- input handling ---------- */
+
+  async function askModel(question: string) {
+    const locale = currentLocale();
+    const s = dictionaries[locale].shell;
+    const item = document.createElement("li");
+    item.className = "entry entry-output";
+    const thinking = document.createElement("span");
+    thinking.className = "thinking";
+    thinking.textContent = s.thinking;
+    const answer = document.createElement("span");
+    answer.className = "answer";
+    const text = document.createTextNode("");
+    answer.append(text);
+    item.append(thinking, answer);
+    log.append(item);
+    scrollToEnd();
+    log.setAttribute("aria-busy", "true");
+
+    state.conversation.push({ role: "user", content: question });
+    const outcome = await ask({
+      locale,
+      messages: state.conversation,
+      onText: (chunk) => {
+        thinking.remove();
+        text.data += chunk;
+        scrollToEnd();
+      },
+    });
+    log.removeAttribute("aria-busy");
+
+    let reply = outcome.text.trim();
+    if (outcome.ok) {
+      state.conversation.push({ role: "assistant", content: reply });
+    } else {
+      state.conversation.pop();
+      reply = [reply, fallbackMessage(locale, outcome.reason)].filter(Boolean).join("\n\n");
+    }
+    const lines = reply.split("\n").map((row) => (row ? linkify(row) : [{ text: " " }]));
+    if (!outcome.ok)
+      lines[lines.length - 1] = lines[lines.length - 1].map((segment) => ({
+        ...segment,
+        tone: "alert" as const,
+      }));
+    state.transcript.push({ kind: "output", lines });
+    save();
+    await appendOutput(lines, item, false);
+    announce(reply);
+  }
+
+  async function submit(raw: string) {
+    const text = raw.trim();
+    const parsed = parseInput(text, commandArity);
+    if (parsed.kind === "empty") return;
+    state.history.push(text);
+    historyIndex = state.history.length;
+    draft = "";
+    state.transcript.push({ kind: "input", text });
+    save();
+    appendInput(text);
+
+    if (parsed.kind === "question") {
+      await askModel(parsed.text);
+      return;
+    }
+    const result = runCommand(parsed.name, parsed.args, {
+      locale: currentLocale(),
+      data,
+      history: state.history.slice(0, -1),
+      glow: document.documentElement.dataset.glow === "low" ? "low" : "full",
+      now: new Date(),
+      pathname: location.pathname,
+    });
+    if (result.effect?.type === "clear") {
+      applyEffect(result.effect);
+      return;
+    }
+    await output(result.lines);
+    if (result.effect) applyEffect(result.effect);
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (busy) {
+      skipTyping = true;
+      return;
+    }
+    const value = input.value;
+    input.value = "";
+    busy = true;
+    skipTyping = false;
+    void submit(value).finally(() => {
+      busy = false;
+      skipTyping = false;
+    });
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp" && state.history.length > 0) {
+      event.preventDefault();
+      if (historyIndex === state.history.length) draft = input.value;
+      historyIndex = Math.max(0, historyIndex - 1);
+      input.value = state.history[historyIndex];
+    } else if (event.key === "ArrowDown" && historyIndex < state.history.length) {
+      event.preventDefault();
+      historyIndex += 1;
+      input.value = historyIndex === state.history.length ? draft : state.history[historyIndex];
+    } else if (event.key === "Tab" && input.value.trim() && !event.shiftKey) {
+      // Tab completes only when there is something to complete, so keyboard
+      // users can still tab out of an empty prompt.
+      event.preventDefault();
+      const result = complete(input.value, visibleCommandNames, (command) => argumentCandidates(command, data));
+      if (result.value !== input.value) input.value = result.value;
+      else if (result.options.length > 1) {
+        void appendOutput([[{ text: result.options.join("   "), tone: "muted" }]], undefined, false);
+      }
+    }
+  });
+
+  panel.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+  });
+  root.querySelector("[data-close]")?.addEventListener("click", () => close());
+  screen.addEventListener("click", (event) => {
+    // Clicking the screen focuses the prompt, as in a real terminal, unless
+    // the visitor is selecting text or following a link.
+    if ((event.target as HTMLElement).closest("a") || window.getSelection()?.toString()) return;
+    input.focus({ preventScroll: true });
+  });
+
+  /* ---------- open / close ---------- */
+
+  function open(focus = true) {
+    panel.hidden = false;
+    root.classList.add("is-open");
+    launcher.setAttribute("aria-expanded", "true");
+    state.open = true;
+    save();
+    greet();
+    scrollToEnd();
+    if (focus) input.focus({ preventScroll: true });
+  }
+
+  function close() {
+    const hadFocus = panel.contains(document.activeElement);
+    panel.hidden = true;
+    root.classList.remove("is-open");
+    launcher.setAttribute("aria-expanded", "false");
+    state.open = false;
+    save();
+    if (hadFocus) launcher.focus({ preventScroll: true });
+  }
+
+  applyLabels();
+  restoreTranscript();
+  if (state.open) open(false);
+  document.addEventListener("astro:after-swap", applyLabels);
+
+  return {
+    open: () => open(),
+    close,
+    toggle: () => (panel.hidden ? open() : close()),
+    get isOpen() {
+      return !panel.hidden;
+    },
+  };
+}

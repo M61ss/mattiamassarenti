@@ -1,0 +1,433 @@
+---
+import { useTranslations, type Locale } from "../../i18n";
+import { toShellData } from "../../lib/assistant/data";
+import { getAssistantData } from "../../lib/assistant/source";
+import { limits } from "../../lib/assistant/validate";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const data = toShellData(await getAssistantData(Astro.site));
+// Escape "<" so the JSON can never close the script element early.
+const json = JSON.stringify(data).replace(/</g, "\\u003c");
+---
+
+<div id="assistant" class="assistant js-only" transition:persist="assistant">
+  <script type="application/json" data-shell-data set:html={json} />
+  <button
+    class="launcher"
+    type="button"
+    data-launcher
+    aria-expanded="false"
+    aria-controls="assistant-panel"
+    aria-label={t.assistant.launcher}
+  >
+    <svg class="launcher-glyph" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25Z" fill="none" stroke="currentColor" stroke-width="1.4" />
+      <path
+        d="m10.5 12.5 4 3.5-4 3.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path d="M16.5 20h5" stroke="var(--amber)" stroke-width="1.8" stroke-linecap="round" />
+    </svg>
+    <span class="launcher-name">{t.assistant.name}</span>
+    <kbd class="launcher-key" aria-hidden="true">
+      `
+    </kbd>
+  </button>
+
+  <section
+    id="assistant-panel"
+    class="panel brackets"
+    data-panel
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="assistant-title"
+    hidden
+  >
+    <header class="panel-head">
+      <span class="status-dot" aria-hidden="true"></span>
+      <h2 id="assistant-title" class="panel-title" data-label="title">
+        {t.assistant.title}
+      </h2>
+      <span class="micro panel-keys" aria-hidden="true">
+        ` · Ctrl K · Esc
+      </span>
+      <button class="close" type="button" data-close aria-label={t.assistant.close}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="screen" data-screen>
+      <ol class="log" data-log></ol>
+    </div>
+
+    <form class="prompt-row" data-form autocomplete="off">
+      <span class="prompt" aria-hidden="true">
+        guest@massarenti:~$
+      </span>
+      <input
+        class="input"
+        data-input
+        type="text"
+        name="command"
+        maxlength={limits.maxInputChars}
+        spellcheck="false"
+        autocapitalize="off"
+        autocorrect="off"
+        enterkeyhint="send"
+        aria-label={t.assistant.inputLabel}
+        placeholder={t.assistant.placeholder}
+      />
+    </form>
+    <p class="disclaimer" data-label="disclaimer">
+      {t.assistant.disclaimer}
+    </p>
+    <div class="sr-only" aria-live="polite" aria-atomic="true" data-live></div>
+  </section>
+</div>
+
+<script>
+  import type { Shell } from "../../scripts/assistant/shell";
+
+  const root = document.getElementById("assistant");
+  if (root) {
+    let shell: Promise<Shell> | undefined;
+    const load = () => (shell ??= import("../../scripts/assistant/shell").then((m) => m.createShell(root)));
+    const isEditable = (el: Element | null) =>
+      el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+
+    document.addEventListener("keydown", (event) => {
+      const { key, ctrlKey, metaKey, altKey } = event;
+      if ((ctrlKey || metaKey) && !altKey && key.toLowerCase() === "k") {
+        event.preventDefault();
+        void load().then((s) => s.toggle());
+      } else if (key === "`" && !ctrlKey && !metaKey && !altKey && !isEditable(document.activeElement)) {
+        event.preventDefault();
+        void load().then((s) => s.toggle());
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      const target = event.target as Element | null;
+      if (target?.closest("[data-launcher]")) void load().then((s) => s.toggle());
+      else if (target?.closest("[data-open-assistant]")) void load().then((s) => s.open());
+    });
+
+    // Reopen straight away if the terminal was open before a reload;
+    // otherwise warm the module up when the browser is idle.
+    let wasOpen = false;
+    try {
+      wasOpen = JSON.parse(sessionStorage.getItem("assistant:v1") ?? "null")?.open === true;
+    } catch {
+      wasOpen = false;
+    }
+    if (wasOpen) void load();
+    else if ("requestIdleCallback" in window) requestIdleCallback(() => void load(), { timeout: 5000 });
+    else setTimeout(() => void load(), 3000);
+  }
+</script>
+
+<style>
+  .launcher {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: calc(var(--statusbar-h) + 0.9rem + env(safe-area-inset-bottom));
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.5rem 0.8rem 0.5rem 0.6rem;
+    border: 1px solid var(--glass-edge);
+    background: rgb(4 14 22 / 0.82);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    color: var(--cyan);
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    box-shadow: var(--glow-1);
+    clip-path: polygon(0.6rem 0, 100% 0, 100% calc(100% - 0.6rem), calc(100% - 0.6rem) 100%, 0 100%, 0 0.6rem);
+    transition:
+      color var(--t-fast, 160ms) ease,
+      background-color var(--t-fast, 160ms) ease;
+    cursor: pointer;
+  }
+  .launcher:hover {
+    color: var(--ice);
+    background: rgb(11 34 51 / 0.9);
+  }
+  .launcher-glyph {
+    width: 1.6rem;
+    height: 1.6rem;
+    filter: var(--glow-filter);
+  }
+  .launcher-key {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--cyan-dim);
+    border: 1px solid var(--grid);
+    padding: 0 0.35rem;
+  }
+  .assistant.is-open .launcher {
+    color: var(--amber);
+  }
+
+  .panel {
+    --c: var(--cyan);
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: calc(var(--statusbar-h) + 4.4rem + env(safe-area-inset-bottom));
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    width: min(36rem, calc(100vw - 2rem));
+    height: min(32rem, calc(100dvh - var(--statusbar-h) - var(--header-h) - 6rem));
+    background-color: rgb(3 10 17 / 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--glass-edge);
+    box-shadow:
+      var(--glow-2),
+      0 1.5rem 4rem rgb(0 0 0 / 0.55);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    animation: panel-in 260ms var(--ease-out) both;
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  .panel::before {
+    /* Faint scanlines over the glass. */
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgb(155 231 255 / 0.025) 0 1px, transparent 1px 3px);
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.98);
+      filter: brightness(1.8);
+    }
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.6rem 0.55rem 0.9rem;
+    border-bottom: 1px solid var(--grid);
+  }
+  .status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: var(--glow-amber);
+  }
+  .panel-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ice);
+  }
+  .panel-keys {
+    margin-left: auto;
+    color: var(--cyan-dim);
+  }
+  .close {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--ice);
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .close:hover {
+    border-color: var(--grid);
+    color: var(--core);
+  }
+  .close svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .screen {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem 0.9rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--grid) transparent;
+  }
+  .log {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ice);
+  }
+  .log :global(.entry) {
+    margin-bottom: 0.6rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .log :global(.entry-input) {
+    color: var(--core);
+  }
+  .log :global(.prompt),
+  .prompt {
+    color: var(--cyan);
+    text-shadow: var(--glow-text);
+  }
+  .log :global([data-tone="muted"]) {
+    color: var(--cyan-dim);
+  }
+  .log :global([data-tone="accent"]) {
+    color: var(--cyan);
+    text-shadow: var(--glow-text);
+  }
+  .log :global([data-tone="amber"]) {
+    color: var(--amber);
+  }
+  .log :global([data-tone="alert"]) {
+    color: #ff8f99;
+  }
+  .log :global(a) {
+    color: var(--cyan);
+    text-decoration: underline;
+    text-decoration-color: rgb(79 210 255 / 0.4);
+    text-underline-offset: 0.2em;
+  }
+  .log :global(a:hover) {
+    color: var(--core);
+    text-decoration-color: currentColor;
+  }
+  .log :global(.thinking) {
+    color: var(--cyan-dim);
+  }
+  .log :global(.thinking)::after {
+    content: "";
+    display: inline-block;
+    width: 1.5em;
+    text-align: left;
+    animation: dots 1.2s steps(4, end) infinite;
+  }
+  @keyframes dots {
+    0% {
+      content: "";
+    }
+    25% {
+      content: ".";
+    }
+    50% {
+      content: "..";
+    }
+    75% {
+      content: "...";
+    }
+  }
+
+  .prompt-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.9rem;
+    border-top: 1px solid var(--grid);
+    background: rgb(2 7 13 / 0.6);
+  }
+  .prompt {
+    flex: none;
+  }
+  .input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    color: var(--core);
+    font: inherit;
+    caret-color: var(--amber);
+    outline: none;
+  }
+  .input:focus-visible {
+    /* The whole prompt row shows focus instead. */
+    outline: none;
+    box-shadow: none;
+  }
+  .input::placeholder {
+    color: var(--cyan-dim);
+    opacity: 1;
+  }
+  .prompt-row:focus-within {
+    box-shadow:
+      inset 0 0 0 1px var(--amber),
+      inset 0 0 18px rgb(255 179 71 / 0.12);
+  }
+  .disclaimer {
+    margin: 0;
+    padding: 0.35rem 0.9rem 0.5rem;
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    color: var(--cyan-dim);
+  }
+
+  @media (max-width: 640px) {
+    .launcher {
+      padding: 0.45rem;
+    }
+    .launcher-name,
+    .launcher-key,
+    .panel-keys {
+      display: none;
+    }
+    .panel {
+      inset-inline: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: min(78dvh, 36rem);
+      padding-bottom: env(safe-area-inset-bottom);
+      border-inline: 0;
+      border-bottom: 0;
+      animation-name: sheet-in;
+    }
+    .assistant.is-open .launcher {
+      display: none;
+    }
+    .input {
+      font-size: 16px; /* prevents zoom on focus in iOS Safari */
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel {
+      animation: none;
+    }
+    .log :global(.thinking)::after {
+      animation: none;
+      content: "...";
+    }
+  }
+</style>
