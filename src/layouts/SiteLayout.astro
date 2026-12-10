@@ -5,6 +5,7 @@ import Header from "../components/layout/Header.astro";
 import LanguageHint from "../components/layout/LanguageHint.astro";
 import StatusBar from "../components/layout/StatusBar.astro";
 import Assistant from "../components/assistant/Assistant.astro";
+import BootSequence from "../components/layout/BootSequence.astro";
 import { alternates, defaultLocale, localeTags, localizePath, locales, useTranslations, type Locale } from "../i18n";
 import { getProfile } from "../lib/content";
 import "../styles/global.css";
@@ -18,9 +19,11 @@ interface Props {
   /** Locale-neutral path of this page, e.g. "/about". */
   path: string;
   ogType?: "website" | "article" | "profile";
+  /** Keep the page out of search results (404). */
+  noindex?: boolean;
 }
 
-const { locale, title, fullTitle = false, description, path, ogType = "website" } = Astro.props;
+const { locale, title, fullTitle = false, description, path, ogType = "website", noindex = false } = Astro.props;
 const t = useTranslations(locale);
 const profile = await getProfile();
 const site = Astro.site ?? new URL("https://mattiamassarenti.com");
@@ -36,11 +39,13 @@ const ogImage = new URL(`/og/${locale}.png`, site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {alternates(path).map((alt) => (
-      <link rel="alternate" hreflang={alt.locale} href={new URL(alt.href, site).href} />
-    ))}
-    <link rel="alternate" hreflang="x-default" href={new URL(localizePath(path, defaultLocale), site).href} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex &&
+      alternates(path).map((alt) => <link rel="alternate" hreflang={alt.locale} href={new URL(alt.href, site).href} />)}
+    {!noindex && (
+      <link rel="alternate" hreflang="x-default" href={new URL(localizePath(path, defaultLocale), site).href} />
+    )}
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={t.meta.siteName} />
@@ -83,6 +88,13 @@ const ogImage = new URL(`/og/${locale}.png`, site).href;
         document.addEventListener("astro:after-swap", window.__rootState);
       }
       window.__rootState();
+      // Boot sequence: first page of a session only, never with reduced motion.
+      try {
+        if (!sessionStorage.getItem("booted") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          document.documentElement.classList.add("booting");
+        }
+        sessionStorage.setItem("booted", "1");
+      } catch {}
     </script>
     <ClientRouter />
     <slot name="head" />
@@ -101,6 +113,7 @@ const ogImage = new URL(`/og/${locale}.png`, site).href;
       <slot name="status" />
     </StatusBar>
     <Assistant locale={locale} />
+    <BootSequence locale={locale} />
   </body>
 </html>
 

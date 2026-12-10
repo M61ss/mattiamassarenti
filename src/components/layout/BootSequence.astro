@@ -1,0 +1,161 @@
+---
+import { useTranslations, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const lines = [t.boot.lines.power, t.boot.lines.memory, t.boot.lines.optics, t.boot.lines.locale];
+---
+
+<!--
+  Shown once per browser session, before first paint, only when the inline
+  script in SiteLayout adds `booting` to <html> (never without JavaScript and
+  never with reduced motion). Fixed and on top, so nothing underneath moves.
+  A CSS animation removes it after 2.2 s even if the script below never runs.
+-->
+<div class="boot" aria-hidden="true">
+  <div class="boot-core">
+    <svg class="boot-ring" viewBox="-60 -60 120 120">
+      <circle r="52" fill="none" stroke="var(--grid)" stroke-width="1"></circle>
+      <circle class="boot-arc" r="52" fill="none" stroke="var(--cyan)" stroke-width="2" pathLength="100"></circle>
+      <circle r="40" fill="none" stroke="var(--cyan-dim)" stroke-width="1" stroke-dasharray="2 4"></circle>
+      <path d="M0 -24 20.8 -12v24L0 24l-20.8-12v-24Z" fill="none" stroke="var(--amber)" stroke-width="1.5"></path>
+    </svg>
+    <ol class="boot-lines">
+      {lines.map((line, index) => (
+        <li style={`--i:${index}`}>{line}</li>
+      ))}
+      <li class="boot-ready" style={`--i:${lines.length}`}>
+        {t.boot.lines.ready}
+      </li>
+    </ol>
+    <div class="boot-bar">
+      <span></span>
+    </div>
+    <p class="boot-skip">{t.boot.skip}</p>
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement;
+  if (root.classList.contains("booting")) {
+    let timer = 0;
+    const finish = () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("keydown", finish, true);
+      window.removeEventListener("pointerdown", finish, true);
+      root.classList.add("boot-done");
+      window.setTimeout(() => root.classList.remove("booting", "boot-done"), 320);
+    };
+    timer = window.setTimeout(finish, 2200);
+    window.addEventListener("keydown", finish, true);
+    window.addEventListener("pointerdown", finish, true);
+  }
+</script>
+
+<style>
+  .boot {
+    display: none;
+  }
+  :global(html.booting) .boot {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse 60% 50% at 50% 45%, rgb(11 34 51 / 0.9), transparent 70%), var(--void);
+    animation: boot-out 300ms ease 2.2s forwards;
+  }
+  :global(html.boot-done) .boot {
+    animation: boot-out 300ms ease forwards;
+  }
+  .boot-core {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    width: min(26rem, 86vw);
+  }
+  .boot-ring {
+    width: 7.5rem;
+    height: 7.5rem;
+    filter: var(--glow-filter);
+    animation: hud-spin 6s linear infinite;
+  }
+  .boot-arc {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    transform: rotate(-90deg);
+    animation: boot-arc 1.9s var(--ease-out) forwards;
+  }
+  .boot-lines {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ice);
+    white-space: pre;
+  }
+  .boot-lines li {
+    opacity: 0;
+    animation: boot-line 1ms linear forwards;
+    animation-delay: calc(0.2s + var(--i) * 0.34s);
+  }
+  .boot-ready {
+    margin-top: 0.4rem;
+    color: var(--amber);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: normal;
+  }
+  .boot-bar {
+    width: 100%;
+    height: 2px;
+    background: var(--grid);
+  }
+  .boot-bar span {
+    display: block;
+    height: 100%;
+    background: var(--cyan);
+    box-shadow: var(--glow-1);
+    transform-origin: left;
+    transform: scaleX(0);
+    animation: boot-bar 1.9s var(--ease-out) forwards;
+  }
+  .boot-skip {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan-dim);
+  }
+  @keyframes boot-line {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes boot-arc {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes boot-bar {
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes boot-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+</style>
