@@ -119,6 +119,35 @@ test("goto from the docked terminal navigates and keeps it open", async ({ page 
   await expect(page.locator("[data-assistant-dock]")).toHaveCount(0);
 });
 
+test("on phones the terminal is a dialog that stays above the keyboard", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only");
+  await page.goto("/about");
+  const input = await openShell(page);
+  const panel = page.locator("[data-panel]");
+  await expect(panel).toHaveAttribute("aria-modal", "true");
+  await expect(page.locator("main")).toHaveJSProperty("inert", true);
+  const layoutHeight = await page.evaluate(() => window.innerHeight);
+  const keyboard = Math.round(layoutHeight * 0.5);
+  // Fake an on-screen keyboard: browsers report it by shrinking the visual viewport.
+  await page.evaluate((visibleHeight) => {
+    const visual = window.visualViewport!;
+    Object.defineProperty(visual, "height", { configurable: true, get: () => visibleHeight });
+    Object.defineProperty(visual, "offsetTop", { configurable: true, get: () => 0 });
+    visual.dispatchEvent(new Event("resize"));
+  }, layoutHeight - keyboard);
+  await expect(panel).toHaveClass(/has-keyboard/);
+  await expect.poll(() => panel.evaluate((el) => el.getAnimations().length)).toBe(0);
+  const box = await panel.boundingBox();
+  const field = await input.boundingBox();
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(field!.y + field!.height).toBeLessThanOrEqual(layoutHeight - keyboard);
+
+  // Tapping the blurred page closes it and gives the page back.
+  await page.mouse.click(box!.x + box!.width / 2, layoutHeight - 40);
+  await expect(input).toBeHidden();
+  await expect(page.locator("main")).toHaveJSProperty("inert", false);
+});
+
 test("content is readable without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();

@@ -43,6 +43,9 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
     </kbd>
   </button>
 
+  <!-- Phones only: the terminal opens as a dialog over a blurred page. -->
+  <div class="backdrop" data-backdrop aria-hidden="true"></div>
+
   <section
     id="assistant-panel"
     class="panel"
@@ -152,6 +155,9 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
 </script>
 
 <style>
+  .backdrop {
+    display: none;
+  }
   .launcher {
     position: fixed;
     right: max(1rem, env(safe-area-inset-right));
@@ -362,9 +368,10 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--ice);
+    /* Pushes the key hints and the close button to the right edge. */
+    margin-right: auto;
   }
   .panel-keys {
-    margin-left: auto;
     color: var(--cyan-dim);
   }
   .close {
@@ -539,18 +546,49 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
     .prompt-host {
       display: none;
     }
+    /* A dialog near the top of the screen, well clear of the keyboard. */
     .panel {
-      inset-inline: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      height: min(78dvh, 36rem);
-      padding-bottom: env(safe-area-inset-bottom);
-      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-      transform-origin: 50% 100%;
+      top: calc(0.75rem + env(safe-area-inset-top));
+      right: 0.75rem;
+      bottom: auto;
+      left: 0.75rem;
+      width: auto;
+      height: min(62dvh, 34rem);
+      transform-origin: 50% 0;
+      /* Opaque on phones: nothing should show through behind the text. */
+      background: linear-gradient(180deg, rgb(155 231 255 / 0.045), transparent 30%), rgb(3 10 17);
+    }
+    /* The shell sets these while the keyboard is up, so a tall keyboard or a
+       small phone still leaves the prompt in sight. */
+    .panel.has-keyboard {
+      top: calc(var(--visible-top) + 0.75rem);
+      height: min(34rem, calc(var(--visible-height) - 1.5rem));
+    }
+    .panel.has-keyboard .disclaimer {
+      display: none;
     }
     .assistant.is-open .launcher {
       display: none;
+    }
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 49;
+      display: block;
+      background: rgb(2 7 13 / 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      touch-action: none;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 260ms ease,
+        visibility 0s linear 260ms;
+    }
+    .assistant.is-open .backdrop {
+      opacity: 1;
+      visibility: visible;
+      transition-delay: 0s;
     }
     .input {
       font-size: 16px; /* prevents zoom on focus in iOS Safari */
@@ -561,7 +599,8 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
     .assistant.is-arriving .launcher {
       animation: none;
     }
-    .nudge {
+    .nudge,
+    .backdrop {
       transition: none;
     }
     .log :global(.thinking)::after {
@@ -572,6 +611,11 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
 </style>
 
 <style is:global>
+  /* No page scrolling behind the terminal dialog on phones. */
+  html.assistant-modal {
+    overflow: hidden;
+  }
+
   /* One name for the terminal wherever it shows, and for the launcher when it
      is the only thing showing: between pages the browser morphs one into the
      other, so the docked terminal visibly shrinks into the corner. */

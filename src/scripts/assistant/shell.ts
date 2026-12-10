@@ -17,6 +17,7 @@ import type { ShellData } from "../../lib/assistant/data";
 import { fallbackMessage } from "../../lib/assistant/fallback";
 import { linkify } from "../../lib/assistant/linkify";
 import { complete, parseInput } from "../../lib/assistant/parser";
+import { hiddenBottom, keyboardThreshold } from "../../lib/assistant/viewport";
 import type { ChatMessage } from "../../lib/assistant/validate";
 import { limits } from "../../lib/assistant/validate";
 
@@ -76,6 +77,7 @@ export function createShell(root: HTMLElement): Shell {
   const input = $<HTMLInputElement>("[data-input]");
   const live = $<HTMLElement>("[data-live]");
   const nudge = $<HTMLElement>("[data-nudge]");
+  const backdrop = $<HTMLElement>("[data-backdrop]");
   const nudgeText = $<HTMLElement>("[data-nudge-text]");
   const data = JSON.parse($<HTMLScriptElement>("[data-shell-data]").textContent ?? "{}") as ShellData;
 
@@ -404,12 +406,15 @@ export function createShell(root: HTMLElement): Shell {
     if (reducedMotion()) return;
     panelMotion = panel.animate(
       asSheet()
-        ? [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }]
+        ? [
+            { opacity: 0, transform: "translateY(-14px) scale(0.97)" },
+            { opacity: 1, transform: "translateY(0) scale(1)" },
+          ]
         : [
             { opacity: 0, transform: "translateY(18px) scale(0.96)" },
             { opacity: 1, transform: "translateY(0) scale(1)" },
           ],
-      { duration: asSheet() ? 440 : 480, easing: easeOut },
+      { duration: asSheet() ? 420 : 480, easing: easeOut },
     );
     panel.querySelectorAll<HTMLElement>(".panel-head, .screen, .prompt-row, .disclaimer").forEach((part, index) => {
       part.animate(
@@ -431,12 +436,15 @@ export function createShell(root: HTMLElement): Shell {
     if (reducedMotion()) return true;
     const motion = panel.animate(
       asSheet()
-        ? [{ transform: "translateY(0)" }, { transform: "translateY(100%)" }]
+        ? [
+            { opacity: 1, transform: "translateY(0) scale(1)" },
+            { opacity: 0, transform: "translateY(-10px) scale(0.98)" },
+          ]
         : [
             { opacity: 1, transform: "translateY(0) scale(1)" },
             { opacity: 0, transform: "translateY(10px) scale(0.98)" },
           ],
-      { duration: asSheet() ? 260 : 200, easing: easeIn, fill: "forwards" },
+      { duration: 220, easing: easeIn, fill: "forwards" },
     );
     panelMotion = motion;
     try {
@@ -468,6 +476,8 @@ export function createShell(root: HTMLElement): Shell {
     save();
     greet();
     scrollToEnd();
+    syncModal();
+    scheduleFit();
     if (animate && (wasHidden || closing)) animateOpen();
     closing = false;
     if (focus) input.focus({ preventScroll: true });
@@ -480,6 +490,7 @@ export function createShell(root: HTMLElement): Shell {
     launcher.setAttribute("aria-expanded", "false");
     state.open = false;
     save();
+    syncModal();
     if (hadFocus) launcher.focus({ preventScroll: true });
     closing = true;
     const finished = await animateClose();
@@ -490,6 +501,51 @@ export function createShell(root: HTMLElement): Shell {
       panel.classList.remove("is-sweeping");
     }
   }
+
+  /* ---------- keeping the sheet above the phone keyboard ---------- */
+
+  // On phones the terminal is a dialog near the top of the screen. Browsers
+  // shrink only the visual viewport for the keyboard (and may scroll it), so
+  // while the keyboard is up the dialog follows the visible area and fits in it.
+  const visual = window.visualViewport;
+  let fitFrame = 0;
+  function fitToKeyboard() {
+    fitFrame = 0;
+    const active = visual && !docked && !panel.hidden && asSheet();
+    const hidden = active ? hiddenBottom(window.innerHeight, visual) : 0;
+    if (!active || hidden < keyboardThreshold) {
+      panel.style.removeProperty("--visible-top");
+      panel.style.removeProperty("--visible-height");
+      panel.classList.remove("has-keyboard");
+      return;
+    }
+    panel.style.setProperty("--visible-top", `${Math.round(visual.offsetTop)}px`);
+    panel.style.setProperty("--visible-height", `${Math.round(visual.height)}px`);
+    panel.classList.add("has-keyboard");
+    scrollToEnd();
+  }
+  const scheduleFit = () => (fitFrame ||= requestAnimationFrame(fitToKeyboard));
+  visual?.addEventListener("resize", scheduleFit);
+  visual?.addEventListener("scroll", scheduleFit);
+  input.addEventListener("focus", scheduleFit);
+  input.addEventListener("blur", scheduleFit);
+
+  /** On phones the open terminal is modal: the page behind is inert and still. */
+  const sheetQuery = window.matchMedia("(max-width: 640px)");
+  function syncModal() {
+    const modal = !docked && state.open && sheetQuery.matches;
+    if (docked) panel.removeAttribute("aria-modal");
+    else panel.setAttribute("aria-modal", String(modal));
+    document.documentElement.classList.toggle("assistant-modal", modal);
+    for (const element of document.body.children) {
+      if (element !== root && element instanceof HTMLElement) element.inert = modal;
+    }
+  }
+  sheetQuery.addEventListener("change", () => {
+    syncModal();
+    scheduleFit();
+  });
+  backdrop.addEventListener("click", () => void close());
 
   /* ---------- docking on the home page ---------- */
 
@@ -524,6 +580,7 @@ export function createShell(root: HTMLElement): Shell {
     // Leaving the home page puts it back in the corner, closed.
     state.open = false;
     save();
+    syncModal();
     scrollToEnd();
     if (!entrance || reducedMotion()) {
       greet();
@@ -545,13 +602,13 @@ export function createShell(root: HTMLElement): Shell {
     root.append(panel);
     panel.classList.remove("is-docked");
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-modal", "false");
     root.classList.remove("is-docked");
     state.open = stayOpen;
     save();
     panel.hidden = !stayOpen;
     root.classList.toggle("is-open", stayOpen);
     launcher.setAttribute("aria-expanded", String(stayOpen));
+    syncModal();
   }
 
   let nudgeTimer: number | undefined;
@@ -612,6 +669,8 @@ export function createShell(root: HTMLElement): Shell {
       void transitionDone.then(() => panel.classList.remove("is-entering"));
       dock(slot, transitionDone);
     }
+    // The new page's elements are not inert yet.
+    syncModal();
     if (refocus && !panel.hidden) input.focus({ preventScroll: true });
     refocus = false;
   });
