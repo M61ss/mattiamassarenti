@@ -28,11 +28,23 @@ const [trash] = launchers(locale, ["trash"]);
       <Launcher item={trash} variant="dock" />
     </li>
   </ul>
-  <!-- Phones only: the search bar under the favourites, here a way to ask J.A.R.V.I.S. -->
-  <button type="button" class="dock-search js-only" data-open="jarvis">
+  <!--
+    Phones only: the search bar under the favourites asks J.A.R.V.I.S. Over an
+    app it shrinks into a round button in the corner, and the bubble above it
+    says for a few seconds that he is still there.
+  -->
+  <button type="button" class="dock-search js-only" data-open="jarvis" aria-label={t.os.ask}>
     <AppIcon name="jarvis" size={24} bare />
-    <span>{t.os.ask}</span>
+    <span class="dock-search-label" aria-hidden="true">
+      {t.os.ask}
+    </span>
   </button>
+  <p class="dock-nudge js-only" data-nudge role="status">
+    <span class="dock-nudge-from" aria-hidden="true">
+      J.A.R.V.I.S.
+    </span>
+    <span data-nudge-text></span>
+  </p>
   <template data-dock-file-template>
     <li class="dock-file">
       <button type="button" class="launcher launcher-dock" data-open="">

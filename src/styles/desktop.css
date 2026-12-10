@@ -795,7 +795,9 @@ html.js .win-bar {
 /* ---------- phones: an Android-style home screen and full-screen apps ---------- */
 
 .glance,
-.dock-search {
+.dock-search,
+.dock-nudge,
+.jarvis-backdrop {
   display: none;
 }
 
@@ -809,6 +811,9 @@ html.js .win-bar {
     --search-bottom: calc(0.75rem + env(safe-area-inset-bottom));
     --hotseat-bottom: calc(var(--search-bottom) + var(--search-h) + 0.6rem);
     --icons-bottom: calc(var(--hotseat-bottom) + var(--hotseat-h) + 0.75rem);
+    /* The round J.A.R.V.I.S. button over an app, above the home bar. */
+    --dot-size: 3.25rem;
+    --dot-bottom: calc(1.5rem + env(safe-area-inset-bottom) + 0.75rem);
   }
 
   /* Status bar: the time on the left, the rest on the right. */
@@ -954,10 +959,8 @@ html.js .win-bar {
   /* The dock becomes the favourites row, with the search bar under it. */
   .dock {
     right: 0;
-    bottom: var(--search-bottom);
+    bottom: var(--hotseat-bottom);
     left: 0;
-    display: grid;
-    gap: 0.6rem;
     max-width: none;
     padding-inline: 1rem;
     transform: none;
@@ -970,6 +973,7 @@ html.js .win-bar {
     backdrop-filter: none;
     box-shadow: none;
   }
+  .dock [data-app="jarvis"],
   .dock [data-app="settings"],
   .dock [data-app="trash"],
   .dock-sep,
@@ -987,27 +991,163 @@ html.js .win-bar {
     background: none;
     transform: none;
   }
+  /* "Ask J.A.R.V.I.S.": a search bar on the home screen... */
   .dock-search {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: var(--search-bottom);
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    overflow: hidden;
+    width: calc(100% - 2rem);
     height: var(--search-h);
-    padding: 0 1.15rem;
+    padding: 0 0 0 1.15rem;
     font-size: 0.95rem;
+    white-space: nowrap;
     color: var(--ice);
     border-radius: 999px;
-    background: rgb(5 16 25 / 0.9);
+    background: rgb(5 16 25 / 0.94);
     box-shadow:
       inset 0 0 0 1px var(--edge-strong),
       0 8px 20px -8px rgb(0 0 0 / 0.8);
+    visibility: visible;
     cursor: text;
+    transition:
+      width 0.45s var(--ease-out),
+      height 0.45s var(--ease-out),
+      bottom 0.45s var(--ease-out),
+      padding 0.45s var(--ease-out),
+      opacity 0.2s,
+      visibility 0s;
   }
   .dock-search .app-icon {
+    flex: none;
     width: 24px;
     height: 24px;
     border-radius: 0;
     background: none;
     box-shadow: none;
+  }
+  .dock-search-label {
+    transition: opacity 0.25s;
+  }
+  /* ...that shrinks into a round button in the corner over an app. */
+  html.has-app .dock-search {
+    width: var(--dot-size);
+    height: var(--dot-size);
+    bottom: var(--dot-bottom);
+    padding-left: calc((var(--dot-size) - 24px) / 2);
+    cursor: pointer;
+  }
+  html.has-app .dock-search-label {
+    opacity: 0;
+  }
+  /* While the dialog is open the button steps aside, as it used to. */
+  html.jarvis-dialog .dock-search {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s,
+      visibility 0s 0.2s;
+  }
+  .dock-search.is-arriving {
+    animation: jarvis-arrive 1.6s var(--ease-out) 120ms;
+  }
+
+  .dock-nudge {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: calc(var(--dot-bottom) + var(--dot-size) + 0.6rem);
+    z-index: 1;
+    display: grid;
+    gap: 0.2rem;
+    max-width: min(18rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 0.6rem 0.9rem 0.7rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--ice);
+    border-radius: var(--radius);
+    background: rgb(4 14 22 / 0.97);
+    box-shadow:
+      inset 0 0 0 1px var(--edge-strong),
+      0 16px 36px -16px rgb(0 0 0 / 0.85);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition:
+      opacity 360ms ease,
+      transform 480ms var(--ease-out),
+      visibility 0s linear 480ms;
+  }
+  .dock-nudge.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .dock-nudge-from {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  /* J.A.R.V.I.S. as a dialog near the top, well clear of the keyboard. */
+  html.jarvis-dialog .desktop {
+    z-index: 1100; /* over the status bar and the dock, so the backdrop covers them */
+  }
+  html.js .window.window-jarvis {
+    inset: calc(0.75rem + env(safe-area-inset-top)) 0.75rem auto !important;
+    height: min(62dvh, 34rem) !important;
+    z-index: 5000 !important;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    box-shadow:
+      inset 0 0 0 1px var(--edge-strong),
+      0 30px 80px -24px rgb(0 0 0 / 0.8),
+      0 0 40px -10px rgb(79 210 255 / 0.12);
+    transform-origin: 50% 0;
+  }
+  .window-jarvis .win-bar {
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  /* The keyboard is up: follow the part of the screen that is still visible. */
+  html.jarvis-dialog.has-keyboard .window.window-jarvis {
+    top: calc(var(--visible-top) + 0.75rem) !important;
+    bottom: auto !important;
+    height: min(34rem, calc(var(--visible-height) - 1.5rem)) !important;
+    z-index: 5000 !important;
+  }
+  html.jarvis-dialog.has-keyboard .window-jarvis .disclaimer {
+    display: none;
+  }
+  .jarvis-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 4999;
+    display: block;
+    background: rgb(2 7 13 / 0.55);
+    backdrop-filter: blur(8px);
+    touch-action: none;
+    pointer-events: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 260ms ease,
+      visibility 0s linear 260ms;
+  }
+  html.jarvis-dialog .jarvis-backdrop {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
   }
 
   /* J.A.R.V.I.S. speaks from the bottom, like a snackbar. */
@@ -1062,6 +1202,11 @@ html.js .win-bar {
   .win-body {
     border-radius: 0;
   }
+  /* Room at the end of every app, so its last lines and buttons can scroll
+     clear of the J.A.R.V.I.S. button in the corner. */
+  html.js .window:not(.window-jarvis) .win-body {
+    padding-bottom: calc(var(--dot-size) + 0.75rem);
+  }
 
   html.js.has-app .homebar {
     position: fixed;
@@ -1095,15 +1240,37 @@ html.js .win-bar {
   }
 }
 
-/* A phone on its side: no room for the name card or the search bar
-   (J.A.R.V.I.S. is in the favourites row anyway). */
+/* A phone on its side: no room for the name card, and J.A.R.V.I.S. is the
+   round button in the corner from the start. */
 @media (max-height: 500px) and (pointer: coarse) {
   :root {
     --search-h: 0px;
   }
-  .identity,
-  .dock-search {
+  .identity {
     display: none !important;
+  }
+  html.js .dock-search {
+    width: var(--dot-size);
+    height: var(--dot-size);
+    bottom: var(--dot-bottom);
+    padding-left: calc((var(--dot-size) - 24px) / 2);
+    cursor: pointer;
+  }
+  .dock-search-label {
+    opacity: 0;
+  }
+}
+
+@keyframes jarvis-arrive {
+  0% {
+    box-shadow:
+      inset 0 0 0 1px var(--edge-active),
+      0 0 0 0 rgb(79 210 255 / 0.4);
+  }
+  100% {
+    box-shadow:
+      inset 0 0 0 1px var(--edge-strong),
+      0 0 0 16px rgb(79 210 255 / 0);
   }
 }
 

@@ -229,6 +229,36 @@ test("J.A.R.V.I.S. waits to be called on touch screens", async ({ page, isMobile
   await expect(win(page, "jarvis")).toBeHidden();
 });
 
+test("on phones J.A.R.V.I.S. is a dialog, and a button in the corner over apps", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only");
+  await page.goto("/");
+  const ask = page.locator(".dock-search");
+  // No app icon for him: the "Ask J.A.R.V.I.S." bar is the way in.
+  await expect(page.locator('.dock [data-app="jarvis"]')).toBeHidden();
+  const bar = (await ask.boundingBox())!;
+  expect(bar.width).toBeGreaterThan(200);
+
+  await ask.click();
+  const jarvis = win(page, "jarvis");
+  await expect(jarvis).toHaveAttribute("aria-modal", "true");
+  await expect(page.locator(".topbar")).toHaveJSProperty("inert", true);
+  await settled(page, "jarvis");
+  // Tapping the blurred page closes him and gives the page back.
+  await page.mouse.click(bar.x + bar.width / 2, bar.y - 80);
+  await expect(jarvis).toBeHidden();
+  await expect(page.locator(".topbar")).toHaveJSProperty("inert", false);
+
+  // Over an app the bar shrinks into a round button, and he says he is still there.
+  await page.locator('.dock [data-open="about"]').click();
+  await expect(page.getByRole("status").filter({ hasText: "should you need me" })).toBeVisible();
+  await expect.poll(async () => Math.round((await ask.boundingBox())!.width)).toBeLessThan(60);
+  await ask.click();
+  await expect(terminalInput(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(jarvis).toBeHidden();
+  await expect(win(page, "about")).toBeVisible();
+});
+
 test("on phones the terminal stays above the keyboard", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phones only");
   await page.goto("/");

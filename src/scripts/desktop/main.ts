@@ -9,7 +9,7 @@ import { isAppId, type WindowId } from "../../lib/desktop/apps";
 import { hiddenBottom, keyboardThreshold } from "../../lib/assistant/viewport";
 import type { Shell } from "../assistant/shell";
 import { getSetting, setSetting, settingValues, type SettingName } from "./settings";
-import { createWindowManager, phoneQuery } from "./wm";
+import { createWindowManager, isPhoneDialog, phoneQuery } from "./wm";
 
 const html = document.documentElement;
 const body = document.body;
@@ -379,7 +379,8 @@ document.addEventListener("keydown", (event) => {
     if (wm.isActive("jarvis")) wm.minimize("jarvis");
     else wm.open("jarvis");
   } else if (event.key === "Escape") {
-    closeMenus();
+    if (html.classList.contains("jarvis-dialog")) wm.close("jarvis");
+    else closeMenus();
   }
 });
 
@@ -405,6 +406,81 @@ visual?.addEventListener("resize", scheduleFit);
 visual?.addEventListener("scroll", scheduleFit);
 document.addEventListener("focusin", scheduleFit);
 document.addEventListener("focusout", scheduleFit);
+
+/* ---------- phones: J.A.R.V.I.S. as a dialog, and a button in the corner ---------- */
+
+// On phones he is a dialog near the top of the screen over a blurred page,
+// clear of the keyboard; the rest of the page is inert until he is closed.
+// Over an app, the "Ask J.A.R.V.I.S." bar shrinks into a round button in the
+// corner and the bubble above it says for a few seconds that he is still there.
+const jarvisWindow = document.querySelector<HTMLElement>('section[data-window="jarvis"]');
+const backdrop = document.querySelector<HTMLElement>("[data-jarvis-backdrop]");
+const askBar = document.querySelector<HTMLElement>(".dock-search");
+const nudge = document.querySelector<HTMLElement>("[data-nudge]");
+const nudgeText = nudge?.querySelector<HTMLElement>("[data-nudge-text]");
+const nudgeMs = 5000;
+let nudgeTimer = 0;
+let hadApp = html.classList.contains("has-app");
+
+function hideNudge() {
+  window.clearTimeout(nudgeTimer);
+  nudge?.classList.remove("is-visible");
+  askBar?.classList.remove("is-arriving");
+}
+
+function showNudge() {
+  if (!nudge || !nudgeText || !askBar) return;
+  hideNudge();
+  void askBar.offsetWidth; // restart the pulse
+  askBar.classList.add("is-arriving");
+  nudgeText.textContent = body.dataset.standby ?? "";
+  nudge.classList.add("is-visible");
+  nudgeTimer = window.setTimeout(() => {
+    nudge.classList.remove("is-visible");
+    askBar.classList.remove("is-arriving");
+    // Clear the text once it has faded, so the status is not read out again.
+    nudgeTimer = window.setTimeout(() => (nudgeText.textContent = ""), 600);
+  }, nudgeMs);
+}
+
+function syncPhoneJarvis() {
+  const dialog = isPhoneDialog("jarvis") && wm.isOpen("jarvis");
+  const changed = html.classList.contains("jarvis-dialog") !== dialog;
+  // Also while it stays open: a window opened from the terminal (goto) goes behind it.
+  if (changed || dialog) {
+    html.classList.toggle("jarvis-dialog", dialog);
+    if (jarvisWindow) {
+      if (dialog) {
+        jarvisWindow.setAttribute("role", "dialog");
+        jarvisWindow.setAttribute("aria-modal", "true");
+      } else {
+        jarvisWindow.removeAttribute("role");
+        jarvisWindow.removeAttribute("aria-modal");
+      }
+    }
+    const behind = [
+      ...document.querySelectorAll<HTMLElement>(
+        '.topbar, .dock, .homebar, .wallpaper, .desk-icons, [data-lang-hint], section[data-window]:not([data-window="jarvis"])',
+      ),
+    ];
+    behind.forEach((el) => (el.inert = dialog));
+    if (dialog) hideNudge();
+  }
+  // Opening an app turns the bar into the corner button: he says he is still there.
+  const hasApp = html.classList.contains("has-app");
+  if (phoneQuery.matches && hasApp && !hadApp && !dialog) {
+    window.setTimeout(() => {
+      if (html.classList.contains("has-app") && !html.classList.contains("jarvis-dialog")) showNudge();
+    }, 450);
+  }
+  if (!hasApp) hideNudge();
+  hadApp = hasApp;
+}
+
+wm.onChange(syncPhoneJarvis);
+phoneQuery.addEventListener("change", syncPhoneJarvis);
+backdrop?.addEventListener("click", () => wm.close("jarvis"));
+nudge?.addEventListener("click", () => wm.open("jarvis", { from: askBar }));
 
 /* ---------- start ---------- */
 

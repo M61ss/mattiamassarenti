@@ -192,6 +192,8 @@ const skipTarget = initialEntry ? `#win-${initialEntry.id.replace(/[^a-z0-9-]/gi
       <DesktopIcons locale={locale} />
 
       <div class="windows" data-windows>
+        <!-- Phones only: the blurred page behind the J.A.R.V.I.S. dialog. -->
+        <div class="jarvis-backdrop js-only" data-jarvis-backdrop aria-hidden="true"></div>
         <Window id="jarvis" title={t.os.apps.jarvis} icon="jarvis" locale={locale} persistent class="window-jarvis">
           <Assistant locale={locale} />
         </Window>

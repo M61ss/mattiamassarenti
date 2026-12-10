@@ -69,6 +69,12 @@ const easeIn = "cubic-bezier(0.4, 0, 1, 1)";
 /** Phones, upright or sideways. Keep in step with the phone media queries in the CSS. */
 export const phoneQuery = window.matchMedia("(max-width: 760px), (max-height: 500px) and (pointer: coarse)");
 
+/**
+ * On phones J.A.R.V.I.S. is not a full-screen app but a dialog over whatever
+ * is open, so he never hides the home screen.
+ */
+export const isPhoneDialog = (id: WindowId) => id === "jarvis" && phoneQuery.matches;
+
 export function createWindowManager() {
   const layer = document.querySelector<HTMLElement>("[data-windows]")!;
   const topbar = document.querySelector<HTMLElement>(".topbar")!;
@@ -83,6 +89,8 @@ export function createWindowManager() {
 
   const wins = new Map<WindowId, Win>();
   const listeners = { open: new Set<Listener>(), close: new Set<Listener>() };
+  /** Told after anything changes which windows are open, minimized or in front. */
+  const changeListeners = new Set<() => void>();
   let zTop = 10;
   let active: Win | null = null;
   let saveTimer = 0;
@@ -183,9 +191,12 @@ export function createWindowManager() {
     if (activeTitle) activeTitle.textContent = win?.el.dataset.title ?? desktopLabel;
     document.documentElement.classList.toggle(
       "has-app",
-      [...wins.values()].some((each) => !each.minimized),
+      [...wins.values()].some((each) => !each.minimized && !isPhoneDialog(each.id)),
     );
+    changeListeners.forEach((listener) => listener());
   }
+  // Turning the phone (or resizing past the breakpoint) changes what counts as an app.
+  phoneQuery.addEventListener("change", () => setActive(active));
 
   function raise(win: Win) {
     win.z = ++zTop;
@@ -686,6 +697,9 @@ export function createWindowManager() {
     exists,
     get active() {
       return active?.id ?? null;
+    },
+    onChange(listener: () => void) {
+      changeListeners.add(listener);
     },
     on(event: "open" | "close", listener: Listener) {
       listeners[event].add(listener);
