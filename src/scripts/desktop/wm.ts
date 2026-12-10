@@ -4,6 +4,11 @@
  * step, and makes the address bar follow the window in front, so every
  * window that is also a page has a real URL and the back button works.
  *
+ * On wider screens the dock stays hidden until the windows need it: while
+ * one is maximized or they cover half the screen. Until then the window
+ * manager reports where the windows are (`onLayout`), and the desktop icons
+ * make way for them.
+ *
  * On phones (see `phoneQuery`) the same windows are full-screen apps: CSS
  * places them, and dragging and resizing are off.
  */
@@ -13,6 +18,7 @@ import { projectOf, specFor, windowForPath, type WindowId } from "../../lib/desk
 import {
   cascade,
   constrain,
+  coverage,
   fitSize,
   inside,
   maximized as maximizedRect,
@@ -62,6 +68,16 @@ export interface OpenOptions {
 
 type Listener = (id: WindowId) => void;
 
+export interface Layout {
+  /** The windows on screen, back to front. */
+  rects: Rect[];
+  /** The dock is showing: a window is maximized, or the windows cover half the screen. */
+  dock: boolean;
+}
+
+/** Half the screen under windows brings the dock up. */
+const dockCoverage = 0.5;
+
 const storageKey = "desktop:v1";
 const easeOut = "cubic-bezier(0.22, 1, 0.36, 1)";
 const easeIn = "cubic-bezier(0.4, 0, 1, 1)";
@@ -91,6 +107,8 @@ export function createWindowManager() {
   const listeners = { open: new Set<Listener>(), close: new Set<Listener>() };
   /** Told after anything changes which windows are open, minimized or in front. */
   const changeListeners = new Set<() => void>();
+  const layoutListeners = new Set<(layout: Layout) => void>();
+  const root = document.documentElement;
   let zTop = 10;
   let active: Win | null = null;
   let saveTimer = 0;
@@ -101,14 +119,41 @@ export function createWindowManager() {
 
   function workArea(): WorkArea {
     const top = topbar.getBoundingClientRect().bottom;
-    const dockBox = dock?.getBoundingClientRect();
-    const bottom = dockBox && dockBox.height > 0 ? dockBox.top - 10 : window.innerHeight;
+    let bottom = window.innerHeight;
+    if (dock && !phoneQuery.matches) {
+      // The dock hides until it is needed: its room stays free all the same, so
+      // a maximized window and the dock that comes up with it never overlap.
+      bottom -= dock.offsetHeight + (parseFloat(getComputedStyle(dock).bottom) || 0) + 10;
+    } else if (dock) {
+      const box = dock.getBoundingClientRect();
+      if (box.height > 0) bottom = box.top - 10;
+    }
     return { top, bottom, width: window.innerWidth };
   }
 
   function applyRect(win: Win) {
     const { x, y, width, height } = win.rect;
     Object.assign(win.el.style, { left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px` });
+    scheduleLayout();
+  }
+
+  /* ---------- layout: the dock and the icons ---------- */
+
+  let layoutFrame = 0;
+  function scheduleLayout() {
+    if (!layoutFrame) layoutFrame = requestAnimationFrame(syncLayout);
+  }
+
+  function syncLayout() {
+    layoutFrame = 0;
+    const shown = byZ().filter((win) => !win.minimized);
+    const top = topbar.getBoundingClientRect().bottom;
+    const screen: Rect = { x: 0, y: top, width: window.innerWidth, height: window.innerHeight - top };
+    const rects = shown.map((win) => win.rect);
+    const dockNeeded =
+      !phoneQuery.matches && (shown.some((win) => win.maximized) || coverage(rects, screen) >= dockCoverage);
+    root.classList.toggle("dock-shown", dockNeeded);
+    layoutListeners.forEach((listener) => listener({ rects, dock: dockNeeded }));
   }
 
   function defaultRect(id: WindowId): Rect {
@@ -170,7 +215,23 @@ export function createWindowManager() {
     });
   }
 
-  const dockItem = (id: WindowId) => dock?.querySelector<HTMLElement>(`[data-open="${CSS.escape(id)}"]`) ?? null;
+  const deskIcons = document.querySelector<HTMLElement>(".desk-icons");
+  const launcherFor = (id: WindowId) => (id === "jarvis" ? "[data-ask]" : `[data-open="${CSS.escape(id)}"]`);
+  const shownBox = (el: Element | null | undefined) => (el && el.getClientRects().length > 0 ? el : null);
+
+  /**
+   * Where a window goes when minimized and comes back from: its dock item
+   * while the dock shows, otherwise its icon on the desktop (a project file's
+   * is the projects folder; J.A.R.V.I.S.'s is the bar under the core).
+   */
+  function homeOf(id: WindowId): HTMLElement | null {
+    const inDock = root.classList.contains("dock-shown") ? dock?.querySelector<HTMLElement>(launcherFor(id)) : null;
+    const onDesk =
+      id === "jarvis"
+        ? document.querySelector<HTMLElement>(".desk-ask[data-ask]")
+        : deskIcons?.querySelector<HTMLElement>(launcherFor(projectOf(id) ? "projects" : id));
+    return (shownBox(inDock) ?? shownBox(onDesk) ?? null) as HTMLElement | null;
+  }
 
   /* ---------- focus, title, address bar ---------- */
 
@@ -193,6 +254,7 @@ export function createWindowManager() {
       "has-app",
       [...wins.values()].some((each) => !each.minimized && !isPhoneDialog(each.id)),
     );
+    scheduleLayout();
     changeListeners.forEach((listener) => listener());
   }
   // Turning the phone (or resizing past the breakpoint) changes what counts as an app.
@@ -256,7 +318,10 @@ export function createWindowManager() {
       anchor = item?.closest("li") ?? anchor;
     }
     if (separator) separator.hidden = files.length === 0;
-    dock.querySelectorAll<HTMLElement>("[data-open]").forEach((item) => {
+    // The dock and the desktop icons both show what is open, minimized or in front.
+    const launchers = [...dock.querySelectorAll<HTMLElement>("[data-open]")];
+    if (deskIcons) launchers.push(...deskIcons.querySelectorAll<HTMLElement>("[data-open]"));
+    launchers.forEach((item) => {
       const win = wins.get(item.dataset.open as WindowId);
       if (!win) delete item.dataset.state;
       else item.dataset.state = win.minimized ? "minimized" : win === active ? "active" : "open";
@@ -310,6 +375,9 @@ export function createWindowManager() {
     }
     const el = elementFor(id);
     if (!el) return false;
+    // Reopened while still fading out: stop the fade so it does not hide it again.
+    el.getAnimations().forEach((animation) => animation.cancel());
+    el.style.removeProperty("pointer-events");
     const area = workArea();
     const win: Win = {
       id,
@@ -346,6 +414,8 @@ export function createWindowManager() {
     wins.delete(id);
     const hadFocus = win.el.contains(document.activeElement);
     const finish = () => {
+      // Opened again in the meantime (or turned back into J.A.R.V.I.S.'s drawer): leave it be.
+      if (wins.get(id)?.el === win.el || win.el.classList.contains("is-drawer")) return;
       if (win.el.dataset.persistent !== undefined) {
         win.el.hidden = true;
         win.el.classList.remove("is-active", "is-maximized");
@@ -383,7 +453,7 @@ export function createWindowManager() {
     const win = wins.get(id);
     if (!win || win.minimized) return;
     win.minimized = true;
-    const target = dockItem(id)?.getBoundingClientRect() ?? null;
+    const target = homeOf(id)?.getBoundingClientRect() ?? null;
     const done = () => {
       if (win.minimized) win.el.hidden = true;
       win.el.getAnimations().forEach((animation) => animation.cancel());
@@ -392,7 +462,7 @@ export function createWindowManager() {
     else zoomFrom(win, target, true).finished.then(done, done);
     const next = frontmost();
     setActive(next);
-    if (win.el.contains(document.activeElement)) (next?.el ?? dockItem(id))?.focus({ preventScroll: true });
+    if (win.el.contains(document.activeElement)) (next?.el ?? homeOf(id))?.focus({ preventScroll: true });
     syncAddress(false);
     syncDock();
     save();
@@ -402,7 +472,7 @@ export function createWindowManager() {
     win.minimized = false;
     win.el.getAnimations().forEach((animation) => animation.cancel());
     win.el.hidden = false;
-    if (animate && !reducedMotion()) zoomFrom(win, dockItem(win.id)?.getBoundingClientRect() ?? null);
+    if (animate && !reducedMotion()) zoomFrom(win, homeOf(win.id)?.getBoundingClientRect() ?? null);
   }
 
   function setMaximized(win: Win, on: boolean, animate = true) {
@@ -447,116 +517,149 @@ export function createWindowManager() {
     return { ...full, x: snap === "left" ? 0 : full.width - half, width: half };
   }
 
-  function wire(win: Win) {
-    if (win.el.dataset.wired) return;
-    win.el.dataset.wired = "";
+  /**
+   * Follow the pointer with a window's title bar until it is let go: snap to
+   * the top edge to maximize, to the sides for halves. `immediate` starts the
+   * move at once, for a window torn off something else mid-drag.
+   */
+  function drag(win: Win, event: PointerEvent, immediate = false) {
     const bar = win.el.querySelector<HTMLElement>("[data-win-bar]");
-    const min = specFor(win.id).minSize;
+    if (!bar) return;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    let start = { ...win.rect };
+    let moved = false;
+    let snap: Snap = null;
+    bar.setPointerCapture(event.pointerId);
+    const begin = () => {
+      moved = true;
+      win.el.classList.add("is-dragging");
+      if (win.maximized || win.restore) {
+        // Pulling a maximized or snapped window off: back to its size, under the pointer.
+        const back = win.restore ?? defaultRect(win.id);
+        const ratio = (startX - win.rect.x) / win.rect.width;
+        win.maximized = false;
+        win.restore = undefined;
+        win.el.classList.remove("is-maximized");
+        start = { ...back, x: startX - back.width * ratio, y: win.rect.y };
+      }
+    };
+    if (immediate) begin();
+    const move = (ev: PointerEvent) => {
+      if (wins.get(win.id) !== win) return;
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      const area = workArea();
+      if (!moved) begin();
+      win.rect = constrain({ ...start, x: start.x + dx, y: start.y + dy }, area);
+      applyRect(win);
+      snap = snapAt(ev.clientX, ev.clientY, area);
+      snapPreview.hidden = snap === null;
+      if (snap) {
+        const rect = snapRect(snap, area);
+        Object.assign(snapPreview.style, {
+          left: `${rect.x}px`,
+          top: `${rect.y}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+          zIndex: String(win.z - 1),
+        });
+      }
+    };
+    const end = () => {
+      bar.removeEventListener("pointermove", move);
+      bar.removeEventListener("pointerup", end);
+      bar.removeEventListener("pointercancel", end);
+      win.el.classList.remove("is-dragging");
+      snapPreview.hidden = true;
+      if (!moved || wins.get(win.id) !== win) return;
+      if (snap === "max") setMaximized(win, true);
+      else if (snap) {
+        const before = win.rect;
+        win.rect = snapRect(snap, workArea());
+        win.restore = before;
+        win.el.classList.add("is-transitioning");
+        window.setTimeout(() => win.el.classList.remove("is-transitioning"), 280);
+        applyRect(win);
+      }
+      save();
+    };
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", end);
+    bar.addEventListener("pointercancel", end);
+  }
 
-    win.el.addEventListener("pointerdown", () => {
-      if (active !== win) {
+  /**
+   * Listen once per element. The handlers look the window up each time: the
+   * same element can come back as a new window (J.A.R.V.I.S. is never
+   * removed), and while it is not a window at all they do nothing.
+   */
+  function wire(win: Win) {
+    const { id, el } = win;
+    if (el.dataset.wired) return;
+    el.dataset.wired = "";
+    const bar = el.querySelector<HTMLElement>("[data-win-bar]");
+    const min = specFor(id).minSize;
+    const current = () => {
+      const each = wins.get(id);
+      return each?.el === el ? each : null;
+    };
+
+    el.addEventListener("pointerdown", () => {
+      const win = current();
+      if (win && active !== win) {
         raise(win);
         syncAddress(false);
         syncDock();
         save();
       }
     });
-    win.el.addEventListener("focusin", () => {
-      if (active !== win && wins.has(win.id)) {
+    el.addEventListener("focusin", () => {
+      const win = current();
+      if (win && active !== win) {
         raise(win);
         syncAddress(false);
         syncDock();
       }
     });
 
-    win.el.querySelector<HTMLElement>(".win-controls")?.addEventListener("click", (event) => {
+    el.querySelector<HTMLElement>(".win-controls")?.addEventListener("click", (event) => {
+      const win = current();
       const action = (event.target as Element).closest<HTMLElement>("[data-win-action]")?.dataset.winAction;
-      if (action === "close") close(win.id);
-      else if (action === "minimize") minimize(win.id);
+      if (!win) return;
+      if (action === "close") close(id);
+      else if (action === "minimize") minimize(id);
       else if (action === "maximize") setMaximized(win, !win.maximized);
     });
 
     bar?.addEventListener("dblclick", (event) => {
-      if (phoneQuery.matches || (event.target as Element).closest(".win-controls")) return;
+      const win = current();
+      if (!win || phoneQuery.matches || (event.target as Element).closest(".win-controls")) return;
       setMaximized(win, !win.maximized);
     });
 
     bar?.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0 || phoneQuery.matches || (event.target as Element).closest(".win-controls")) return;
+      const win = current();
+      if (!win || event.button !== 0 || phoneQuery.matches || (event.target as Element).closest(".win-controls"))
+        return;
       event.preventDefault();
-      const startX = event.clientX;
-      const startY = event.clientY;
-      let start = { ...win.rect };
-      let moved = false;
-      let snap: Snap = null;
-      bar.setPointerCapture(event.pointerId);
-      const move = (ev: PointerEvent) => {
-        const dx = ev.clientX - startX;
-        const dy = ev.clientY - startY;
-        if (!moved && Math.hypot(dx, dy) < 4) return;
-        const area = workArea();
-        if (!moved) {
-          moved = true;
-          win.el.classList.add("is-dragging");
-          if (win.maximized || win.restore) {
-            // Pulling a maximized or snapped window off: back to its size, under the pointer.
-            const back = win.restore ?? defaultRect(win.id);
-            const ratio = (startX - win.rect.x) / win.rect.width;
-            win.maximized = false;
-            win.restore = undefined;
-            win.el.classList.remove("is-maximized");
-            start = { ...back, x: startX - back.width * ratio, y: win.rect.y };
-          }
-        }
-        win.rect = constrain({ ...start, x: start.x + dx, y: start.y + dy }, area);
-        applyRect(win);
-        snap = snapAt(ev.clientX, ev.clientY, area);
-        snapPreview.hidden = snap === null;
-        if (snap) {
-          const rect = snapRect(snap, area);
-          Object.assign(snapPreview.style, {
-            left: `${rect.x}px`,
-            top: `${rect.y}px`,
-            width: `${rect.width}px`,
-            height: `${rect.height}px`,
-            zIndex: String(win.z - 1),
-          });
-        }
-      };
-      const end = () => {
-        bar.removeEventListener("pointermove", move);
-        bar.removeEventListener("pointerup", end);
-        bar.removeEventListener("pointercancel", end);
-        win.el.classList.remove("is-dragging");
-        snapPreview.hidden = true;
-        if (!moved) return;
-        if (snap === "max") setMaximized(win, true);
-        else if (snap) {
-          const before = win.rect;
-          win.rect = snapRect(snap, workArea());
-          win.restore = before;
-          win.el.classList.add("is-transitioning");
-          window.setTimeout(() => win.el.classList.remove("is-transitioning"), 280);
-          applyRect(win);
-        }
-        save();
-      };
-      bar.addEventListener("pointermove", move);
-      bar.addEventListener("pointerup", end);
-      bar.addEventListener("pointercancel", end);
+      drag(win, event);
     });
 
-    win.el.querySelectorAll<HTMLElement>("[data-edge]").forEach((handle) => {
+    el.querySelectorAll<HTMLElement>("[data-edge]").forEach((handle) => {
       handle.addEventListener("pointerdown", (event) => {
-        if (event.button !== 0 || phoneQuery.matches || win.maximized) return;
+        const win = current();
+        if (!win || event.button !== 0 || phoneQuery.matches || win.maximized) return;
         event.preventDefault();
         const edge = handle.dataset.edge as Edge;
         const start = { ...win.rect };
         const startX = event.clientX;
         const startY = event.clientY;
         handle.setPointerCapture(event.pointerId);
-        win.el.classList.add("is-resizing");
+        el.classList.add("is-resizing");
         const move = (ev: PointerEvent) => {
+          if (current() !== win) return;
           win.rect = resize(start, edge, ev.clientX - startX, ev.clientY - startY, min, workArea());
           win.restore = undefined;
           applyRect(win);
@@ -565,7 +668,7 @@ export function createWindowManager() {
           handle.removeEventListener("pointermove", move);
           handle.removeEventListener("pointerup", end);
           handle.removeEventListener("pointercancel", end);
-          win.el.classList.remove("is-resizing");
+          el.classList.remove("is-resizing");
           save();
         };
         handle.addEventListener("pointermove", move);
@@ -643,6 +746,7 @@ export function createWindowManager() {
   window.addEventListener("resize", () => {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
+      scheduleLayout();
       if (phoneQuery.matches) return;
       const area = workArea();
       for (const win of wins.values()) {
@@ -691,6 +795,11 @@ export function createWindowManager() {
       const win = wins.get(id);
       if (win) setMaximized(win, !win.maximized);
     },
+    /** Carry on a drag that started on something else, such as J.A.R.V.I.S.'s drawer. */
+    drag: (id: WindowId, event: PointerEvent) => {
+      const win = wins.get(id);
+      if (win && !phoneQuery.matches) drag(win, event, true);
+    },
     isOpen: (id: WindowId) => wins.has(id) && !wins.get(id)!.minimized,
     isActive: (id: WindowId) => active?.id === id,
     has: (id: WindowId) => wins.has(id),
@@ -700,6 +809,11 @@ export function createWindowManager() {
     },
     onChange(listener: () => void) {
       changeListeners.add(listener);
+    },
+    /** Told, once a frame at most, where the windows are and whether the dock shows. */
+    onLayout(listener: (layout: Layout) => void) {
+      layoutListeners.add(listener);
+      scheduleLayout();
     },
     on(event: "open" | "close", listener: Listener) {
       listeners[event].add(listener);
