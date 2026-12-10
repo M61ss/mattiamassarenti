@@ -24,11 +24,11 @@ const pathname = Astro.url.pathname;
         lang={target}
         data-set-locale={target}
         aria-current={target === locale ? "true" : undefined}
-        aria-label={
+        aria-label={`${target.toUpperCase()}, ${
           target === locale
             ? format(t.lang.current, { name: localeNames[target] })
             : format(t.lang.switchTo, { name: localeNames[target] })
-        }
+        }`}
       >
         {target.toUpperCase()}
       </a>

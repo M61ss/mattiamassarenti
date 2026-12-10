@@ -60,6 +60,12 @@ const target: Locale = locale === "en" ? "it" : "en";
   .lang-hint[hidden] {
     display: none;
   }
+  @media (max-width: 640px) {
+    /* Leave room for the assistant launcher in the opposite corner. */
+    .lang-hint {
+      max-width: calc(100vw - 5.25rem);
+    }
+  }
   .lang-hint a {
     color: var(--amber);
     white-space: nowrap;

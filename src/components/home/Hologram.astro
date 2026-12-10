@@ -60,21 +60,35 @@ const { label } = Astro.props;
     const canvas = root?.querySelector<HTMLCanvasElement>("canvas");
     if (!root || !canvas) return;
     const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200));
-    idle(async () => {
+    const start = () =>
+      idle(async () => {
+        if (!canvas.isConnected) return; // the visitor navigated away first
       const { startHologram } = await import("../../scripts/hologram");
-      handle = startHologram(canvas, {
-        pointer,
-        onInspect: (panel) => {
-          document.querySelectorAll<HTMLElement>('[data-readout="panel"]').forEach((el) => {
-            el.textContent = `P-${String(panel + 1).padStart(2, "0")}`;
-          });
-          document.querySelectorAll<HTMLElement>('[data-readout="stress"]').forEach((el) => {
-            el.textContent = (0.08 + ((panel * 37) % 23) / 100).toFixed(2);
-          });
-        },
+        handle = startHologram(canvas, {
+          pointer,
+          onInspect: (panel) => {
+            document.querySelectorAll<HTMLElement>('[data-readout="panel"]').forEach((el) => {
+              el.textContent = `P-${String(panel + 1).padStart(2, "0")}`;
+            });
+            document.querySelectorAll<HTMLElement>('[data-readout="stress"]').forEach((el) => {
+              el.textContent = (0.08 + ((panel * 37) % 23) / 100).toFixed(2);
+            });
+          },
+        });
+        if (handle) root.classList.add("has-webgl");
       });
-      if (handle) root.classList.add("has-webgl");
-    });
+    // On phones the WebGL core waits for the first interaction: until then
+    // the SVG core stands in, which keeps the first load light on battery and CPU.
+    if (!window.matchMedia("(max-width: 767px), (pointer: coarse)").matches) {
+      start();
+      return;
+    }
+    const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+    const go = () => {
+      events.forEach((name) => window.removeEventListener(name, go));
+      start();
+    };
+    events.forEach((name) => window.addEventListener(name, go, { once: true, passive: true }));
   }
 
   if (!reduced && window.matchMedia("(pointer: fine)").matches) {
