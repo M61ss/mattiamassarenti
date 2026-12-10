@@ -83,7 +83,9 @@ const ogImage = new URL(`/og/${locale}.png`, site).href;
           root.classList.add("js");
           try {
             if (localStorage.getItem("glow") === "low") root.dataset.glow = "low";
-          } catch {}
+          } catch {
+            // Storage unavailable: defaults apply.
+          }
         };
         document.addEventListener("astro:after-swap", window.__rootState);
       }
@@ -94,7 +96,9 @@ const ogImage = new URL(`/og/${locale}.png`, site).href;
           document.documentElement.classList.add("booting");
         }
         sessionStorage.setItem("booted", "1");
-      } catch {}
+      } catch {
+        // Storage unavailable: defaults apply.
+      }
     </script>
     <ClientRouter />
     <slot name="head" />
@@ -123,6 +127,8 @@ const ogImage = new URL(`/og/${locale}.png`, site).href;
   }
   main {
     outline: none;
+    /* Entrance animations start off-centre; never let them widen the page. */
+    overflow-x: clip;
   }
   .skip-link {
     position: fixed;
