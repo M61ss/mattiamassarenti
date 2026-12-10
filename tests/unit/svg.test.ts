@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arcLength, arcPath, polar, radialTicks, round, seeded } from "../../src/lib/svg";
+import { arcLength, arcPath, polar, radialTicks, seeded } from "../../src/lib/svg";
 
 describe("svg helpers", () => {
   it("measures angles clockwise from twelve o'clock", () => {
