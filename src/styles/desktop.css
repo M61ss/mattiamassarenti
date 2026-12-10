@@ -806,11 +806,9 @@ html.js .win-bar {
     --topbar-h: 2rem;
     --app-icon: 56px;
     --search-h: 3rem;
-    --hotseat-h: 4.25rem;
-    /* From the bottom: search bar, favourites, then the home screen's own icons. */
+    /* From the bottom: the search bar, then the app icons. */
     --search-bottom: calc(0.75rem + env(safe-area-inset-bottom));
-    --hotseat-bottom: calc(var(--search-bottom) + var(--search-h) + 0.6rem);
-    --icons-bottom: calc(var(--hotseat-bottom) + var(--hotseat-h) + 0.75rem);
+    --icons-bottom: calc(var(--search-bottom) + var(--search-h) + 1.1rem);
     /* The round J.A.R.V.I.S. button over an app, above the home bar. */
     --dot-size: 3.25rem;
     --dot-bottom: calc(1.5rem + env(safe-area-inset-bottom) + 0.75rem);
@@ -916,8 +914,7 @@ html.js .win-bar {
     display: none;
   }
 
-  /* The home screen's own icons sit just above the favourites, on the same
-     width, so the two rows line up. */
+  /* The app icons sit just above the search bar. */
   .desk-icons {
     top: auto;
     right: 1rem;
@@ -933,24 +930,31 @@ html.js .win-bar {
     direction: ltr;
   }
   /*
-   * Five icons in a pyramid: two here, three in the favourites row below.
-   * Both rows split the same width into sixths; the three below are centred
-   * on 1/6, 3/6 and 5/6, the two above on 2/6 and 4/6, between them.
+   * Five apps, each with its name, in a pyramid: About and Projects above,
+   * Résumé, Settings and the recycle bin below. Both rows split the width into
+   * sixths: the three below are centred on 1/6, 3/6 and 5/6, the two above on
+   * 2/6 and 4/6, between them.
    */
   html.js .desk-icons ul {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
+  html.js .desk-icons [data-app="about"] {
+    grid-area: 1 / 2 / auto / span 2;
+  }
+  html.js .desk-icons [data-app="projects"] {
+    grid-area: 1 / 4 / auto / span 2;
+  }
+  html.js .desk-icons [data-app="resume"] {
+    grid-area: 2 / 1 / auto / span 2;
+  }
   html.js .desk-icons [data-app="settings"] {
-    grid-column: 2 / span 2;
+    grid-area: 2 / 3 / auto / span 2;
   }
   html.js .desk-icons [data-app="trash"] {
-    grid-column: 4 / span 2;
+    grid-area: 2 / 5 / auto / span 2;
   }
-  /* These four live in the favourites row instead (which needs JavaScript). */
-  html.js .desk-icons [data-app="about"],
-  html.js .desk-icons [data-app="projects"],
-  html.js .desk-icons [data-app="jarvis"],
-  html.js .desk-icons [data-app="resume"] {
+  /* J.A.R.V.I.S. is the bar under the icons instead. */
+  html.js .desk-icons [data-app="jarvis"] {
     display: none;
   }
   .launcher-desk {
@@ -971,43 +975,13 @@ html.js .win-bar {
     text-overflow: ellipsis;
   }
 
-  /* The dock becomes the favourites row, with the search bar under it. */
+  /* No dock on the home screen: every app is an icon above. It keeps only the
+     "Ask J.A.R.V.I.S." bar and its bubble, which are fixed in place. */
   .dock {
-    right: 0;
-    bottom: var(--hotseat-bottom);
-    left: 0;
-    max-width: none;
-    padding-inline: 1rem;
-    transform: none;
+    transform: none; /* the bar and the bubble are placed against the screen, not the dock */
   }
   .dock-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    justify-items: center;
-    align-items: center;
-    height: var(--hotseat-h);
-    padding: 0;
-    background: none;
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-  .dock [data-app="jarvis"],
-  .dock [data-app="settings"],
-  .dock [data-app="trash"],
-  .dock-sep,
-  .dock-file,
-  .dock-tip,
-  .dock-dot {
-    display: none !important;
-  }
-  .launcher-dock {
-    width: var(--app-icon);
-    height: var(--app-icon);
-    border-radius: 50%;
-  }
-  .launcher-dock:hover {
-    background: none;
-    transform: none;
+    display: none;
   }
   /* "Ask J.A.R.V.I.S.": a search bar on the home screen... */
   .dock-search {

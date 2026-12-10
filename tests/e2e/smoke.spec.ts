@@ -186,12 +186,7 @@ test("the recycle bin has notes and refuses to be emptied", async ({ page }) => 
 test("on phones apps fill the screen and the home bar goes back", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phones only");
   await page.goto("/");
-  // Android-style: the main apps in the favourites row, the rest on the home screen.
-  await expect(page.locator('.dock [data-open="about"]')).toBeVisible();
-  await expect(page.locator('.dock [data-open="settings"]')).toBeHidden();
-  await expect(page.locator('.desk-icons [data-open="about"]')).toBeHidden();
-  await expect(page.locator('.desk-icons [data-open="settings"]')).toBeVisible();
-  await page.locator('.dock [data-open="about"]').click();
+  await page.locator('.desk-icons [data-open="about"]').click();
   const about = win(page, "about");
   await settled(page, "about");
   const box = (await about.boundingBox())!;
@@ -202,25 +197,27 @@ test("on phones apps fill the screen and the home bar goes back", async ({ page,
   await expect(page.getByRole("button", { name: "Home" })).toBeHidden();
 });
 
-test("on phones the five app icons form a pyramid", async ({ page, isMobile }) => {
+test("on phones the five apps form a pyramid, each with its name", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phones only");
   await page.goto("/");
-  const centre = async (selector: string) => {
-    const box = (await page.locator(`${selector} .app-icon`).boundingBox())!;
-    return box.x + box.width / 2;
+  const icons = page.locator(".desk-icons");
+  const centre = async (id: string) => {
+    const box = (await icons.locator(`[data-open="${id}"] .app-icon`).boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y };
   };
-  const [settings, trash] = [
-    await centre('.desk-icons [data-open="settings"]'),
-    await centre('.desk-icons [data-open="trash"]'),
-  ];
-  const [about, projects, resume] = [
-    await centre('.dock [data-open="about"]'),
-    await centre('.dock [data-open="projects"]'),
-    await centre('.dock [data-open="resume"]'),
-  ];
+  const [about, projects] = [await centre("about"), await centre("projects")];
+  const [resume, settings, trash] = [await centre("resume"), await centre("settings"), await centre("trash")];
+  // About and Projects above, in that order; Résumé, Settings and the bin below.
+  expect(about.y).toBe(projects.y);
+  expect(resume.y).toBe(settings.y);
+  expect(settings.y).toBe(trash.y);
+  expect(resume.y).toBeGreaterThan(about.y);
   // The two above sit halfway between the three below.
-  expect(Math.abs(settings - (about + projects) / 2)).toBeLessThan(2);
-  expect(Math.abs(trash - (projects + resume) / 2)).toBeLessThan(2);
+  expect(Math.abs(about.x - (resume.x + settings.x) / 2)).toBeLessThan(2);
+  expect(Math.abs(projects.x - (settings.x + trash.x) / 2)).toBeLessThan(2);
+  for (const name of ["About me", "Projects", "Résumé", "Settings", "Recycle bin"]) {
+    await expect(icons.getByText(name, { exact: true })).toBeVisible();
+  }
 });
 
 test("on phones the home screen comes first, whatever was open before", async ({ page, isMobile }) => {
@@ -255,7 +252,7 @@ test("on phones J.A.R.V.I.S. is a dialog, and a button in the corner over apps",
   await page.goto("/");
   const ask = page.locator(".dock-search");
   // No app icon for him: the "Ask J.A.R.V.I.S." bar is the way in.
-  await expect(page.locator('.dock [data-app="jarvis"]')).toBeHidden();
+  await expect(page.locator('.desk-icons [data-open="jarvis"]')).toBeHidden();
   const bar = (await ask.boundingBox())!;
   expect(bar.width).toBeGreaterThan(200);
 
@@ -270,8 +267,11 @@ test("on phones J.A.R.V.I.S. is a dialog, and a button in the corner over apps",
   await expect(page.locator(".topbar")).toHaveJSProperty("inert", false);
 
   // Over an app the bar shrinks into a round button, and he says he is still there.
-  await page.locator('.dock [data-open="about"]').click();
-  await expect(page.getByRole("status").filter({ hasText: "should you need me" })).toBeVisible();
+  await page.locator('.desk-icons [data-open="about"]').click();
+  await expect(page.locator("[data-nudge]")).toContainText("should you need me");
+  await expect(page.locator("[data-nudge]")).toHaveClass(/is-visible/);
+  // Never twice at once: the welcome message makes way for the bubble.
+  await expect(page.locator("[data-toast]")).not.toHaveClass(/is-visible/);
   await expect.poll(async () => Math.round((await ask.boundingBox())!.width)).toBeLessThan(60);
   await ask.click();
   await expect(terminalInput(page)).toBeVisible();
