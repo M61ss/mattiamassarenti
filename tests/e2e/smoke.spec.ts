@@ -40,7 +40,7 @@ const terminalInput = (page: Page) => page.getByRole("textbox", { name: "Type a 
  */
 async function launch(page: Page, id: string) {
   await expect(page.locator("html")).not.toHaveClass(/booting/);
-  // J.A.R.V.I.S.'s drawer, open on the first visit, lies over the lower icons.
+  // J.A.R.V.I.S.'s drawer, if open, lies over the lower icons.
   if (await page.locator(".is-drawer").isVisible()) await page.keyboard.press("Escape");
   const home = page.getByRole("button", { name: "Home" });
   if (await home.isVisible()) await home.click();
@@ -51,7 +51,7 @@ async function launch(page: Page, id: string) {
 /**
  * Ask J.A.R.V.I.S. from the "Ask" bar a visitor can see (the dock's while it
  * shows, else the one under the core, or on phones the search bar), unless he
- * is already there, as on the first visit.
+ * is already there.
  */
 async function askJarvis(page: Page) {
   await expect(page.locator("html")).not.toHaveClass(/booting/);
@@ -104,11 +104,13 @@ test("windows close, and the address goes back to the desktop", async ({ page })
   await expect(page).toHaveURL(/\/$/);
 });
 
-test("J.A.R.V.I.S. opens on the first visit and answers commands", async ({ page, isMobile }) => {
-  test.skip(isMobile, "on phones he waits to be called");
+test("J.A.R.V.I.S. waits to be called, then answers commands", async ({ page }) => {
   await page.goto("/");
+  // He never opens by himself: he says he is there.
+  await expect(page.getByRole("status").filter({ hasText: "should you need me" })).toBeVisible();
+  await expect(win(page, "jarvis")).toBeHidden();
+  await askJarvis(page);
   const input = terminalInput(page);
-  await expect(input).toBeVisible();
   await input.fill("help");
   await input.press("Enter");
   const log = page.locator("[data-log]");
@@ -183,7 +185,6 @@ test("windows can be dragged, maximized, minimized to their icon and restored", 
 test("the dock comes up only when the windows need it", async ({ page, isMobile }) => {
   test.skip(isMobile, "phones have no dock");
   await page.goto("/");
-  await page.keyboard.press("Escape");
   const dock = page.locator(".dock");
   await expect(dock).toBeHidden();
   await launch(page, "settings");
@@ -214,7 +215,6 @@ test("the dock comes up only when the windows need it", async ({ page, isMobile 
 test("the icons make way for a window and come back after it", async ({ page, isMobile }) => {
   test.skip(isMobile, "phones show apps full screen");
   await page.goto("/");
-  await page.keyboard.press("Escape");
   const icon = page.locator('.desk-icons [data-app="about"]');
   const home = (await icon.boundingBox())!;
   await launch(page, "settings");
@@ -242,9 +242,6 @@ test("J.A.R.V.I.S. slides up from the bar, comes off as a window, and stays one 
   await page.goto("/");
   const jarvis = win(page, "jarvis");
   const ask = page.locator(".desk-ask");
-  // The first visit opens the drawer; Escape puts it away, back into the bar.
-  await expect(jarvis).toHaveClass(/is-drawer/);
-  await page.keyboard.press("Escape");
   await expect(jarvis).toBeHidden();
   await expect(ask).not.toHaveClass(/is-away/);
 
@@ -385,13 +382,6 @@ test("on phones the home screen comes first, whatever was open before", async ({
   await expect(win(page, "jarvis")).toBeHidden();
   await page.locator(".dock-search").click();
   await expect(terminalInput(page)).toBeVisible();
-});
-
-test("J.A.R.V.I.S. waits to be called on touch screens", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "phones only");
-  await page.goto("/");
-  await expect(page.getByRole("status").filter({ hasText: "should you need me" })).toBeVisible();
-  await expect(win(page, "jarvis")).toBeHidden();
 });
 
 test("on phones J.A.R.V.I.S. is a dialog, and a button in the corner over apps", async ({ page, isMobile }) => {
