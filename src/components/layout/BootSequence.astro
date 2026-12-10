@@ -12,7 +12,7 @@ const lines = [t.boot.lines.power, t.boot.lines.memory, t.boot.lines.optics, t.b
 
 <!--
   Shown once per browser session, before first paint, only when the inline
-  script in SiteLayout adds `booting` to <html> (never without JavaScript and
+  script in DesktopLayout adds `booting` to <html> (never without JavaScript and
   never with reduced motion). Fixed and on top, so nothing underneath moves.
   A CSS animation removes it after 2.2 s even if the script below never runs.
 -->
@@ -48,19 +48,29 @@ const lines = [t.boot.lines.power, t.boot.lines.memory, t.boot.lines.optics, t.b
 
 <script>
   const root = document.documentElement;
-  if (root.classList.contains("booting")) {
-    let timer = 0;
-    const finish = () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("keydown", finish, true);
-      window.removeEventListener("pointerdown", finish, true);
-      root.classList.add("boot-done");
-      window.setTimeout(() => root.classList.remove("booting", "boot-done"), 320);
-    };
+  let timer = 0;
+  function finish() {
+    window.clearTimeout(timer);
+    window.removeEventListener("keydown", finish, true);
+    window.removeEventListener("pointerdown", finish, true);
+    root.classList.add("boot-done");
+    window.setTimeout(() => root.classList.remove("booting", "boot-done"), 320);
+  }
+  function watch() {
     timer = window.setTimeout(finish, 2200);
     window.addEventListener("keydown", finish, true);
     window.addEventListener("pointerdown", finish, true);
   }
+  if (root.classList.contains("booting")) watch();
+  // "Restart" in the system menu plays the sequence again.
+  document.addEventListener("desktop:boot", () => {
+    if (root.classList.contains("reduce-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    root.classList.remove("booting", "boot-done");
+    void root.offsetWidth; // restart the animations
+    root.classList.add("booting");
+    // Let the click that chose "Restart" finish before listening for a skip.
+    window.setTimeout(watch, 0);
+  });
 </script>
 
 <style>
@@ -70,7 +80,7 @@ const lines = [t.boot.lines.power, t.boot.lines.memory, t.boot.lines.optics, t.b
   :global(html.booting) .boot {
     position: fixed;
     inset: 0;
-    z-index: 200;
+    z-index: 2000;
     display: grid;
     place-items: center;
     background: radial-gradient(ellipse 60% 50% at 50% 45%, rgb(11 34 51 / 0.9), transparent 70%), var(--void);

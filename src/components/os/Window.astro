@@ -1,0 +1,84 @@
+---
+/**
+ * A desktop window. The page's own window is rendered open; every other one
+ * sits in a <template> until the window manager (src/scripts/desktop/wm.ts)
+ * clones it. Without JavaScript the open window is simply the page's content.
+ */
+import { localizePath, useTranslations, type Locale } from "../../i18n";
+import { pathForWindow, specFor, type WindowId } from "../../lib/desktop/apps";
+import AppIcon, { type IconName } from "./AppIcon.astro";
+
+interface Props {
+  id: WindowId;
+  title: string;
+  icon: IconName;
+  locale: Locale;
+  /** Shown as soon as the page loads (only the page's own window). */
+  open?: boolean;
+  /** Kept in the page and hidden when closed, instead of rebuilt each time. */
+  persistent?: boolean;
+  class?: string;
+}
+
+const { id, title, icon, locale, open = false, persistent = false, class: className } = Astro.props;
+const t = useTranslations(locale);
+const spec = specFor(id);
+const route = pathForWindow(id);
+const domId = `win-${id.replace(/[^a-z0-9-]/gi, "-")}`;
+const edges = ["n", "s", "e", "w", "ne", "nw", "se", "sw"] as const;
+---
+
+<section
+  class:list={["window", className]}
+  id={domId}
+  data-window={id}
+  data-title={title}
+  data-route={route ? localizePath(route, locale) : undefined}
+  data-persistent={persistent ? "" : undefined}
+  data-width={spec.size.width}
+  data-height={spec.size.height}
+  data-min-width={spec.minSize.width}
+  data-min-height={spec.minSize.height}
+  aria-labelledby={`${domId}-title`}
+  tabindex="-1"
+  hidden={!open}
+>
+  <header class="win-bar" data-win-bar>
+    <AppIcon name={icon} size={20} bare class="win-icon" />
+    <span class="win-title" id={`${domId}-title`}>
+      {title}
+    </span>
+    <div class="win-controls js-only">
+      <button type="button" class="win-btn win-btn-min" data-win-action="minimize" aria-label={t.os.window.minimize}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3.5 11.5h9" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="win-btn win-btn-max"
+        data-win-action="maximize"
+        aria-label={t.os.window.maximize}
+        data-label-maximize={t.os.window.maximize}
+        data-label-restore={t.os.window.restore}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="9" height="9" rx="1.5" />
+        </svg>
+      </button>
+      <button type="button" class="win-btn win-btn-close" data-win-action="close" aria-label={t.os.window.close}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m4 4 8 8M12 4l-8 8" />
+        </svg>
+      </button>
+    </div>
+  </header>
+  <div class="win-body" data-win-body>
+    <slot />
+  </div>
+  <div class="win-handles js-only" aria-hidden="true">
+    {edges.map((edge) => (
+      <span class={`win-handle win-handle-${edge}`} data-edge={edge} />
+    ))}
+  </div>
+</section>

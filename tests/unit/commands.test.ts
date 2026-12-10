@@ -11,7 +11,7 @@ const textOf = (input: string, overrides = {}) => toPlainText(run(input, overrid
 describe("commands", () => {
   it("help lists visible commands but not the easter eggs", () => {
     const help = textOf("help");
-    for (const name of ["whoami", "project <id>", "goto <home|about|projects>", "lang <en|it>", "sudo"]) {
+    for (const name of ["whoami", "project <id>", "goto <home|about|projects|resume>", "lang <en|it>", "sudo"]) {
       expect(help).toContain(name);
     }
     expect(help).not.toContain("coffee");
@@ -62,7 +62,7 @@ describe("commands", () => {
     });
     expect(run("goto home").effect).toEqual({ type: "navigate", path: "/" });
     expect(run("goto mars").effect).toBeUndefined();
-    expect(textOf("goto mars")).toContain("home, about, projects");
+    expect(textOf("goto mars")).toContain("home, about, projects, resume");
   });
 
   it("lang keeps the current page and refuses unknown languages", () => {

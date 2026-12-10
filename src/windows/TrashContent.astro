@@ -1,0 +1,132 @@
+---
+/** The recycle bin: a few files nobody should restore, with notes from J.A.R.V.I.S. */
+import AppIcon from "../components/os/AppIcon.astro";
+import { format, useTranslations, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const items = t.trash.items;
+---
+
+<div class="trash" data-trash>
+  <div class="trash-table" role="table" aria-label={t.os.apps.trash}>
+    <div class="trash-row trash-header" role="row">
+      <span role="columnheader">{t.trash.name}</span>
+      <span role="columnheader">{t.trash.size}</span>
+    </div>
+    {items.map((item) => (
+      <div class="trash-row" role="row">
+        <span role="cell">
+          <button type="button" class="trash-file" data-trash-note={item.note}>
+            <AppIcon name="file" size={22} bare />
+            {item.name}
+          </button>
+        </span>
+        <span role="cell" class="readout">
+          {item.size}
+        </span>
+      </div>
+    ))}
+  </div>
+  <p class="trash-note" data-trash-output aria-live="polite">
+    <span class="trash-from">J.A.R.V.I.S.</span>
+    <span data-trash-text>{t.trash.pick}</span>
+  </p>
+  <footer class="trash-footer">
+    <span class="micro">{format(t.trash.count, { count: items.length })}</span>
+    <button type="button" class="trash-empty" data-trash-note={t.trash.emptyReply}>
+      {t.trash.empty}
+    </button>
+  </footer>
+</div>
+
+<style>
+  .trash {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .trash-table {
+    padding: 0.5rem 0.75rem;
+  }
+  .trash-row {
+    display: grid;
+    grid-template-columns: 1fr 6rem;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid var(--edge);
+  }
+  .trash-header {
+    padding: 0.35rem 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan-dim);
+  }
+  .trash-row .readout {
+    font-size: 0.8rem;
+    text-align: right;
+    padding-right: 0.6rem;
+  }
+  .trash-file {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    text-align: left;
+    color: var(--ice);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .trash-file:hover,
+  .trash-file[aria-pressed="true"] {
+    color: var(--core);
+    background: rgb(79 210 255 / 0.1);
+  }
+  .trash-note {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0.75rem 1.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    background: rgb(255 179 71 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(255 179 71 / 0.2);
+    color: var(--ice);
+  }
+  .trash-from {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--amber);
+  }
+  .trash-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding: 0.5rem 1.25rem;
+    border-top: 1px solid var(--edge);
+  }
+  .trash-empty {
+    min-height: 2.25rem;
+    padding: 0 0.9rem;
+    color: var(--amber);
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px var(--edge-amber);
+    cursor: pointer;
+  }
+  .trash-empty:hover {
+    background: rgb(255 179 71 / 0.1);
+  }
+</style>

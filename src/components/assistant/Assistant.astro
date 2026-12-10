@@ -1,4 +1,9 @@
 ---
+/**
+ * The J.A.R.V.I.S. terminal, as the content of its desktop window. The shell
+ * (src/scripts/assistant/shell.ts) brings it to life; the window manager
+ * opens, moves and closes the window around it.
+ */
 import { useTranslations, type Locale } from "../../i18n";
 import { toShellData } from "../../lib/assistant/data";
 import { getAssistantData } from "../../lib/assistant/source";
@@ -15,297 +20,45 @@ const data = toShellData(await getAssistantData(Astro.site));
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 ---
 
-<div id="assistant" class="assistant js-only" transition:persist="assistant">
+<div class="jarvis" data-jarvis>
   <script is:inline type="application/json" data-shell-data set:html={json} />
-  <button
-    class="launcher"
-    type="button"
-    data-launcher
-    aria-expanded="false"
-    aria-controls="assistant-panel"
-    aria-label={t.assistant.launcher}
-  >
-    <svg class="launcher-glyph" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.3"></circle>
-      <path
-        d="m10.5 12 4 4-4 4"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      ></path>
-      <path d="M16.5 20.5h5" stroke="var(--amber)" stroke-width="1.8" stroke-linecap="round"></path>
-    </svg>
-    <span class="launcher-name">{t.assistant.name}</span>
-    <kbd class="launcher-key" aria-hidden="true">
-      `
-    </kbd>
-  </button>
+  <div class="screen" data-screen>
+    <ol class="log" data-log></ol>
+  </div>
 
-  <!-- Phones only: the terminal opens as a dialog over a blurred page. -->
-  <div class="backdrop" data-backdrop aria-hidden="true"></div>
-
-  <section
-    id="assistant-panel"
-    class="panel"
-    data-panel
-    role="dialog"
-    aria-modal="false"
-    aria-labelledby="assistant-title"
-    hidden
-  >
-    <header class="panel-head">
-      <span class="status-dot" aria-hidden="true"></span>
-      <h2 id="assistant-title" class="panel-title" data-label="title">
-        {t.assistant.title}
-      </h2>
-      <span class="micro panel-keys" aria-hidden="true">
-        ` · Ctrl K · Esc
-      </span>
-      <button class="close" type="button" data-close aria-label={t.assistant.close}>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-        </svg>
-      </button>
-    </header>
-
-    <div class="screen" data-screen>
-      <ol class="log" data-log></ol>
-    </div>
-
-    <form class="prompt-row" data-form autocomplete="off">
-      <span class="prompt" aria-hidden="true">
-        <span class="prompt-host">guest@massarenti:</span>~$
-      </span>
-      <input
-        class="input"
-        data-input
-        type="text"
-        name="command"
-        maxlength={limits.maxInputChars}
-        spellcheck="false"
-        autocapitalize="off"
-        autocorrect="off"
-        enterkeyhint="send"
-        aria-label={t.assistant.inputLabel}
-        placeholder={t.assistant.placeholder}
-      />
-    </form>
-    <p class="disclaimer" data-label="disclaimer">
-      {t.assistant.disclaimer}
-    </p>
-    <div class="sr-only" aria-live="polite" aria-atomic="true" data-live></div>
-  </section>
-
-  <!-- A short word from J.A.R.V.I.S. after he leaves the home page for the corner. -->
-  <p class="nudge" data-nudge role="status">
-    <span class="nudge-from" aria-hidden="true">
-      {t.assistant.name}
+  <form class="prompt-row" data-form autocomplete="off">
+    <span class="prompt" aria-hidden="true">
+      <span class="prompt-host">guest@massarenti:</span>~$
     </span>
-    <span data-nudge-text></span>
-  </p>
+    <input
+      class="input"
+      data-input
+      type="text"
+      name="command"
+      maxlength={limits.maxInputChars}
+      spellcheck="false"
+      autocapitalize="off"
+      autocorrect="off"
+      enterkeyhint="send"
+      aria-label={t.assistant.inputLabel}
+      placeholder={t.assistant.placeholder}
+    />
+  </form>
+  <p class="disclaimer">{t.assistant.disclaimer}</p>
+  <div class="sr-only" aria-live="polite" aria-atomic="true" data-live></div>
 </div>
 
-<script>
-  import type { Shell } from "../../scripts/assistant/shell";
-
-  const root = document.getElementById("assistant");
-  if (root) {
-    let shell: Promise<Shell> | undefined;
-    const load = () => (shell ??= import("../../scripts/assistant/shell").then((m) => m.createShell(root)));
-    const isEditable = (el: Element | null) =>
-      el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
-
-    document.addEventListener("keydown", (event) => {
-      const { key, ctrlKey, metaKey, altKey } = event;
-      if ((ctrlKey || metaKey) && !altKey && key.toLowerCase() === "k") {
-        event.preventDefault();
-        void load().then((s) => s.toggle());
-      } else if (key === "`" && !ctrlKey && !metaKey && !altKey && !isEditable(document.activeElement)) {
-        event.preventDefault();
-        void load().then((s) => s.toggle());
-      }
-    });
-
-    document.addEventListener("click", (event) => {
-      const target = event.target as Element | null;
-      if (target?.closest("[data-launcher]")) void load().then((s) => s.toggle());
-      else if (target?.closest("[data-open-assistant]")) void load().then((s) => s.open());
-    });
-
-    // Reopen straight away if the terminal was open before a reload;
-    // otherwise warm the module up when the browser is idle.
-    const wasOpen = (() => {
-      try {
-        return JSON.parse(sessionStorage.getItem("assistant:v1") ?? "null")?.open === true;
-      } catch {
-        return false;
-      }
-    })();
-    // The home page docks the terminal, so it loads at once there.
-    const docks = () => document.querySelector("[data-assistant-dock]") !== null;
-    document.addEventListener("astro:after-swap", () => {
-      if (docks()) void load();
-    });
-    if (wasOpen || docks()) void load();
-    else if ("requestIdleCallback" in window) requestIdleCallback(() => void load(), { timeout: 5000 });
-    else setTimeout(() => void load(), 3000);
-  }
-</script>
-
 <style>
-  .backdrop {
-    display: none;
-  }
-  .launcher {
-    position: fixed;
-    right: max(1rem, env(safe-area-inset-right));
-    bottom: calc(var(--statusbar-h) + 0.9rem + env(safe-area-inset-bottom));
-    z-index: 45;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.45rem 0.75rem 0.45rem 0.5rem;
-    border-radius: 999px;
-    background: rgb(4 14 22 / 0.85);
-    backdrop-filter: blur(var(--glass-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
-    box-shadow:
-      inset 0 0 0 1px var(--edge-strong),
-      0 10px 30px -12px rgb(0 0 0 / 0.7);
-    color: var(--cyan);
-    font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    transition:
-      color var(--t-fast) ease,
-      background-color var(--t-fast) ease,
-      box-shadow var(--t-fast) ease,
-      transform var(--t-base) var(--ease-out);
-    cursor: pointer;
-  }
-  .launcher:hover {
-    color: var(--ice);
-    background: rgb(11 34 51 / 0.92);
-    box-shadow:
-      inset 0 0 0 1px var(--edge-active),
-      0 10px 30px -12px rgb(0 0 0 / 0.7);
-  }
-  .launcher:active {
-    transform: scale(0.97);
-  }
-  .launcher-glyph {
-    width: 1.6rem;
-    height: 1.6rem;
-    transition: transform var(--t-base) var(--ease-out);
-  }
-  .launcher-key {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--cyan-dim);
-    border-radius: 3px;
-    box-shadow: inset 0 0 0 1px var(--edge);
-    padding: 0 0.35rem;
-  }
-  .assistant.is-open .launcher {
-    color: var(--amber);
-  }
-  .assistant.is-docked .launcher {
-    display: none;
-  }
-  .assistant.is-arriving .launcher {
-    animation: arrive 1.6s var(--ease-out) 120ms;
-  }
-  @keyframes arrive {
-    0% {
-      box-shadow:
-        inset 0 0 0 1px var(--edge-active),
-        0 0 0 0 rgb(79 210 255 / 0.4);
-    }
-    100% {
-      box-shadow:
-        inset 0 0 0 1px var(--edge-strong),
-        0 0 0 16px rgb(79 210 255 / 0);
-    }
-  }
-
-  .nudge {
-    position: fixed;
-    right: max(1rem, env(safe-area-inset-right));
-    bottom: calc(var(--statusbar-h) + 4rem + env(safe-area-inset-bottom));
-    z-index: 46;
-    display: grid;
-    gap: 0.2rem;
-    max-width: min(18rem, calc(100vw - 2rem));
-    margin: 0;
-    padding: 0.6rem 0.9rem 0.7rem;
-    border-radius: var(--radius);
-    background: rgb(4 14 22 / 0.94);
-    backdrop-filter: blur(var(--glass-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
-    box-shadow:
-      inset 0 0 0 1px var(--edge-strong),
-      0 16px 36px -16px rgb(0 0 0 / 0.85);
-    font-size: 0.9rem;
-    line-height: 1.4;
-    color: var(--ice);
-    cursor: pointer;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transform: translateY(8px);
-    transition:
-      opacity 360ms ease,
-      transform 480ms var(--ease-out),
-      visibility 0s linear 480ms;
-  }
-  .nudge.is-visible {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: none;
-    transition-delay: 0s;
-  }
-  .nudge-from {
-    font-family: var(--font-display);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--amber);
-  }
-
-  .panel {
-    --c: var(--cyan);
-    position: fixed;
-    right: max(1rem, env(safe-area-inset-right));
-    bottom: calc(var(--statusbar-h) + 4.4rem + env(safe-area-inset-bottom));
-    z-index: 50;
+  .jarvis {
+    position: relative;
     display: flex;
     flex-direction: column;
-    width: min(36rem, calc(100vw - 2rem));
-    height: min(32rem, calc(100dvh - var(--statusbar-h) - var(--header-h) - 6rem));
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-    background: linear-gradient(180deg, rgb(155 231 255 / 0.045), transparent 30%), rgb(3 10 17 / 0.96);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow:
-      inset 0 0 0 1px var(--edge-strong),
-      0 30px 80px -24px rgb(0 0 0 / 0.8),
-      0 0 40px -10px rgb(79 210 255 / 0.12);
+    height: 100%;
     font-family: var(--font-mono);
     font-size: 0.85rem;
     line-height: 1.55;
-    transform-origin: 100% 100%;
   }
-  .panel[hidden] {
-    display: none;
-  }
-  .panel::before {
+  .jarvis::before {
     /* Faint scanlines over the glass. */
     content: "";
     position: absolute;
@@ -313,88 +66,6 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
     pointer-events: none;
     background: repeating-linear-gradient(to bottom, rgb(155 231 255 / 0.018) 0 1px, transparent 1px 3px);
   }
-  .panel::after {
-    /* A soft band of light that sweeps down once as the terminal opens. */
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 45%;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      transparent,
-      rgb(79 210 255 / 0.07) 60%,
-      rgb(155 231 255 / 0.14) 98%,
-      transparent
-    );
-    opacity: 0;
-    transform: translateY(-100%);
-  }
-  .panel.is-sweeping::after {
-    animation: sweep 900ms cubic-bezier(0.33, 0, 0.2, 1) 80ms;
-  }
-  @keyframes sweep {
-    0% {
-      opacity: 0;
-      transform: translateY(-100%);
-    }
-    20% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-      transform: translateY(240%);
-    }
-  }
-  .panel-head {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.6rem 0.6rem 0.6rem 1rem;
-    border-bottom: 1px solid var(--edge);
-  }
-  .status-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--amber);
-    box-shadow: var(--glow-amber);
-  }
-  .panel-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ice);
-    /* Pushes the key hints and the close button to the right edge. */
-    margin-right: auto;
-  }
-  .panel-keys {
-    color: var(--cyan-dim);
-  }
-  .close {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    color: var(--ice);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    transition:
-      background-color var(--t-fast) ease,
-      color var(--t-fast) ease;
-  }
-  .close:hover {
-    background: rgb(155 231 255 / 0.08);
-    color: var(--core);
-  }
-  .close svg {
-    width: 1rem;
-    height: 1rem;
-  }
-
   .screen {
     flex: 1;
     overflow-y: auto;
@@ -513,173 +184,21 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
     color: var(--cyan-dim);
   }
 
-  /* Docked on the home page: part of the layout instead of floating. */
-  .panel.is-docked {
-    position: relative;
-    inset: auto;
-    z-index: auto;
-    width: 100%;
-    height: 100%;
-    padding-bottom: 0;
-    border-radius: var(--radius-lg);
-    box-shadow:
-      inset 0 0 0 1px var(--edge-strong),
-      0 24px 60px -32px rgb(0 0 0 / 0.8);
-    transform-origin: 50% 50%;
-  }
-  .panel.is-docked .close {
-    display: none;
-  }
-  /* Narrower here: drop the host name and the key hints so the prompt fits. */
-  .panel.is-docked .panel-keys,
-  .panel.is-docked .prompt-host {
-    display: none;
-  }
-
-  @media (max-width: 640px) {
-    .launcher {
-      padding: 0.45rem;
-    }
-    .launcher-name,
-    .launcher-key,
-    .panel-keys,
+  /* Narrow window: drop the host name so the placeholder fits. */
+  @container (max-width: 520px) {
     .prompt-host {
       display: none;
     }
-    /* A dialog near the top of the screen, well clear of the keyboard. */
-    .panel {
-      top: calc(0.75rem + env(safe-area-inset-top));
-      right: 0.75rem;
-      bottom: auto;
-      left: 0.75rem;
-      width: auto;
-      height: min(62dvh, 34rem);
-      transform-origin: 50% 0;
-      /* Opaque on phones: nothing should show through behind the text. */
-      background: linear-gradient(180deg, rgb(155 231 255 / 0.045), transparent 30%), rgb(3 10 17);
-    }
-    /* The shell sets these while the keyboard is up, so a tall keyboard or a
-       small phone still leaves the prompt in sight. */
-    .panel.has-keyboard {
-      top: calc(var(--visible-top) + 0.75rem);
-      height: min(34rem, calc(var(--visible-height) - 1.5rem));
-    }
-    .panel.has-keyboard .disclaimer {
-      display: none;
-    }
-    .assistant.is-open .launcher {
-      display: none;
-    }
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 49;
-      display: block;
-      background: rgb(2 7 13 / 0.55);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      touch-action: none;
-      opacity: 0;
-      visibility: hidden;
-      transition:
-        opacity 260ms ease,
-        visibility 0s linear 260ms;
-    }
-    .assistant.is-open .backdrop {
-      opacity: 1;
-      visibility: visible;
-      transition-delay: 0s;
-    }
+  }
+  @media (max-width: 760px) {
     .input {
       font-size: 16px; /* prevents zoom on focus in iOS Safari */
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .panel.is-sweeping::after,
-    .assistant.is-arriving .launcher {
-      animation: none;
-    }
-    .nudge,
-    .backdrop {
-      transition: none;
-    }
     .log :global(.thinking)::after {
       animation: none;
       content: "...";
-    }
-  }
-</style>
-
-<style is:global>
-  /* No page scrolling behind the terminal dialog on phones. */
-  html.assistant-modal {
-    overflow: hidden;
-  }
-
-  /* One name for the terminal wherever it shows, and for the launcher when it
-     is the only thing showing: between pages the browser morphs one into the
-     other, so the docked terminal visibly shrinks into the corner. */
-  #assistant-panel.is-docked,
-  .assistant.is-open #assistant-panel,
-  .assistant:not(.is-open, .is-docked) [data-launcher] {
-    view-transition-name: jarvis;
-  }
-  #assistant-panel.is-docked.is-entering {
-    view-transition-name: none;
-  }
-  ::view-transition-group(jarvis) {
-    animation-duration: 680ms;
-    animation-timing-function: cubic-bezier(0.55, 0, 0.2, 1);
-  }
-  ::view-transition-old(jarvis),
-  ::view-transition-new(jarvis) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: left top;
-    mix-blend-mode: normal;
-  }
-  ::view-transition-old(jarvis) {
-    animation: jarvis-out 680ms linear both;
-  }
-  ::view-transition-new(jarvis) {
-    animation: jarvis-in 680ms linear both;
-  }
-  /* Only the old side exists on the way to the home page: it sinks and fades. */
-  ::view-transition-old(jarvis):only-child {
-    animation: jarvis-sink 340ms cubic-bezier(0.4, 0, 1, 1) both;
-  }
-  @keyframes jarvis-sink {
-    to {
-      opacity: 0;
-      transform: translateY(24px);
-    }
-  }
-  @keyframes jarvis-out {
-    0%,
-    25% {
-      opacity: 1;
-    }
-    70%,
-    100% {
-      opacity: 0;
-    }
-  }
-  @keyframes jarvis-in {
-    0%,
-    40% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(jarvis),
-    ::view-transition-old(jarvis),
-    ::view-transition-old(jarvis):only-child,
-    ::view-transition-new(jarvis) {
-      animation: none;
     }
   }
 </style>

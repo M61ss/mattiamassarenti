@@ -1,0 +1,225 @@
+---
+/**
+ * Every page is the desktop. A page that is also a window (About, Projects,
+ * a project, the résumé, the 404) renders that window open; all the other
+ * windows wait in <template> elements for the window manager to open them,
+ * and J.A.R.V.I.S. is always in the page, hidden until he is called.
+ *
+ * Without JavaScript the open window is just the page's content, the desktop
+ * icons are plain links, and everything that needs a script is hidden.
+ */
+import { Font } from "astro:assets";
+import Assistant from "../components/assistant/Assistant.astro";
+import BootSequence from "../components/layout/BootSequence.astro";
+import LanguageHint from "../components/layout/LanguageHint.astro";
+import DesktopIcons from "../components/os/DesktopIcons.astro";
+import Dock from "../components/os/Dock.astro";
+import Menus from "../components/os/Menus.astro";
+import TopBar from "../components/os/TopBar.astro";
+import Wallpaper from "../components/os/Wallpaper.astro";
+import Window from "../components/os/Window.astro";
+import type { IconName } from "../components/os/AppIcon.astro";
+import {
+  alternates,
+  defaultLocale,
+  localeTags,
+  localizePath,
+  locales,
+  pick,
+  useTranslations,
+  type Locale,
+} from "../i18n";
+import type { WindowId } from "../lib/desktop/apps";
+import { getProfile, getProjects } from "../lib/content";
+import AboutContent from "../windows/AboutContent.astro";
+import NotFoundContent from "../windows/NotFoundContent.astro";
+import ProjectContent from "../windows/ProjectContent.astro";
+import ProjectsContent from "../windows/ProjectsContent.astro";
+import ResumeContent from "../windows/ResumeContent.astro";
+import SettingsContent from "../windows/SettingsContent.astro";
+import TrashContent from "../windows/TrashContent.astro";
+import "../styles/global.css";
+import "../styles/desktop.css";
+
+interface Props {
+  locale: Locale;
+  /** Page title; the site name is appended unless `fullTitle` is set. */
+  title: string;
+  fullTitle?: boolean;
+  description: string;
+  /** Locale-neutral path of this page, e.g. "/about". */
+  path: string;
+  ogType?: "website" | "article" | "profile";
+  /** Keep the page out of search results (404). */
+  noindex?: boolean;
+  /** The window this page opens with; none on the home page. */
+  initial?: WindowId;
+}
+
+const {
+  locale,
+  title,
+  fullTitle = false,
+  description,
+  path,
+  ogType = "website",
+  noindex = false,
+  initial,
+} = Astro.props;
+const t = useTranslations(locale);
+const profile = await getProfile();
+const projects = await getProjects();
+const site = Astro.site ?? new URL("https://mattiamassarenti.com");
+const canonical = new URL(localizePath(path, locale), site).href;
+const pageTitle = fullTitle ? title : `${title} · ${t.meta.siteName}`;
+const ogImage = new URL(`/og/${locale}.png`, site).href;
+
+interface Entry {
+  id: WindowId;
+  title: string;
+  icon: IconName;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each entry pairs a content component with its props
+  Content: (props: any) => unknown;
+  props: Record<string, unknown>;
+}
+
+const entries: Entry[] = [
+  { id: "about", title: t.os.apps.about, icon: "about", Content: AboutContent, props: { locale } },
+  { id: "projects", title: t.os.apps.projects, icon: "projects", Content: ProjectsContent, props: { locale } },
+  ...projects.map((project): Entry => ({
+    id: `project:${project.id}`,
+    title: pick(project.data.title, locale),
+    icon: "file",
+    Content: ProjectContent,
+    props: { locale, project },
+  })),
+  { id: "resume", title: t.os.apps.resume, icon: "resume", Content: ResumeContent, props: { locale } },
+  {
+    id: "settings",
+    title: t.os.apps.settings,
+    icon: "settings",
+    Content: SettingsContent,
+    props: { locale, pathname: Astro.url.pathname },
+  },
+  { id: "trash", title: t.os.apps.trash, icon: "trash", Content: TrashContent, props: { locale } },
+];
+if (initial === "notfound") {
+  entries.push({ id: "notfound", title: t.notFound.title, icon: "alert", Content: NotFoundContent, props: { locale } });
+}
+const initialEntry = entries.find((entry) => entry.id === initial);
+const skipTarget = initialEntry ? `#win-${initialEntry.id.replace(/[^a-z0-9-]/gi, "-")}` : "#main";
+---
+
+<!doctype html>
+<html lang={locale} data-locale={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex &&
+      alternates(path).map((alt) => <link rel="alternate" hreflang={alt.locale} href={new URL(alt.href, site).href} />)}
+    {!noindex && (
+      <link rel="alternate" hreflang="x-default" href={new URL(localizePath(path, defaultLocale), site).href} />
+    )}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={t.meta.siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={localeTags[locale].og} />
+    {locales
+      .filter((l) => l !== locale)
+      .map((l) => (
+        <meta property="og:locale:alternate" content={localeTags[l].og} />
+      ))}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#02070d" />
+    <meta name="color-scheme" content="dark" />
+
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-body" preload />
+    <Font cssVariable="--font-mono" />
+
+    <script is:inline>
+      // Before first paint: the visitor's settings (see src/scripts/desktop/settings.ts)
+      // and, on the first page of a session, the boot sequence.
+      (() => {
+        const root = document.documentElement;
+        root.classList.add("js");
+        let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        try {
+          if (localStorage.getItem("glow") === "low") root.dataset.glow = "low";
+          if (localStorage.getItem("wallpaper") === "minimal") root.dataset.wallpaper = "minimal";
+          if (localStorage.getItem("motion") === "reduced") {
+            root.classList.add("reduce-motion");
+            reduced = true;
+          }
+          if (!sessionStorage.getItem("booted") && !reduced) root.classList.add("booting");
+          sessionStorage.setItem("booted", "1");
+        } catch {
+          // Storage unavailable: defaults apply.
+        }
+      })();
+    </script>
+  </head>
+  <body
+    data-site-name={t.meta.siteName}
+    data-home-title={t.meta.homeTitle}
+    data-time-zone={profile.location.timeZone}
+    data-standby={t.os.standby}
+    data-shutdown-line={t.os.shutdown}
+  >
+    <div class="backdrop" aria-hidden="true"></div>
+    <a class="skip-link" href={skipTarget}>
+      {t.nav.skip}
+    </a>
+    <TopBar locale={locale} name={profile.name} activeTitle={initialEntry?.title} />
+
+    <main id="main" class="desktop" tabindex="-1">
+      <Wallpaper locale={locale} isHome={!initial} />
+      <DesktopIcons locale={locale} />
+
+      <div class="windows" data-windows>
+        <Window id="jarvis" title={t.os.apps.jarvis} icon="jarvis" locale={locale} persistent class="window-jarvis">
+          <Assistant locale={locale} />
+        </Window>
+        {entries.map((entry) =>
+          entry.id === initial ? (
+            <Window id={entry.id} title={entry.title} icon={entry.icon} locale={locale} open>
+              <entry.Content {...entry.props} />
+            </Window>
+          ) : (
+            <template data-window-template={entry.id}>
+              <Window id={entry.id} title={entry.title} icon={entry.icon} locale={locale}>
+                <entry.Content {...entry.props} />
+              </Window>
+            </template>
+          ),
+        )}
+      </div>
+    </main>
+
+    <Dock locale={locale} />
+    <Menus locale={locale} />
+    <LanguageHint locale={locale} />
+    <p class="toast js-only" data-toast role="status" aria-live="polite"></p>
+    <button type="button" class="homebar js-only" data-command="home" aria-label={t.os.home}></button>
+    <BootSequence locale={locale} />
+  </body>
+</html>
+
+<script>
+  import "../scripts/desktop/main";
+</script>

@@ -94,11 +94,15 @@ const { label } = Astro.props;
   if (!reduced && window.matchMedia("(pointer: fine)").matches) {
     window.addEventListener("pointermove", onPointer, { passive: true });
   }
-  document.addEventListener("astro:page-load", mount);
-  document.addEventListener("astro:before-swap", () => {
-    handle?.destroy();
-    handle = null;
+  // The minimal wallpaper switches the core off; the hologram one brings it back.
+  document.addEventListener("desktop:wallpaper", (event) => {
+    if ((event as CustomEvent<string>).detail === "minimal") {
+      handle?.destroy();
+      handle = null;
+      document.querySelector("[data-hologram]")?.classList.remove("has-webgl");
+    } else void mount();
   });
+  if (document.documentElement.dataset.wallpaper !== "minimal") void mount();
 </script>
 
 <style>

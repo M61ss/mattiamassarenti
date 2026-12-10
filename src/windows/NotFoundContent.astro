@@ -1,0 +1,60 @@
+---
+import AppIcon from "../components/os/AppIcon.astro";
+import { localizePath, useTranslations, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<div class="lost">
+  <AppIcon name="alert" size={64} bare />
+  <p class="micro code">ERR · 404</p>
+  <h1 class="glow-text">{t.notFound.title}</h1>
+  <p>{t.notFound.body}</p>
+  <a class="home" href={localizePath("/", locale)}>
+    {t.notFound.home}
+  </a>
+</div>
+
+<style>
+  .lost {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.75rem;
+    min-height: 100%;
+    padding: 2rem 1.75rem;
+    text-align: center;
+  }
+  .code {
+    color: var(--amber);
+  }
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .home {
+    margin-top: 0.75rem;
+    padding: 0.65rem 1.15rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--amber);
+    border-radius: var(--radius);
+    background: rgb(255 179 71 / 0.05);
+    box-shadow: inset 0 0 0 1px var(--edge-amber);
+  }
+  .home:hover {
+    color: var(--amber);
+    background: rgb(255 179 71 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 179 71 / 0.7);
+  }
+</style>

@@ -1,0 +1,322 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Panel from "../components/hud/Panel.astro";
+import Reticle from "../components/hud/Reticle.astro";
+import TickRuler from "../components/hud/TickRuler.astro";
+import Schematic from "../components/projects/Schematic.astro";
+import { format, formatList, localizePath, pick, useTranslations, type Locale } from "../i18n";
+import { getProjects, paragraphs } from "../lib/content";
+
+interface Props {
+  locale: Locale;
+  project: CollectionEntry<"projects">;
+}
+
+const { locale, project } = Astro.props;
+const t = useTranslations(locale);
+const data = project.data;
+const all = await getProjects();
+const index = all.findIndex((entry) => entry.id === project.id);
+const next = all[(index + 1) % all.length];
+const title = pick(data.title, locale);
+---
+
+<article class="doc">
+  <a class="back" href={localizePath("/projects", locale)}>
+    ← {t.projects.back}
+  </a>
+
+  <header class="head">
+    <p class="file micro">
+      FILE {String(index + 1).padStart(2, "0")} · {project.id}
+    </p>
+    <h1 class="glow-text">{title}</h1>
+    <p class="summary">{pick(data.summary, locale)}</p>
+  </header>
+
+  <div class="explode">
+    <div class="col-main">
+      <div class="core-panel">
+        <Panel as="figure" label={t.projects.schematic} code="SCH-01" class="schematic-panel">
+          <div>
+            <Schematic kind={data.schematic} detailed />
+          </div>
+          <TickRuler ticks={61} majorEvery={10} class="mt-3" />
+        </Panel>
+        <div class="reticle" aria-hidden="true">
+          <Reticle size={64} tone="amber" />
+        </div>
+      </div>
+
+      <Panel label={t.projects.overview} code="OVR-01" solid class="part part-overview">
+        {paragraphs(pick(data.description, locale)).map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </Panel>
+    </div>
+
+    <div class="col-side">
+      {data.highlights.length > 0 && (
+        <Panel label={t.projects.highlights} code="KPI-01" class="part part-kpi" tone="amber">
+          <dl class="kpis">
+            {data.highlights.map((highlight) => (
+              <div>
+                <dt class="micro">{pick(highlight.label, locale)}</dt>
+                <dd class="kpi">{highlight.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+      )}
+
+      <Panel label={t.projects.context} code="META-01" class="part part-meta">
+        <dl class="meta">
+          <div>
+            <dt class="micro">{t.projects.status}</dt>
+            <dd class:list={["readout", data.status === "in-progress" && "text-amber"]}>
+              {data.status === "completed" ? t.projects.statusCompleted : t.projects.statusInProgress}
+            </dd>
+          </div>
+          <div>
+            <dt class="micro">{t.projects.year}</dt>
+            <dd class="readout">{data.year}</dd>
+          </div>
+          <div class="wide">
+            <dt class="micro">{t.projects.context}</dt>
+            <dd>{pick(data.context, locale)}</dd>
+          </div>
+          {data.team.length > 0 && (
+            <div class="wide">
+              <dt class="micro">{t.projects.team}</dt>
+              <dd>{format(t.projects.teamWith, { names: formatList(data.team, locale) })}</dd>
+            </div>
+          )}
+          <div class="wide">
+            <dt class="micro">{t.projects.stack}</dt>
+            <dd>
+              <ul class="stack">
+                {data.stack.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+      </Panel>
+
+      {data.links.length > 0 && (
+        <Panel label={t.projects.links} code="LNK-01" class="part part-links">
+          <ul class="links">
+            {data.links.map((link) => (
+              <li>
+                <a href={link.href} class="file-link" type={link.kind === "pdf" ? "application/pdf" : undefined}>
+                  <span class="micro" aria-hidden="true">
+                    {link.kind === "pdf" ? "PDF" : link.kind === "repo" ? "GIT" : "URL"}
+                  </span>
+                  {pick(link.label, locale)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+    </div>
+  </div>
+
+  {next && next.id !== project.id && (
+    <nav class="next" aria-label={t.projects.next}>
+      <span class="micro">{t.projects.next}</span>
+      <a href={localizePath(`/projects/${next.id}`, locale)}>{pick(next.data.title, locale)} →</a>
+    </nav>
+  )}
+</article>
+
+<style>
+  .doc {
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 1.25rem 1.75rem 2.5rem;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .head {
+    margin-top: 1rem;
+  }
+  .head h1 {
+    font-size: clamp(1.9rem, 5.5cqi, 3.25rem);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .summary {
+    margin-top: 0.5rem;
+    max-width: 60ch;
+    font-size: 1.1rem;
+  }
+  .explode {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  .core-panel {
+    position: relative;
+  }
+  .reticle {
+    position: absolute;
+    bottom: -1.5rem;
+    right: -1.25rem;
+  }
+  /* Exploded view: the panels fly out from the schematic and settle */
+  .part {
+    animation: explode-out 700ms var(--ease-out) both;
+  }
+  .part-overview {
+    --from: translate(30%, -20%) scale(0.6);
+    animation-delay: 140ms;
+  }
+  .part-kpi {
+    --from: translate(-30%, -30%) scale(0.6);
+    animation-delay: 220ms;
+  }
+  .part-meta {
+    --from: translate(-30%, 20%) scale(0.6);
+    animation-delay: 300ms;
+  }
+  .part-links {
+    --from: translate(30%, 30%) scale(0.6);
+    animation-delay: 380ms;
+  }
+  @keyframes explode-out {
+    0% {
+      opacity: 0;
+      transform: var(--from);
+      filter: brightness(2.2);
+    }
+    55% {
+      opacity: 1;
+    }
+    65% {
+      opacity: 0.5;
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  .part-overview {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .kpis {
+    display: grid;
+    gap: 1rem;
+  }
+  .kpi {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 2rem;
+    color: var(--amber);
+    line-height: 1.1;
+    text-shadow: 0 0 16px var(--glow-amber);
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .meta .wide {
+    grid-column: 1 / -1;
+  }
+  .meta dd {
+    color: var(--core);
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.2rem;
+  }
+  .stack li {
+    padding: 0.15rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ice);
+    border-radius: var(--radius-sm);
+    background: rgb(155 231 255 / 0.04);
+    box-shadow: inset 0 0 0 1px var(--edge);
+  }
+  .links {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .file-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    text-decoration: none;
+    color: var(--core);
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px var(--edge-amber);
+    background: rgb(255 179 71 / 0.05);
+    transition:
+      background-color var(--t-fast) ease,
+      box-shadow var(--t-fast) ease;
+  }
+  .file-link .micro {
+    color: var(--amber);
+  }
+  .file-link:hover {
+    background: rgb(255 179 71 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 179 71 / 0.7);
+    text-shadow: none;
+  }
+  .next {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--glass-edge);
+  }
+  .next a {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .col-main,
+  .col-side {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+  .schematic-panel :global(.schematic) {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+  @container (min-width: 820px) {
+    .explode {
+      grid-template-columns: minmax(0, 1.75fr) minmax(17rem, 1fr);
+      align-items: start;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .part {
+      animation: none;
+    }
+  }
+</style>

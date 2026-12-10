@@ -1,0 +1,32 @@
+---
+/** An app launcher: a desktop icon, a dock item or a phone home-screen icon. */
+import type { LauncherItem } from "../../lib/desktop/launchers";
+import AppIcon from "./AppIcon.astro";
+
+interface Props {
+  item: LauncherItem;
+  variant: "desk" | "dock";
+}
+
+const { item, variant } = Astro.props;
+const Tag = item.href ? "a" : "button";
+---
+
+<Tag
+  class:list={["launcher", `launcher-${variant}`, !item.href && "js-only"]}
+  href={item.href}
+  type={item.href ? undefined : "button"}
+  data-open={item.id}
+  aria-label={variant === "dock" ? item.label : undefined}
+>
+  <AppIcon name={item.id} size={variant === "dock" ? 44 : 52} />
+  {variant === "desk" && <span class="launcher-label">{item.label}</span>}
+  {variant === "dock" && (
+    <>
+      <span class="dock-tip" aria-hidden="true">
+        {item.label}
+      </span>
+      <span class="dock-dot" aria-hidden="true" />
+    </>
+  )}
+</Tag>

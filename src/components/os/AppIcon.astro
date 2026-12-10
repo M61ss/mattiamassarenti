@@ -1,0 +1,111 @@
+---
+/**
+ * The desktop's icon set: one line-drawn glyph per app, on a glass tile.
+ * `bare` drops the tile for small uses such as window title bars.
+ */
+export type IconName = "about" | "projects" | "jarvis" | "resume" | "settings" | "trash" | "file" | "alert";
+
+interface Props {
+  name: IconName;
+  size?: number;
+  bare?: boolean;
+  class?: string;
+}
+
+const { name, size = 48, bare = false, class: className } = Astro.props;
+---
+
+<svg
+  class:list={["app-icon", `app-icon-${name}`, className]}
+  width={size}
+  height={size}
+  viewBox="0 0 48 48"
+  aria-hidden="true"
+  focusable="false"
+  fill="none"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  {!bare && (
+    <rect
+      class="app-icon-tile"
+      x="2.5"
+      y="2.5"
+      width="43"
+      height="43"
+      rx="11"
+      fill="rgb(79 210 255 / 0.07)"
+      stroke="rgb(155 231 255 / 0.26)"
+    />
+  )}
+  {name === "about" && (
+    <>
+      <circle cx="24" cy="20.5" r="5" stroke="var(--core)" stroke-width="1.8" />
+      <path d="M15 34.5c1.5-4.8 5-7.3 9-7.3s7.5 2.5 9 7.3" stroke="var(--core)" stroke-width="1.8" />
+      <path d="M13.5 17v-3.5H17M34.5 17v-3.5H31" stroke="var(--amber)" stroke-width="1.6" />
+    </>
+  )}
+  {name === "projects" && (
+    <>
+      <path
+        d="M12.5 17c0-1.4 1.1-2.5 2.5-2.5h5.8l2.6 3H33c1.4 0 2.5 1.1 2.5 2.5v11.5c0 1.4-1.1 2.5-2.5 2.5H15c-1.4 0-2.5-1.1-2.5-2.5z"
+        stroke="var(--cyan)"
+        stroke-width="1.8"
+      />
+      <path d="M17 29.5h4.5l2.6-4.5 3 6 2-3H31" stroke="var(--amber)" stroke-width="1.6" />
+    </>
+  )}
+  {name === "jarvis" && (
+    <>
+      <rect x="12" y="14" width="24" height="20" rx="3.5" stroke="var(--cyan)" stroke-width="1.8" />
+      <path d="m17.5 20.5 4 3.5-4 3.5" stroke="var(--core)" stroke-width="1.8" />
+      <path d="M24 28.5h6" stroke="var(--amber)" stroke-width="1.8" />
+    </>
+  )}
+  {name === "resume" && (
+    <>
+      <path
+        d="M16 12.5h10.5l6 6V35a.5.5 0 0 1-.5.5H16a.5.5 0 0 1-.5-.5V13a.5.5 0 0 1 .5-.5z"
+        stroke="var(--cyan)"
+        stroke-width="1.8"
+      />
+      <path d="M26.5 12.5v6h6" stroke="var(--cyan)" stroke-width="1.6" />
+      <path d="M20 19h3.5" stroke="var(--amber)" stroke-width="1.8" />
+      <path d="M20 24h8.5M20 28h8.5M20 32h5" stroke="var(--core)" stroke-width="1.6" />
+    </>
+  )}
+  {name === "settings" && (
+    <>
+      <path d="M13.5 18h21M13.5 24h21M13.5 30h21" stroke="var(--cyan-dim)" stroke-width="1.6" />
+      <circle cx="19" cy="18" r="2.6" fill="var(--void)" stroke="var(--core)" stroke-width="1.8" />
+      <circle cx="29.5" cy="24" r="2.6" fill="var(--void)" stroke="var(--core)" stroke-width="1.8" />
+      <circle cx="22" cy="30" r="2.6" fill="var(--void)" stroke="var(--amber)" stroke-width="1.8" />
+    </>
+  )}
+  {name === "trash" && (
+    <>
+      <path d="M14.5 17h19M21 17v-2.5h6V17" stroke="var(--cyan)" stroke-width="1.8" />
+      <path d="m16.5 17 1.5 17.5h12L31.5 17" stroke="var(--cyan)" stroke-width="1.8" />
+      <path d="M22 21.5v9M26 21.5v9" stroke="var(--amber)" stroke-width="1.5" />
+    </>
+  )}
+  {name === "file" && (
+    <>
+      <path
+        d="M16 12.5h10.5l6 6V35a.5.5 0 0 1-.5.5H16a.5.5 0 0 1-.5-.5V13a.5.5 0 0 1 .5-.5z"
+        stroke="var(--cyan)"
+        stroke-width="1.8"
+      />
+      <path d="M26.5 12.5v6h6" stroke="var(--cyan)" stroke-width="1.6" />
+      <circle cx="21.5" cy="26" r="3.2" stroke="var(--amber)" stroke-width="1.6" />
+      <path d="M24.5 27.5 29 30.5M24 23.5l4-2.5" stroke="var(--core)" stroke-width="1.5" />
+    </>
+  )}
+  {name === "alert" && (
+    <>
+      <path d="M24 13 36 34H12z" stroke="var(--amber)" stroke-width="1.8" />
+      <path d="M24 21v6" stroke="var(--core)" stroke-width="1.8" />
+      <circle cx="24" cy="30.5" r="1.1" fill="var(--core)" />
+    </>
+  )}
+</svg>

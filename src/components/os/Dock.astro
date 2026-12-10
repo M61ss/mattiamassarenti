@@ -1,0 +1,40 @@
+---
+import { useTranslations, type Locale } from "../../i18n";
+import { launchers } from "../../lib/desktop/launchers";
+import AppIcon from "./AppIcon.astro";
+import Launcher from "./Launcher.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const pinned = launchers(locale, ["about", "projects", "jarvis", "resume", "settings"]);
+const [trash] = launchers(locale, ["trash"]);
+---
+
+<nav class="dock" aria-label={t.os.dock}>
+  <ul class="dock-list" data-dock>
+    {pinned.map((item) => (
+      <li>
+        <Launcher item={item} variant="dock" />
+      </li>
+    ))}
+    <!-- Open project files are added after this separator by the window manager. -->
+    <li class="dock-sep" data-dock-files hidden aria-hidden="true"></li>
+    <li class="dock-sep js-only" aria-hidden="true"></li>
+    <li class="js-only">
+      <Launcher item={trash} variant="dock" />
+    </li>
+  </ul>
+  <template data-dock-file-template>
+    <li class="dock-file">
+      <button type="button" class="launcher launcher-dock" data-open="">
+        <AppIcon name="file" size={44} />
+        <span class="dock-tip" aria-hidden="true"></span>
+        <span class="dock-dot" aria-hidden="true"></span>
+      </button>
+    </li>
+  </template>
+</nav>

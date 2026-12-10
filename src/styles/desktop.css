@@ -1,0 +1,984 @@
+/*
+ * The desktop: top bar, wallpaper, icons, windows, dock and menus.
+ * With JavaScript everything is fixed to the screen; without it (html:not(.js))
+ * the page is a plain document: the open window, then the icons as links.
+ * At 760px and below the desktop becomes a phone home screen.
+ */
+
+:root {
+  --topbar-h: 2.25rem;
+  --dock-size: 3.25rem;
+  --win-radius: 10px;
+  --win-bar-h: 2.5rem;
+}
+
+/* ---------- page ---------- */
+
+html.js,
+html.js body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 3000;
+  padding: 0.6rem 1rem;
+  background: var(--amber);
+  color: var(--void);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 30%, rgb(11 34 51 / 0.95), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 88% 92%, rgb(255 138 42 / 0.05), transparent 70%), var(--void);
+}
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(79 210 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(79 210 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(rgb(79 210 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(79 210 255 / 0.035) 1px, transparent 1px);
+  background-size:
+    calc(var(--grid-cell) * 4) calc(var(--grid-cell) * 4),
+    calc(var(--grid-cell) * 4) calc(var(--grid-cell) * 4),
+    var(--grid-cell) var(--grid-cell),
+    var(--grid-cell) var(--grid-cell);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 40%, #000 30%, transparent 100%);
+}
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgb(155 231 255 / 0.018) 0 1px, transparent 1px 3px);
+}
+html[data-wallpaper="minimal"] .backdrop::before {
+  opacity: 0.45;
+}
+
+/* ---------- top bar ---------- */
+
+.topbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: calc(var(--topbar-h) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(0.5rem, env(safe-area-inset-right)) 0 max(0.5rem, env(safe-area-inset-left));
+  font-size: 0.8125rem;
+  background: rgb(2 9 16 / 0.72);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 -1px 0 var(--edge);
+}
+.topbar-menu {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 1.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.topbar-menu:hover,
+.topbar-menu[aria-expanded="true"] {
+  background: rgb(155 231 255 / 0.08);
+}
+.topbar-brand {
+  padding: 0.2rem 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--core);
+  text-decoration: none;
+  border-radius: 6px;
+}
+.topbar-brand:hover {
+  text-shadow: none;
+  background: rgb(155 231 255 / 0.06);
+}
+.topbar-app {
+  overflow: hidden;
+  padding-left: 0.5rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ice);
+  box-shadow: inset 1px 0 0 var(--edge);
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-left: auto;
+  padding-left: 0.75rem;
+}
+.topbar-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.topbar-clock {
+  min-width: 2.75rem;
+  font-size: 0.8125rem;
+  text-align: right;
+  color: var(--core);
+}
+.pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3ddc97;
+  box-shadow: 0 0 8px rgb(61 220 151 / 0.7);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- desktop and wallpaper ---------- */
+
+html.js .desktop {
+  position: fixed;
+  inset: 0;
+  outline: none;
+}
+
+.wallpaper {
+  position: absolute;
+  inset: var(--topbar-h) 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.wallpaper a,
+.wallpaper button {
+  pointer-events: auto;
+}
+.wall-core {
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  width: min(44rem, 62vh, 48vw);
+  transform: translate(-50%, -52%);
+  opacity: 0.92;
+  transition: opacity 0.6s;
+}
+html[data-wallpaper="minimal"] .wall-core {
+  opacity: 0.18;
+  filter: saturate(0.5);
+}
+
+.identity {
+  position: absolute;
+  top: clamp(2rem, 9vh, 6rem);
+  left: clamp(1.5rem, 4vw, 4rem);
+  max-width: 26rem;
+}
+.identity-greeting {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--ice);
+}
+.identity-name {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--core);
+  text-shadow: var(--glow-text);
+}
+.identity-name span:last-child {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--cyan);
+  text-shadow: none;
+  filter: drop-shadow(0 0 8px rgb(79 210 255 / 0.3));
+}
+.identity-role {
+  margin-top: 0.9rem;
+}
+.identity-tagline {
+  margin-top: 0.6rem;
+  max-width: 24rem;
+  font-size: 0.95rem;
+}
+.identity-hint {
+  margin-top: 1.25rem;
+  color: var(--amber);
+}
+
+.widget {
+  position: absolute;
+  left: clamp(1.5rem, 4vw, 4rem);
+  bottom: calc(var(--dock-size) + 2.5rem);
+  width: 17rem;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: var(--radius-lg);
+  background: rgb(4 13 21 / 0.5);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.widget-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.widget-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem 1rem;
+  margin: 0;
+}
+.widget-grid .wide {
+  grid-column: 1 / -1;
+}
+.widget-grid dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+}
+.widget-clock {
+  font-size: 1.15rem !important;
+  color: var(--core);
+}
+
+/* ---------- desktop icons ---------- */
+
+.desk-icons {
+  position: absolute;
+  top: calc(var(--topbar-h) + 1rem);
+  right: 1rem;
+  bottom: calc(var(--dock-size) + 2rem);
+}
+.desk-icons ul {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 6.25rem);
+  justify-content: end;
+  gap: 0.25rem;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  direction: rtl; /* columns fill from the right edge */
+}
+.desk-icons li {
+  direction: ltr;
+}
+.launcher-desk {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.3rem;
+  width: 5.75rem;
+  height: 6rem;
+  padding: 0.45rem 0.25rem;
+  color: var(--core);
+  text-decoration: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.launcher-desk:hover {
+  text-shadow: none;
+  background: rgb(155 231 255 / 0.07);
+}
+.launcher-desk:active {
+  background: rgb(79 210 255 / 0.14);
+}
+.launcher-desk .app-icon {
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.5));
+}
+.launcher-label {
+  max-width: 100%;
+  padding: 0 0.3rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.9);
+  border-radius: 4px;
+}
+
+/* ---------- windows ---------- */
+
+html.js .windows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+html.js .window {
+  position: absolute;
+  pointer-events: auto;
+}
+.window {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--win-radius);
+  background: rgb(3 11 18 / 0.88);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 24px 60px -20px rgb(0 0 0 / 0.85),
+    0 2px 10px rgb(0 0 0 / 0.35);
+  outline: none;
+  transform-origin: center;
+}
+.window[hidden] {
+  display: none;
+}
+.window.is-active {
+  box-shadow:
+    inset 0 0 0 1px var(--edge-strong),
+    0 30px 80px -24px rgb(0 0 0 / 0.95),
+    0 0 0 1px rgb(79 210 255 / 0.08),
+    0 0 40px -12px var(--glow-color-soft);
+}
+.window.is-maximized {
+  border-radius: 0;
+}
+.window.is-transitioning {
+  transition:
+    left 0.26s var(--ease-out),
+    top 0.26s var(--ease-out),
+    width 0.26s var(--ease-out),
+    height 0.26s var(--ease-out),
+    border-radius 0.26s;
+}
+.window.is-dragging,
+.window.is-resizing {
+  user-select: none;
+}
+.window.is-dragging .win-body,
+.window.is-resizing .win-body {
+  pointer-events: none;
+}
+
+.win-bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.55rem;
+  height: var(--win-bar-h);
+  padding: 0 0.4rem 0 0.8rem;
+  border-radius: var(--win-radius) var(--win-radius) 0 0;
+  background: linear-gradient(180deg, rgb(155 231 255 / 0.05), rgb(155 231 255 / 0.015));
+  box-shadow: inset 0 -1px 0 var(--edge);
+  user-select: none;
+}
+html.js .win-bar {
+  touch-action: none;
+}
+.is-maximized .win-bar {
+  border-radius: 0;
+}
+.win-title {
+  flex: 1;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--cyan-dim);
+  transition: color var(--t-fast);
+}
+.is-active .win-title {
+  color: var(--core);
+}
+.win-icon {
+  flex: none;
+  opacity: 0.75;
+}
+.is-active .win-icon {
+  opacity: 1;
+}
+.win-controls {
+  display: flex;
+  gap: 0.15rem;
+}
+.win-btn {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 1.75rem;
+  color: var(--ice);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.win-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.win-btn:hover {
+  color: var(--core);
+  background: rgb(155 231 255 / 0.1);
+}
+.win-btn-close:hover {
+  color: #fff;
+  background: rgb(255 77 94 / 0.75);
+}
+
+.win-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+  border-radius: 0 0 var(--win-radius) var(--win-radius);
+  scrollbar-width: thin;
+  scrollbar-color: var(--grid) transparent;
+}
+.window-jarvis .win-body {
+  overflow: hidden;
+}
+
+.win-handles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.win-handle {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+}
+.is-maximized .win-handle {
+  display: none;
+}
+.win-handle-n,
+.win-handle-s {
+  left: 10px;
+  right: 10px;
+  height: 8px;
+  cursor: ns-resize;
+}
+.win-handle-n {
+  top: -4px;
+}
+.win-handle-s {
+  bottom: -4px;
+}
+.win-handle-e,
+.win-handle-w {
+  top: 10px;
+  bottom: 10px;
+  width: 8px;
+  cursor: ew-resize;
+}
+.win-handle-e {
+  right: -4px;
+}
+.win-handle-w {
+  left: -4px;
+}
+.win-handle-ne,
+.win-handle-nw,
+.win-handle-se,
+.win-handle-sw {
+  width: 14px;
+  height: 14px;
+}
+.win-handle-ne {
+  top: -5px;
+  right: -5px;
+  cursor: nesw-resize;
+}
+.win-handle-sw {
+  bottom: -5px;
+  left: -5px;
+  cursor: nesw-resize;
+}
+.win-handle-nw {
+  top: -5px;
+  left: -5px;
+  cursor: nwse-resize;
+}
+.win-handle-se {
+  bottom: -5px;
+  right: -5px;
+  cursor: nwse-resize;
+}
+
+.snap-preview {
+  position: absolute;
+  border-radius: var(--win-radius);
+  background: rgb(79 210 255 / 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgb(79 210 255 / 0.45),
+    0 0 30px -6px var(--glow-color-soft);
+  pointer-events: none;
+  transition: all 0.16s var(--ease-out);
+}
+.snap-preview[hidden] {
+  display: none;
+}
+
+/* ---------- dock ---------- */
+
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(0.6rem, env(safe-area-inset-bottom));
+  z-index: 1000;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 1rem);
+}
+.dock-list {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  border-radius: 16px;
+  background: rgb(3 11 18 / 0.62);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 16px 40px -16px rgb(0 0 0 / 0.9);
+}
+.dock-sep {
+  align-self: stretch;
+  width: 1px;
+  margin: 0.4rem 0.2rem;
+  background: var(--edge-strong);
+}
+.dock-sep[hidden] {
+  display: none;
+}
+.launcher-dock {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--dock-size);
+  height: var(--dock-size);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease-out),
+    background-color var(--t-fast);
+}
+.launcher-dock:hover {
+  transform: translateY(-3px);
+  background: rgb(155 231 255 / 0.06);
+}
+.launcher-dock:active {
+  transform: translateY(0) scale(0.96);
+}
+.dock-tip {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  left: 50%;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--core);
+  border-radius: 6px;
+  background: rgb(3 11 18 / 0.92);
+  box-shadow: inset 0 0 0 1px var(--edge-strong);
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  pointer-events: none;
+  transition:
+    opacity var(--t-fast),
+    transform var(--t-fast);
+}
+.launcher-dock:hover .dock-tip,
+.launcher-dock:focus-visible .dock-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.dock-dot {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 6px var(--glow-color);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition:
+    opacity var(--t-fast),
+    width var(--t-fast);
+}
+[data-state] > .dock-dot {
+  opacity: 0.85;
+}
+[data-state="active"] > .dock-dot {
+  width: 12px;
+  border-radius: 2px;
+  opacity: 1;
+}
+[data-state="minimized"] > .dock-dot {
+  background: var(--amber);
+  box-shadow: 0 0 6px var(--glow-amber);
+}
+.dock-file {
+  animation: dock-in 0.3s var(--ease-out);
+}
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* ---------- menus, toast, shutdown ---------- */
+
+.menu {
+  position: fixed;
+  z-index: 1600;
+  display: grid;
+  min-width: 13rem;
+  padding: 0.3rem;
+  font-size: 0.85rem;
+  border-radius: var(--radius);
+  background: rgb(3 11 18 / 0.94);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-strong),
+    0 18px 40px -12px rgb(0 0 0 / 0.9);
+  animation: menu-in 0.14s var(--ease-out);
+}
+.menu[hidden] {
+  display: none;
+}
+.menu [role="menuitem"] {
+  padding: 0.4rem 0.7rem;
+  text-align: left;
+  color: var(--core);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.menu [role="menuitem"]:hover,
+.menu [role="menuitem"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background: rgb(79 210 255 / 0.16);
+}
+.menu-sep {
+  height: 1px;
+  margin: 0.3rem 0.4rem;
+  background: var(--edge);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.toast {
+  position: fixed;
+  top: calc(var(--topbar-h) + env(safe-area-inset-top) + 0.75rem);
+  left: 50%;
+  z-index: 1500;
+  max-width: min(26rem, calc(100vw - 2rem));
+  padding: 0.7rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--ice);
+  border-radius: var(--radius);
+  background: rgb(3 11 18 / 0.92);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-strong),
+    0 14px 34px -14px rgb(0 0 0 / 0.9);
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease-out);
+}
+.toast::before {
+  content: "J.A.R.V.I.S. · ";
+  color: var(--cyan);
+}
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.shutdown {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: rgb(1 4 8 / 0.94);
+  animation: menu-in 0.3s ease;
+}
+.shutdown[hidden] {
+  display: none;
+}
+.shutdown-line {
+  max-width: 34rem;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ice);
+}
+.shutdown-line::after {
+  content: "▍";
+  color: var(--cyan);
+  animation: pulse 1s steps(2) infinite;
+}
+
+.homebar {
+  display: none;
+}
+
+/* ---------- printing the résumé ---------- */
+
+.print-root {
+  display: none;
+}
+@media print {
+  html.printing,
+  html.printing body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+  html.printing body > :not(.print-root) {
+    display: none !important;
+  }
+  html.printing .print-root {
+    display: block;
+  }
+}
+
+/* ---------- phones: a home screen and full-screen apps ---------- */
+
+@media (max-width: 760px) {
+  :root {
+    --topbar-h: 2.5rem;
+  }
+  .topbar-status,
+  .topbar-app {
+    display: none;
+  }
+  .topbar-brand {
+    font-size: 0.75rem;
+  }
+
+  .wall-core {
+    top: auto;
+    bottom: -6%;
+    left: 50%;
+    width: min(30rem, 110vw);
+    transform: translateX(-50%);
+    opacity: 0.55;
+  }
+  .identity {
+    top: 1.5rem;
+    left: 1.25rem;
+    right: 1.25rem;
+  }
+  .identity-name {
+    font-size: 2rem;
+  }
+  .identity-tagline,
+  .identity-hint,
+  .widget,
+  .dock {
+    display: none;
+  }
+
+  .desk-icons {
+    top: calc(var(--topbar-h) + 14rem);
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: auto;
+  }
+  .desk-icons ul {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: none;
+    justify-content: stretch;
+    gap: 0.75rem 0.25rem;
+    direction: ltr;
+  }
+  .launcher-desk {
+    width: 100%;
+    height: auto;
+    padding: 0.4rem 0.1rem;
+  }
+  .launcher-desk .app-icon {
+    width: 58px;
+    height: 58px;
+  }
+  .launcher-desk:hover {
+    background: none;
+  }
+
+  html.js .window {
+    inset: calc(var(--topbar-h) + env(safe-area-inset-top)) 0 calc(1.5rem + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    height: auto !important;
+    border-radius: 0;
+    box-shadow: none;
+    background: rgb(3 10 17);
+    /* Opaque and full screen: a blur behind it would be wasted work on every frame. */
+    backdrop-filter: none;
+  }
+  .topbar {
+    background: rgb(2 9 16 / 0.94);
+    backdrop-filter: none;
+  }
+  /* An app covers the home screen: stop drawing what nobody can see. */
+  html.has-app .wallpaper,
+  html.has-app .desk-icons {
+    visibility: hidden;
+    transition: visibility 0s 0.45s; /* after the app has zoomed in */
+  }
+  .win-bar {
+    height: 2.75rem;
+    border-radius: 0;
+  }
+  .win-btn-min,
+  .win-btn-max,
+  .win-handles {
+    display: none !important;
+  }
+  .win-btn {
+    width: 2.5rem;
+    height: 2.25rem;
+  }
+  .win-body {
+    border-radius: 0;
+  }
+
+  html.js.has-app .homebar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1001;
+    display: grid;
+    place-items: center;
+    height: calc(1.5rem + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgb(3 10 17 / 0.97);
+    cursor: pointer;
+  }
+  .homebar::before {
+    content: "";
+    width: 8rem;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--ice);
+    opacity: 0.7;
+  }
+
+  /* The keyboard is up: the app in front fits in what is left of the screen. */
+  html.has-keyboard .window.is-active {
+    top: var(--visible-top) !important;
+    bottom: auto !important;
+    height: var(--visible-height) !important;
+    z-index: 1200 !important;
+  }
+  html.has-keyboard .homebar {
+    display: none !important;
+  }
+}
+
+/* ---------- no JavaScript: a plain page ---------- */
+
+html:not(.js) .topbar {
+  position: sticky;
+  top: 0;
+}
+html:not(.js) .desktop {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 1.5rem 1rem 3rem;
+}
+html:not(.js) .wallpaper,
+html:not(.js) .identity,
+html:not(.js) .widget,
+html:not(.js) .desk-icons {
+  position: static;
+}
+html:not(.js) .wallpaper {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 70rem;
+  margin: 0 auto;
+}
+html:not(.js) .wall-core {
+  display: none;
+}
+html:not(.js) .desk-icons ul {
+  grid-auto-flow: column;
+  grid-template-rows: none;
+  justify-content: center;
+  direction: ltr;
+}
+html:not(.js) .windows {
+  order: -1;
+}
+html:not(.js) .desktop:has(.window:not([hidden])) .wallpaper {
+  display: none;
+}
+html:not(.js) .window {
+  width: 100%;
+  max-width: 70rem;
+  margin: 0 auto;
+}
+html:not(.js) .dock {
+  display: none;
+}
+
+/* ---------- reduced motion, chosen in Settings ---------- */
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html.reduce-motion .spin {
+  animation: none !important;
+}

@@ -1,0 +1,49 @@
+---
+import { localizePath, useTranslations, type Locale } from "../../i18n";
+import BrandMark from "../layout/BrandMark.astro";
+import LangToggle from "../layout/LangToggle.astro";
+
+interface Props {
+  locale: Locale;
+  name: string;
+  /** Title of the window the page opens with, if any. */
+  activeTitle?: string;
+}
+
+const { locale, name, activeTitle } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<header class="topbar">
+  <button
+    type="button"
+    class="topbar-menu js-only"
+    data-menu-button="system"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="system-menu"
+    aria-label={t.os.systemMenu}
+  >
+    <BrandMark size={20} />
+  </button>
+  <a class="topbar-brand" href={localizePath("/", locale)}>
+    {name}
+  </a>
+  <span class="topbar-app" data-active-title data-desktop={t.os.desktop}>
+    {activeTitle ?? t.os.desktop}
+  </span>
+  <div class="topbar-right">
+    <span class="topbar-status">
+      <span class="pulse" aria-hidden="true"></span>
+      <span class="micro">{t.status.online}</span>
+    </span>
+    <LangToggle locale={locale} compact />
+    <span
+      class="topbar-clock readout js-only"
+      data-readout="clock-short"
+      aria-label={`${t.status.location} · ${t.status.localTime}`}
+    >
+      --:--
+    </span>
+  </div>
+</header>

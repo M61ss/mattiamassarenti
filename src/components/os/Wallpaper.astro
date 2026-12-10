@@ -1,0 +1,72 @@
+---
+/**
+ * The desktop behind the windows: the hologram, a short introduction and the
+ * readouts widget. On the home page the name is the page's h1.
+ */
+import { formatNumber, pick, useTranslations, type Locale } from "../../i18n";
+import { getProfile } from "../../lib/content";
+import Hologram from "../home/Hologram.astro";
+
+interface Props {
+  locale: Locale;
+  /** The home page: the name is the page heading. */
+  isHome: boolean;
+}
+
+const { locale, isHome } = Astro.props;
+const t = useTranslations(locale);
+const profile = await getProfile();
+const [first, ...rest] = profile.name.split(" ");
+const Name = isHome ? "h1" : "p";
+const coordinates = `${formatNumber(profile.location.latitude, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}°N ${formatNumber(profile.location.longitude, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}°E`;
+---
+
+<div class="wallpaper" data-wallpaper data-parallax>
+  <div class="wall-core">
+    <Hologram label={t.home.hologramLabel} />
+  </div>
+
+  <section class="identity" aria-label={profile.name}>
+    <p class="identity-greeting">{t.home.greeting}</p>
+    <Name class="identity-name">
+      <span>{first}</span>
+      <span>{rest.join(" ")}</span>
+    </Name>
+    <p class="identity-role label">{pick(profile.role, locale)}</p>
+    <p class="identity-tagline">{pick(profile.tagline, locale)}</p>
+    <p class="identity-hint micro js-only">{t.os.hint}</p>
+  </section>
+
+  <aside class="widget" aria-label={t.home.readouts}>
+    <p class="widget-head">
+      <span class="label">{t.home.readouts}</span>
+      <span class="micro" aria-hidden="true">
+        {coordinates}
+      </span>
+    </p>
+    <dl class="widget-grid">
+      <div class="js-only">
+        <dt class="micro">
+          {t.status.location} · {t.status.localTime}
+        </dt>
+        <dd class="readout widget-clock" data-readout="clock">
+          --:--:--
+        </dd>
+      </div>
+      <div class="js-only">
+        <dt class="micro">{t.status.uptime}</dt>
+        <dd class="readout" data-readout="uptime">
+          00:00:00
+        </dd>
+      </div>
+      <div class="wide">
+        <dt class="micro">{t.home.degree}</dt>
+        <dd class="readout">{t.home.degreeValue}</dd>
+      </div>
+      <div class="wide">
+        <dt class="micro">{t.home.focus}</dt>
+        <dd class="readout text-amber">{t.home.focusValue}</dd>
+      </div>
+    </dl>
+  </aside>
+</div>

@@ -1,0 +1,20 @@
+---
+import { useTranslations, type Locale } from "../i18n";
+import DesktopLayout from "../layouts/DesktopLayout.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<DesktopLayout
+  locale={locale}
+  title={t.meta.resumeTitle}
+  description={t.meta.resumeDescription}
+  path="/resume"
+  ogType="profile"
+  initial="resume"
+/>

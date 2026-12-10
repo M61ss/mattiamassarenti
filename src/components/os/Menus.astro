@@ -1,0 +1,58 @@
+---
+/** The system menu (behind the M logo) and the desktop's right-click menu. */
+import { useTranslations, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const m = t.os.menu;
+---
+
+<div class="menu js-only" id="system-menu" role="menu" data-menu="system" aria-label={t.os.systemMenu} hidden>
+  <button type="button" role="menuitem" data-command="open:jarvis">
+    {m.jarvis}
+  </button>
+  <button type="button" role="menuitem" data-command="open:settings">
+    {m.settings}
+  </button>
+  <button type="button" role="menuitem" data-command="open:resume">
+    {m.resume}
+  </button>
+  <div role="separator" class="menu-sep"></div>
+  <button type="button" role="menuitem" data-command="restart">
+    {m.restart}
+  </button>
+  <button type="button" role="menuitem" data-command="shutdown">
+    {m.shutdown}
+  </button>
+</div>
+
+<div class="menu js-only" role="menu" data-menu="context" aria-label={t.os.desktop} hidden>
+  <button type="button" role="menuitem" data-command="open:jarvis">
+    {m.jarvis}
+  </button>
+  <button type="button" role="menuitem" data-command="open:settings">
+    {m.settings}
+  </button>
+  <div role="separator" class="menu-sep"></div>
+  <button type="button" role="menuitem" data-command="arrange">
+    {m.arrange}
+  </button>
+  <button type="button" role="menuitem" data-command="show-desktop">
+    {m.showDesktop}
+  </button>
+  <button type="button" role="menuitem" data-command="wallpaper">
+    {m.wallpaper}
+  </button>
+  <div role="separator" class="menu-sep"></div>
+  <button type="button" role="menuitem" data-command="restart">
+    {m.restart}
+  </button>
+</div>
+
+<div class="shutdown js-only" data-shutdown hidden>
+  <p class="shutdown-line" data-shutdown-line></p>
+</div>

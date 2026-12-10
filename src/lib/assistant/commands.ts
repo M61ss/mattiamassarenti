@@ -42,7 +42,7 @@ interface Command extends CommandArity {
   run: (args: string[], ctx: CommandContext) => CommandResult;
 }
 
-const pages = { home: "/", about: "/about", projects: "/projects" } as const;
+const pages = { home: "/", about: "/about", projects: "/projects", resume: "/resume" } as const;
 type Page = keyof typeof pages;
 const isPage = (value: string): value is Page => Object.hasOwn(pages, value);
 
@@ -232,10 +232,10 @@ export const commands: Record<string, Command> = {
   goto: {
     min: 1,
     max: 1,
-    usage: "goto <home|about|projects>",
+    usage: "goto <home|about|projects|resume>",
     candidates: () => Object.keys(pages),
     run: (args, ctx) => {
-      const page = requireArg(ctx, args, "goto <home|about|projects>");
+      const page = requireArg(ctx, args, "goto <home|about|projects|resume>");
       if (typeof page !== "string") return page;
       if (!isPage(page)) return unknownArg(ctx, page, Object.keys(pages));
       return {

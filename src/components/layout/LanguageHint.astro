@@ -38,15 +38,16 @@ const target: Locale = locale === "en" ? "it" : "en";
       hint.hidden = true;
     });
   }
-  document.addEventListener("astro:page-load", setupHint);
+  setupHint();
 </script>
 
 <style>
   .lang-hint {
     position: fixed;
+    /* Bottom left, over the readouts widget: the corner windows need least. */
     left: 1rem;
-    bottom: calc(var(--statusbar-h) + 1rem);
-    z-index: 45;
+    bottom: calc(var(--dock-size) + 1.75rem);
+    z-index: 1500;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -63,10 +64,14 @@ const target: Locale = locale === "en" ? "it" : "en";
   .lang-hint[hidden] {
     display: none;
   }
-  @media (max-width: 640px) {
-    /* Leave room for the assistant launcher in the opposite corner. */
+  @media (max-width: 760px) {
     .lang-hint {
-      max-width: calc(100vw - 5.25rem);
+      right: 1rem;
+      bottom: calc(2.25rem + env(safe-area-inset-bottom));
+    }
+    /* Only on the home screen: over a full-screen app it would cover the content. */
+    :global(html.has-app) .lang-hint {
+      display: none;
     }
   }
   .lang-hint a {
