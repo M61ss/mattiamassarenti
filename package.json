@@ -12,7 +12,16 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "astro check",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "assets": "node scripts/generate-assets.mjs http://localhost:4321",
+    "verify": "npm run check && npm run lint && npm run format:check && npm run test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",

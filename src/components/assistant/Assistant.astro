@@ -16,7 +16,7 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
 ---
 
 <div id="assistant" class="assistant js-only" transition:persist="assistant">
-  <script type="application/json" data-shell-data set:html={json} />
+  <script is:inline type="application/json" data-shell-data set:html={json} />
   <button
     class="launcher"
     type="button"
@@ -125,12 +125,13 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
 
     // Reopen straight away if the terminal was open before a reload;
     // otherwise warm the module up when the browser is idle.
-    let wasOpen = false;
-    try {
-      wasOpen = JSON.parse(sessionStorage.getItem("assistant:v1") ?? "null")?.open === true;
-    } catch {
-      wasOpen = false;
-    }
+    const wasOpen = (() => {
+      try {
+        return JSON.parse(sessionStorage.getItem("assistant:v1") ?? "null")?.open === true;
+      } catch {
+        return false;
+      }
+    })();
     if (wasOpen) void load();
     else if ("requestIdleCallback" in window) requestIdleCallback(() => void load(), { timeout: 5000 });
     else setTimeout(() => void load(), 3000);
