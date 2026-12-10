@@ -22,7 +22,14 @@ const lines = [t.boot.lines.power, t.boot.lines.memory, t.boot.lines.optics, t.b
       <circle r="52" fill="none" stroke="var(--grid)" stroke-width="1"></circle>
       <circle class="boot-arc" r="52" fill="none" stroke="var(--cyan)" stroke-width="2" pathLength="100"></circle>
       <circle r="40" fill="none" stroke="var(--cyan-dim)" stroke-width="1" stroke-dasharray="2 4"></circle>
-      <path d="M0 -24 20.8 -12v24L0 24l-20.8-12v-24Z" fill="none" stroke="var(--amber)" stroke-width="1.5"></path>
+      <path
+        d="M-8.5 7.5V-7l8.5 9.5 8.5-9.5V7.5"
+        fill="none"
+        stroke="var(--core)"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      ></path>
     </svg>
     <ol class="boot-lines">
       {lines.map((line, index) => (

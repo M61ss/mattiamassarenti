@@ -1,5 +1,5 @@
 ---
-/** Original monogram: a stroked "M" inside a segmented hexagon. */
+/** Original monogram: a single-line "M" inside a thin ring. */
 interface Props {
   size?: number;
   class?: string;
@@ -7,27 +7,14 @@ interface Props {
 const { size = 36, class: className } = Astro.props;
 ---
 
-<svg
-  class:list={["glow-line", className]}
-  width={size}
-  height={size}
-  viewBox="0 0 48 48"
-  aria-hidden="true"
-  focusable="false"
->
+<svg class={className} width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  <circle cx="24" cy="24" r="21.25" fill="none" stroke="var(--cyan)" stroke-opacity="0.55" stroke-width="1.5"></circle>
   <path
-    d="M24 3 L42 13.5 M42 19 V29 M42 34.5 L24 45 L6 34.5 M6 29 V19 M6 13.5 L24 3"
-    fill="none"
-    stroke="var(--cyan)"
-    stroke-width="1.5"
-    stroke-linecap="square"
-  ></path>
-  <path
-    d="M14 32 V17 L24 27 L34 17 V32"
+    d="M15.5 31.5V17l8.5 9.5 8.5-9.5v14.5"
     fill="none"
     stroke="var(--core)"
-    stroke-width="2.5"
-    stroke-linejoin="miter"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
   ></path>
-  <circle cx="24" cy="36.5" r="1.6" fill="var(--amber)"></circle>
 </svg>
