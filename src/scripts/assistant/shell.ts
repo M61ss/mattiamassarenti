@@ -371,10 +371,10 @@ export function createShell(root: HTMLElement): Shell {
   panel.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       event.preventDefault();
-      close();
+      void close();
     }
   });
-  root.querySelector("[data-close]")?.addEventListener("click", () => close());
+  root.querySelector("[data-close]")?.addEventListener("click", () => void close());
   screen.addEventListener("click", (event) => {
     // Clicking the screen focuses the prompt, as in a real terminal, unless
     // the visitor is selecting text or following a link.
@@ -384,7 +384,67 @@ export function createShell(root: HTMLElement): Shell {
 
   /* ---------- open / close ---------- */
 
-  function open(focus = true) {
+  /* ---------- motion ---------- */
+
+  const easeOut = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const easeIn = "cubic-bezier(0.4, 0, 1, 1)";
+  const asSheet = () => window.matchMedia("(max-width: 640px)").matches;
+  let panelMotion: Animation | undefined;
+  let closing = false;
+
+  /** Panel glides up from the launcher, then its parts settle in one by one. */
+  function animateOpen() {
+    panelMotion?.cancel();
+    if (reducedMotion()) return;
+    panelMotion = panel.animate(
+      asSheet()
+        ? [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }]
+        : [
+            { opacity: 0, transform: "translateY(18px) scale(0.96)" },
+            { opacity: 1, transform: "translateY(0) scale(1)" },
+          ],
+      { duration: asSheet() ? 440 : 480, easing: easeOut },
+    );
+    panel.querySelectorAll<HTMLElement>(".panel-head, .screen, .prompt-row, .disclaimer").forEach((part, index) => {
+      part.animate(
+        [
+          { opacity: 0, transform: "translateY(8px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ],
+        { duration: 420, delay: 110 + index * 60, easing: easeOut, fill: "backwards" },
+      );
+    });
+    root.classList.remove("is-sweeping");
+    void root.offsetWidth; // restart the sweep animation
+    root.classList.add("is-sweeping");
+  }
+
+  /** Quicker and simpler on the way out. Resolves when the panel can be hidden. */
+  async function animateClose(): Promise<boolean> {
+    panelMotion?.cancel();
+    if (reducedMotion()) return true;
+    const motion = panel.animate(
+      asSheet()
+        ? [{ transform: "translateY(0)" }, { transform: "translateY(100%)" }]
+        : [
+            { opacity: 1, transform: "translateY(0) scale(1)" },
+            { opacity: 0, transform: "translateY(10px) scale(0.98)" },
+          ],
+      { duration: asSheet() ? 260 : 200, easing: easeIn, fill: "forwards" },
+    );
+    panelMotion = motion;
+    try {
+      await motion.finished;
+      return true;
+    } catch {
+      return false; // cancelled: the terminal was reopened mid-way
+    }
+  }
+
+  /* ---------- open / close ---------- */
+
+  function open(focus = true, animate = true) {
+    const wasHidden = panel.hidden;
     panel.hidden = false;
     root.classList.add("is-open");
     launcher.setAttribute("aria-expanded", "true");
@@ -392,30 +452,40 @@ export function createShell(root: HTMLElement): Shell {
     save();
     greet();
     scrollToEnd();
+    if (animate && (wasHidden || closing)) animateOpen();
+    closing = false;
     if (focus) input.focus({ preventScroll: true });
   }
 
-  function close() {
+  async function close() {
+    if (!state.open) return;
     const hadFocus = panel.contains(document.activeElement);
-    panel.hidden = true;
     root.classList.remove("is-open");
     launcher.setAttribute("aria-expanded", "false");
     state.open = false;
     save();
     if (hadFocus) launcher.focus({ preventScroll: true });
+    closing = true;
+    const finished = await animateClose();
+    closing = false;
+    if (finished && !state.open) {
+      panel.hidden = true;
+      panelMotion?.cancel();
+      root.classList.remove("is-sweeping");
+    }
   }
 
   applyLabels();
   restoreTranscript();
-  if (state.open) open(false);
+  if (state.open) open(false, false);
   document.addEventListener("astro:after-swap", applyLabels);
 
   return {
     open: () => open(),
-    close,
-    toggle: () => (panel.hidden ? open() : close()),
+    close: () => void close(),
+    toggle: () => (state.open ? void close() : open()),
     get isOpen() {
-      return !panel.hidden;
+      return state.open;
     },
   };
 }
