@@ -102,11 +102,12 @@ const projects = await getProjects();
   :global(.card):focus-within {
     transform: translateY(-4px);
     box-shadow:
-      inset 0 0 0 1px var(--cyan),
-      0 12px 40px -18px rgb(79 210 255 / 0.5);
+      inset 0 0 0 1px var(--edge-active),
+      0 18px 40px -24px rgb(0 0 0 / 0.7);
   }
   .card-schematic {
     padding: 0.5rem;
+    border-radius: var(--radius-sm);
     background: rgb(2 7 13 / 0.5);
   }
   .card-meta {
@@ -154,7 +155,9 @@ const projects = await getProjects();
     font-family: var(--font-mono);
     font-size: 0.72rem;
     color: var(--ice);
-    box-shadow: inset 0 0 0 1px rgb(79 210 255 / 0.25);
+    border-radius: var(--radius-sm);
+    background: rgb(155 231 255 / 0.04);
+    box-shadow: inset 0 0 0 1px var(--edge);
   }
   .open {
     color: var(--amber);

@@ -132,14 +132,19 @@ const t = useTranslations(locale);
     padding: 0 0.9rem;
     text-decoration: none;
     color: var(--core);
-    box-shadow: inset 0 0 0 1px rgb(255 179 71 / 0.5);
-    background: rgb(255 179 71 / 0.07);
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px var(--edge-amber);
+    background: rgb(255 179 71 / 0.05);
+    transition:
+      background-color var(--t-fast) ease,
+      box-shadow var(--t-fast) ease;
   }
   .file-link .micro {
     color: var(--amber);
   }
   .file-link:hover {
-    background: rgb(255 179 71 / 0.15);
+    background: rgb(255 179 71 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 179 71 / 0.7);
     text-shadow: none;
   }
 </style>

@@ -24,8 +24,18 @@
   /* Glass */
   --glass-fill: rgb(6 18 28 / 0.55);
   --glass-fill-strong: rgb(4 13 21 / 0.82);
-  --glass-edge: rgb(79 210 255 / 0.22);
+  --glass-edge: rgb(155 231 255 / 0.12);
   --glass-blur: 10px;
+
+  /* Edges and corners: hairlines that brighten on interaction */
+  --edge: rgb(155 231 255 / 0.12);
+  --edge-strong: rgb(155 231 255 / 0.24);
+  --edge-active: rgb(79 210 255 / 0.55);
+  --edge-amber: rgb(255 179 71 / 0.35);
+  --highlight: linear-gradient(180deg, rgb(155 231 255 / 0.05), transparent 40%);
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
 
   /* Glow: a tight hot core plus a wide soft falloff ("glassy", not neon) */
   --glow-strength: 1;

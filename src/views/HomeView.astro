@@ -265,40 +265,39 @@ const nameParts = profile.name.split(" ");
     align-items: center;
     gap: 0.6rem;
     min-height: 2.75rem;
-    padding: 0 1.1rem;
+    padding: 0 1.15rem;
     font-family: var(--font-display);
     font-weight: 600;
     font-size: 0.95rem;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     text-decoration: none;
     color: var(--core);
-    background: rgb(79 210 255 / 0.08);
-    box-shadow: inset 0 0 0 1px rgb(79 210 255 / 0.45);
+    border-radius: var(--radius);
+    background: rgb(155 231 255 / 0.04);
+    box-shadow: inset 0 0 0 1px var(--edge-strong);
     cursor: pointer;
-    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
     transition:
-      background-color var(--t-fast),
-      box-shadow var(--t-fast),
-      color var(--t-fast);
+      background-color var(--t-fast) ease,
+      box-shadow var(--t-fast) ease,
+      color var(--t-fast) ease,
+      transform var(--t-fast) ease;
   }
   .action:hover {
-    background: rgb(79 210 255 / 0.18);
-    box-shadow:
-      inset 0 0 0 1px var(--cyan),
-      inset 0 0 18px rgb(79 210 255 / 0.25);
-    text-shadow: none;
+    background: rgb(79 210 255 / 0.1);
+    box-shadow: inset 0 0 0 1px var(--edge-active);
+  }
+  .action:active {
+    transform: translateY(1px);
   }
   .action-amber {
     color: var(--amber);
-    background: rgb(255 179 71 / 0.08);
-    box-shadow: inset 0 0 0 1px rgb(255 179 71 / 0.5);
+    background: rgb(255 179 71 / 0.05);
+    box-shadow: inset 0 0 0 1px var(--edge-amber);
   }
   .action-amber:hover {
-    background: rgb(255 179 71 / 0.16);
-    box-shadow:
-      inset 0 0 0 1px var(--amber),
-      inset 0 0 18px rgb(255 179 71 / 0.25);
+    background: rgb(255 179 71 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 179 71 / 0.7);
   }
   .action-index {
     font-family: var(--font-mono);
