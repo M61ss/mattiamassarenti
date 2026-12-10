@@ -118,6 +118,47 @@ test("J.A.R.V.I.S. waits to be called, then answers commands", async ({ page }) 
   await expect(log).toContainText("project <id>");
 });
 
+test("his greeting lasts three seconds, under the Ask bar on a desktop", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const greeting = page.locator("[data-toast]");
+  await expect(greeting).toHaveClass(/is-visible/);
+  if (!isMobile) {
+    const [bar, box] = [(await page.locator(".desk-ask").boundingBox())!, (await greeting.boundingBox())!];
+    expect(box.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+    expect(Math.abs(box.x + box.width / 2 - (bar.x + bar.width / 2))).toBeLessThan(2);
+  }
+  await expect(greeting).not.toHaveClass(/is-visible/, { timeout: 3600 });
+});
+
+test("on phones the back button goes back: from an app home, past J.A.R.V.I.S.", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only");
+  await page.goto("/");
+  const html = page.locator("html");
+  // Home from an app returns to the entry it was opened from, not a copy of it.
+  await launch(page, "about");
+  await expect(html).toHaveClass(/has-app/);
+  await page.getByRole("button", { name: "Home" }).click();
+  await expect(html).not.toHaveClass(/has-app/);
+  await expect.poll(() => page.evaluate(() => (history.state as { depth?: number }).depth)).toBe(0);
+  // Back from an app goes home.
+  await launch(page, "projects");
+  await expect(page).toHaveURL(/\/projects\/?$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(html).not.toHaveClass(/has-app/);
+  // Back closes J.A.R.V.I.S.'s dialog and stays on the site...
+  await askJarvis(page);
+  await expect(html).toHaveClass(/jarvis-dialog/);
+  await page.goBack();
+  await expect(html).not.toHaveClass(/jarvis-dialog/);
+  await expect(page).toHaveURL(/\/$/);
+  // ...and closing it leaves no entry behind.
+  await askJarvis(page);
+  await page.keyboard.press("Escape");
+  await expect(html).not.toHaveClass(/jarvis-dialog/);
+  await expect.poll(() => page.evaluate(() => (history.state as { depth?: number }).depth)).toBe(0);
+});
+
 test("goto from the terminal opens the window and keeps the terminal", async ({ page }) => {
   await page.goto("/");
   await askJarvis(page);
