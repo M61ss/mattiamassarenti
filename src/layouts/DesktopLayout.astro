@@ -189,6 +189,7 @@ const skipTarget = initialEntry ? `#win-${initialEntry.id.replace(/[^a-z0-9-]/gi
     <TopBar locale={locale} name={profile.name} activeTitle={initialEntry?.title} />
 
     <main id="main" class="desktop" tabindex="-1">
+      <BootSequence locale={locale} />
       <Wallpaper locale={locale} isHome={!initial} />
       <DesktopIcons locale={locale} />
 
@@ -219,7 +220,6 @@ const skipTarget = initialEntry ? `#win-${initialEntry.id.replace(/[^a-z0-9-]/gi
     <LanguageHint locale={locale} />
     <p class="toast js-only" data-toast role="status" aria-live="polite"></p>
     <button type="button" class="homebar js-only" data-command="home" aria-label={t.os.home}></button>
-    <BootSequence locale={locale} />
   </body>
 </html>
 
