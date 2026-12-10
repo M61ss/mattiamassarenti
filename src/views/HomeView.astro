@@ -1,15 +1,11 @@
 ---
 import Hologram from "../components/home/Hologram.astro";
-import Bars from "../components/hud/Bars.astro";
-import Gauge from "../components/hud/Gauge.astro";
 import LeaderLine from "../components/hud/LeaderLine.astro";
 import Panel from "../components/hud/Panel.astro";
-import ScanLine from "../components/hud/ScanLine.astro";
-import Ticker from "../components/hud/Ticker.astro";
 import TickRuler from "../components/hud/TickRuler.astro";
 import { format, formatNumber, localizePath, pick, useTranslations, type Locale } from "../i18n";
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { getCareer, getProfile, getProjects, getSkillGroups } from "../lib/content";
+import { getProfile } from "../lib/content";
 
 interface Props {
   locale: Locale;
@@ -18,26 +14,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = useTranslations(locale);
 const profile = await getProfile();
-const projects = await getProjects();
-const skills = (await getSkillGroups()).flatMap((group) => group.data.items);
-const bachelor = (await getCareer()).find((entry) => entry.data.grade);
-const gradeValue = bachelor?.data.grade ?? "96/110";
-const [gradeScore = 96, gradeMax = 110] = gradeValue.split("/").map(Number);
-const completed = projects.filter((project) => project.data.status === "completed").length;
 const coordinates = `${formatNumber(profile.location.latitude, locale, { minimumFractionDigits: 4 })}°N ${formatNumber(profile.location.longitude, locale, { minimumFractionDigits: 4 })}°E`;
-
-const log = [
-  `LOAD profile.yaml ......... OK`,
-  `INDEX skills .............. ${skills.length}`,
-  `INDEX projects ............ ${projects.length}`,
-  `INDEX career .............. 3`,
-  `LOCALE .................... ${locale.toUpperCase()}`,
-  `RENDER .................... STATIC`,
-  `HOLO.CORE ................. 21 NODES`,
-  `HOLO.SHELL ................ 20 PANELS`,
-  `ASSISTANT ................. STANDBY`,
-  `GLOW ...................... NOMINAL`,
-];
 const nameParts = profile.name.split(" ");
 ---
 
@@ -114,26 +91,10 @@ const nameParts = profile.name.split(" ");
       </div>
     </div>
 
-    <aside class="diagnostics" aria-label={t.home.diagnostics}>
-      <Panel label={t.home.diagnostics} code="DX-07" class="relative overflow-hidden" materialize delay={520}>
-        <div class="gauges">
-          <Gauge
-            value={gradeScore / gradeMax}
-            display={String(gradeScore)}
-            label={`${t.about.grade} /${gradeMax}`}
-            size={104}
-            tone="amber"
-          />
-          <Gauge
-            value={completed / Math.max(projects.length, 1)}
-            display={`${completed}/${projects.length}`}
-            label={t.projects.statusCompleted}
-            size={104}
-          />
-        </div>
-        <Bars class="mt-4" seed={11} count={28} height={22} />
-        <ScanLine period={8} />
-      </Panel>
+    <div class="side">
+      <!-- The J.A.R.V.I.S. terminal docks here: the shell moves its panel in on
+           this page and back out to the corner before every navigation. -->
+      <div class="dock js-only" data-assistant-dock></div>
 
       <Panel label={t.home.readouts} code="RD-02" materialize delay={620}>
         <dl class="readouts">
@@ -164,9 +125,8 @@ const nameParts = profile.name.split(" ");
             <dd class="readout text-amber">{t.home.focusValue}</dd>
           </div>
         </dl>
-        <Ticker lines={log} rows={5} class="mt-4" />
       </Panel>
-    </aside>
+    </div>
 
     <div class="ruler" aria-hidden="true">
       <TickRuler ticks={121} majorEvery={10} start={0} step={1} />
@@ -181,7 +141,7 @@ const nameParts = profile.name.split(" ");
     max-width: 88rem;
     margin: 0 auto;
     padding: 2rem 1rem 3rem;
-    grid-template-areas: "identity" "stage" "diagnostics" "ruler";
+    grid-template-areas: "identity" "stage" "side" "ruler";
   }
   .identity {
     grid-area: identity;
@@ -193,10 +153,12 @@ const nameParts = profile.name.split(" ");
     position: relative;
     min-width: 0;
   }
-  .diagnostics {
-    grid-area: diagnostics;
+  .side {
+    grid-area: side;
     min-width: 0;
     display: grid;
+    /* The terminal's input has a wide intrinsic size; never let it widen the column. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     align-content: center;
   }
@@ -312,10 +274,11 @@ const nameParts = profile.name.split(" ");
       display: none;
     }
   }
-  .gauges {
-    display: flex;
-    justify-content: space-around;
-    gap: 1rem;
+  .dock {
+    /* Reserves the terminal's room before the script moves it in. */
+    height: 24rem;
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 0 0 1px var(--edge);
   }
   .readouts {
     display: grid;
@@ -334,8 +297,8 @@ const nameParts = profile.name.split(" ");
 
   @media (min-width: 1180px) {
     .home {
-      grid-template-columns: minmax(22rem, 1fr) minmax(0, 1.25fr) minmax(20rem, 0.75fr);
-      grid-template-areas: "identity stage diagnostics" "ruler ruler ruler";
+      grid-template-columns: minmax(22rem, 1fr) minmax(0, 1.15fr) minmax(24rem, 0.85fr);
+      grid-template-areas: "identity stage side" "ruler ruler ruler";
       align-items: center;
       min-height: calc(100dvh - var(--header-h) - var(--statusbar-h) - 1rem);
       padding-top: 1rem;
@@ -372,9 +335,11 @@ const nameParts = profile.name.split(" ");
     }
   }
   @media (max-width: 640px) {
-    .ruler,
-    .diagnostics :global(.ticker) {
+    .ruler {
       display: none;
+    }
+    .dock {
+      height: 26rem;
     }
     .stage {
       margin-inline: -0.5rem;

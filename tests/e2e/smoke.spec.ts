@@ -48,23 +48,43 @@ test("the language switch keeps the page and remembers the choice", async ({ pag
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
+const terminalInput = (page: Page) => page.getByRole("textbox", { name: "Type a command or a question" });
+
 async function openShell(page: Page) {
   await page.getByRole("button", { name: "Open the assistant" }).click();
-  const input = page.getByRole("textbox", { name: "Type a command or a question" });
+  const input = terminalInput(page);
   await expect(input).toBeVisible();
   return input;
 }
 
-test("the assistant opens and help lists the commands", async ({ page }) => {
+test("the home page docks the terminal in place of the launcher", async ({ page }) => {
   await page.goto("/");
-  const input = await openShell(page);
-  await expect(input).toBeFocused();
+  const input = terminalInput(page);
+  await expect(input).toBeVisible();
+  await expect(page.locator("[data-assistant-dock] [data-panel]")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open the assistant" })).toBeHidden();
   await input.fill("help");
   await input.press("Enter");
   const log = page.locator("[data-log]");
   await expect(log).toContainText("At your disposal");
   await expect(log).toContainText("project <id>");
   await expect(log).toContainText("lang <en|it>");
+});
+
+test("leaving the home page sends the terminal to the corner with a word", async ({ page }) => {
+  await page.goto("/");
+  await expect(terminalInput(page)).toBeVisible();
+  await page.getByRole("navigation", { name: /main/i }).getByRole("link", { name: /about/i }).click();
+  await expect(page).toHaveURL(/\/about\/?$/);
+  await expect(terminalInput(page)).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open the assistant" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "should you need me" })).toBeVisible();
+});
+
+test("the floating terminal opens and closes on other pages", async ({ page }) => {
+  await page.goto("/about");
+  const input = await openShell(page);
+  await expect(input).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(input).toBeHidden();
 });
@@ -72,7 +92,7 @@ test("the assistant opens and help lists the commands", async ({ page }) => {
 test("the assistant falls back in character when the model is unreachable", async ({ page }) => {
   await page.route("**/api/assistant", (route) => route.fulfill({ status: 503, body: "{}" }));
   await page.goto("/");
-  const input = await openShell(page);
+  const input = terminalInput(page);
   await input.fill("What is Mattia studying?");
   await input.press("Enter");
   await expect(page.locator("[data-log]")).toContainText("The neural link appears to be offline, sir.");
@@ -82,20 +102,21 @@ test("the assistant streams an answer", async ({ page }) => {
   await page.route("**/api/assistant", (route) =>
     route.fulfill({ status: 200, contentType: "text/plain", body: "Artificial Intelligence, in Modena." }),
   );
-  await page.goto("/");
+  await page.goto("/projects");
   const input = await openShell(page);
   await input.fill("What is Mattia studying?");
   await input.press("Enter");
   await expect(page.locator("[data-log]")).toContainText("Artificial Intelligence, in Modena.");
 });
 
-test("goto navigates and the terminal stays open", async ({ page }) => {
+test("goto from the docked terminal navigates and keeps it open", async ({ page }) => {
   await page.goto("/");
-  const input = await openShell(page);
+  const input = terminalInput(page);
   await input.fill("goto projects");
   await input.press("Enter");
   await expect(page).toHaveURL(/\/projects\/?$/);
-  await expect(page.getByRole("textbox", { name: "Type a command or a question" })).toBeVisible();
+  await expect(terminalInput(page)).toBeVisible();
+  await expect(page.locator("[data-assistant-dock]")).toHaveCount(0);
 });
 
 test("content is readable without JavaScript", async ({ browser }) => {

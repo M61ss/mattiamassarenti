@@ -47,7 +47,6 @@ export const it: Dictionary = {
     projectsCta: "Progetti",
     assistantCta: "Parla con J.A.R.V.I.S.",
     assistantHint: "Premi {key} in qualsiasi pagina per aprire l'assistente.",
-    diagnostics: "Diagnostica",
     readouts: "Letture",
     focus: "Interessi attuali",
     focusValue: "Deep learning · calcolo su GPU",
@@ -111,6 +110,7 @@ export const it: Dictionary = {
     placeholder: "scriva help, oppure mi chieda qualcosa",
     disclaimer: "Le risposte libere sono generate dall'IA e possono essere imprecise.",
     shortcut: "Scorciatoia: {key}",
+    standby: "Resto qui, nel caso avesse bisogno di me.",
   },
   shell: {
     prompt: "guest@massarenti:~$",

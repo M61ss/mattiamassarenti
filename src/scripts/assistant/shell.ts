@@ -1,3 +1,4 @@
+import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
 import { navigate } from "astro:transitions/client";
 import { dictionaries, format } from "../../i18n";
 import { isLocale, type Locale } from "../../i18n/config";
@@ -30,6 +31,7 @@ interface State {
 }
 
 export interface Shell {
+  /** Open the floating terminal, or focus the docked one. */
   open(): void;
   close(): void;
   toggle(): void;
@@ -37,6 +39,7 @@ export interface Shell {
 }
 
 const storageKey = "assistant:v1";
+const nudgeMs = 5000;
 const maxTranscript = 120;
 const maxHistory = 50;
 
@@ -72,6 +75,8 @@ export function createShell(root: HTMLElement): Shell {
   const form = $<HTMLFormElement>("[data-form]");
   const input = $<HTMLInputElement>("[data-input]");
   const live = $<HTMLElement>("[data-live]");
+  const nudge = $<HTMLElement>("[data-nudge]");
+  const nudgeText = $<HTMLElement>("[data-nudge-text]");
   const data = JSON.parse($<HTMLScriptElement>("[data-shell-data]").textContent ?? "{}") as ShellData;
 
   const state = loadState();
@@ -79,6 +84,8 @@ export function createShell(root: HTMLElement): Shell {
   let draft = "";
   let busy = false;
   let skipTyping = false;
+  /** True while the panel sits in the home page's dock instead of floating. */
+  let docked = false;
 
   const save = () => {
     state.transcript = state.transcript.slice(-maxTranscript);
@@ -371,7 +378,8 @@ export function createShell(root: HTMLElement): Shell {
   panel.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       event.preventDefault();
-      void close();
+      if (docked) input.blur();
+      else void close();
     }
   });
   root.querySelector("[data-close]")?.addEventListener("click", () => void close());
@@ -381,8 +389,6 @@ export function createShell(root: HTMLElement): Shell {
     if ((event.target as HTMLElement).closest("a") || window.getSelection()?.toString()) return;
     input.focus({ preventScroll: true });
   });
-
-  /* ---------- open / close ---------- */
 
   /* ---------- motion ---------- */
 
@@ -414,9 +420,9 @@ export function createShell(root: HTMLElement): Shell {
         { duration: 420, delay: 110 + index * 60, easing: easeOut, fill: "backwards" },
       );
     });
-    root.classList.remove("is-sweeping");
-    void root.offsetWidth; // restart the sweep animation
-    root.classList.add("is-sweeping");
+    panel.classList.remove("is-sweeping");
+    void panel.offsetWidth; // restart the sweep animation
+    panel.classList.add("is-sweeping");
   }
 
   /** Quicker and simpler on the way out. Resolves when the panel can be hidden. */
@@ -444,6 +450,16 @@ export function createShell(root: HTMLElement): Shell {
   /* ---------- open / close ---------- */
 
   function open(focus = true, animate = true) {
+    hideNudge();
+    if (docked) {
+      // Always visible here: just bring it into view and hand over the prompt.
+      const box = panel.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight) {
+        panel.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+      }
+      if (focus) input.focus({ preventScroll: true });
+      return;
+    }
     const wasHidden = panel.hidden;
     panel.hidden = false;
     root.classList.add("is-open");
@@ -458,7 +474,7 @@ export function createShell(root: HTMLElement): Shell {
   }
 
   async function close() {
-    if (!state.open) return;
+    if (docked || !state.open) return;
     const hadFocus = panel.contains(document.activeElement);
     root.classList.remove("is-open");
     launcher.setAttribute("aria-expanded", "false");
@@ -471,21 +487,126 @@ export function createShell(root: HTMLElement): Shell {
     if (finished && !state.open) {
       panel.hidden = true;
       panelMotion?.cancel();
-      root.classList.remove("is-sweeping");
+      panel.classList.remove("is-sweeping");
     }
   }
 
+  /* ---------- docking on the home page ---------- */
+
+  const dockSlot = () => document.querySelector<HTMLElement>("[data-assistant-dock]");
+
+  /** Wait for the boot overlay, if any, so the entrance is not wasted behind it. */
+  function afterBoot(run: () => void) {
+    const html = document.documentElement;
+    if (!html.classList.contains("booting")) return run();
+    const observer = new MutationObserver(() => {
+      if (html.classList.contains("booting")) return;
+      observer.disconnect();
+      run();
+    });
+    observer.observe(html, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  function dock(slot: HTMLElement, entrance: boolean) {
+    hideNudge();
+    docked = true;
+    slot.append(panel);
+    panel.hidden = false;
+    panel.classList.add("is-docked");
+    panel.setAttribute("role", "region");
+    panel.removeAttribute("aria-modal");
+    root.classList.add("is-docked");
+    root.classList.remove("is-open");
+    launcher.setAttribute("aria-expanded", "false");
+    // Leaving the home page puts it back in the corner, closed.
+    state.open = false;
+    save();
+    scrollToEnd();
+    if (!entrance || reducedMotion()) {
+      greet();
+      return;
+    }
+    panel.style.opacity = "0";
+    afterBoot(() => {
+      panel.style.removeProperty("opacity");
+      animateOpen();
+      greet();
+    });
+  }
+
+  function undock(stayOpen: boolean) {
+    docked = false;
+    panelMotion?.cancel();
+    panel.style.removeProperty("opacity");
+    root.append(panel);
+    panel.classList.remove("is-docked");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "false");
+    root.classList.remove("is-docked");
+    state.open = stayOpen;
+    save();
+    panel.hidden = !stayOpen;
+    root.classList.toggle("is-open", stayOpen);
+    launcher.setAttribute("aria-expanded", String(stayOpen));
+  }
+
+  let nudgeTimer: number | undefined;
+  function hideNudge() {
+    window.clearTimeout(nudgeTimer);
+    nudge.classList.remove("is-visible");
+    root.classList.remove("is-arriving");
+  }
+  /** The launcher pulses once and J.A.R.V.I.S. says he is still around. */
+  function arrive() {
+    if (docked || state.open) return;
+    hideNudge();
+    void root.offsetWidth; // restart the pulse
+    root.classList.add("is-arriving");
+    nudgeText.textContent = dictionaries[currentLocale()].assistant.standby;
+    nudge.classList.add("is-visible");
+    nudgeTimer = window.setTimeout(() => {
+      nudge.classList.remove("is-visible");
+      root.classList.remove("is-arriving");
+      // Clear the text once it has faded so the status is not read again.
+      nudgeTimer = window.setTimeout(() => (nudgeText.textContent = ""), 600);
+    }, nudgeMs);
+  }
+  nudge.addEventListener("click", () => open());
+
+  let refocus = false;
+  document.addEventListener("astro:before-swap", (event: TransitionBeforeSwapEvent) => {
+    // The old page is already captured for the transition at this point, and
+    // the panel must leave it now or it would be thrown away with it.
+    refocus = document.activeElement === input;
+    if (!docked) return;
+    // A navigation started from the terminal itself (goto, a link in its
+    // output) keeps it open; any other one sends it to the corner.
+    const fromTerminal = panel.contains(document.activeElement);
+    undock(fromTerminal);
+    if (fromTerminal) return;
+    const willDock = event.newDocument.querySelector("[data-assistant-dock]") !== null;
+    if (!willDock) void event.viewTransition.finished.finally(arrive);
+  });
+  document.addEventListener("astro:after-swap", () => {
+    applyLabels();
+    const slot = dockSlot();
+    if (slot) dock(slot, false);
+    if (refocus && !panel.hidden) input.focus({ preventScroll: true });
+    refocus = false;
+  });
+
   applyLabels();
   restoreTranscript();
-  if (state.open) open(false, false);
-  document.addEventListener("astro:after-swap", applyLabels);
+  const slot = dockSlot();
+  if (slot) dock(slot, true);
+  else if (state.open) open(false, false);
 
   return {
     open: () => open(),
     close: () => void close(),
-    toggle: () => (state.open ? void close() : open()),
+    toggle: () => (docked || !state.open ? open() : void close()),
     get isOpen() {
-      return state.open;
+      return docked || state.open;
     },
   };
 }

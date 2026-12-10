@@ -94,6 +94,14 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
     </p>
     <div class="sr-only" aria-live="polite" aria-atomic="true" data-live></div>
   </section>
+
+  <!-- A short word from J.A.R.V.I.S. after he leaves the home page for the corner. -->
+  <p class="nudge" data-nudge role="status">
+    <span class="nudge-from" aria-hidden="true">
+      {t.assistant.name}
+    </span>
+    <span data-nudge-text></span>
+  </p>
 </div>
 
 <script>
@@ -132,7 +140,12 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
         return false;
       }
     })();
-    if (wasOpen) void load();
+    // The home page docks the terminal, so it loads at once there.
+    const docks = () => document.querySelector("[data-assistant-dock]") !== null;
+    document.addEventListener("astro:after-swap", () => {
+      if (docks()) void load();
+    });
+    if (wasOpen || docks()) void load();
     else if ("requestIdleCallback" in window) requestIdleCallback(() => void load(), { timeout: 5000 });
     else setTimeout(() => void load(), 3000);
   }
@@ -194,6 +207,70 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
   .assistant.is-open .launcher {
     color: var(--amber);
   }
+  .assistant.is-docked .launcher {
+    display: none;
+  }
+  .assistant.is-arriving .launcher {
+    animation: arrive 1.6s var(--ease-out) 120ms;
+  }
+  @keyframes arrive {
+    0% {
+      box-shadow:
+        inset 0 0 0 1px var(--edge-active),
+        0 0 0 0 rgb(79 210 255 / 0.4);
+    }
+    100% {
+      box-shadow:
+        inset 0 0 0 1px var(--edge-strong),
+        0 0 0 16px rgb(79 210 255 / 0);
+    }
+  }
+
+  .nudge {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: calc(var(--statusbar-h) + 4rem + env(safe-area-inset-bottom));
+    z-index: 46;
+    display: grid;
+    gap: 0.2rem;
+    max-width: min(18rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 0.6rem 0.9rem 0.7rem;
+    border-radius: var(--radius);
+    background: rgb(4 14 22 / 0.94);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    box-shadow:
+      inset 0 0 0 1px var(--edge-strong),
+      0 16px 36px -16px rgb(0 0 0 / 0.85);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--ice);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition:
+      opacity 360ms ease,
+      transform 480ms var(--ease-out),
+      visibility 0s linear 480ms;
+  }
+  .nudge.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .nudge-from {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
 
   .panel {
     --c: var(--cyan);
@@ -247,7 +324,7 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
     opacity: 0;
     transform: translateY(-100%);
   }
-  .assistant.is-sweeping .panel::after {
+  .panel.is-sweeping::after {
     animation: sweep 900ms cubic-bezier(0.33, 0, 0.2, 1) 80ms;
   }
   @keyframes sweep {
@@ -430,6 +507,27 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
     color: var(--cyan-dim);
   }
 
+  /* Docked on the home page: part of the layout instead of floating. */
+  .panel.is-docked {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    width: 100%;
+    height: 100%;
+    padding-bottom: 0;
+    border-radius: var(--radius-lg);
+    box-shadow:
+      inset 0 0 0 1px var(--edge-strong),
+      0 24px 60px -32px rgb(0 0 0 / 0.8);
+    transform-origin: 50% 50%;
+  }
+  .panel.is-docked .close {
+    display: none;
+  }
+  .panel.is-docked .panel-keys {
+    margin-right: 0.4rem;
+  }
+
   @media (max-width: 640px) {
     .launcher {
       padding: 0.45rem;
@@ -457,12 +555,71 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .assistant.is-sweeping .panel::after {
+    .panel.is-sweeping::after,
+    .assistant.is-arriving .launcher {
       animation: none;
+    }
+    .nudge {
+      transition: none;
     }
     .log :global(.thinking)::after {
       animation: none;
       content: "...";
+    }
+  }
+</style>
+
+<style is:global>
+  /* One name for the terminal wherever it shows, and for the launcher when it
+     is the only thing showing: between pages the browser morphs one into the
+     other, so the docked terminal visibly shrinks into the corner. */
+  #assistant-panel.is-docked,
+  .assistant.is-open #assistant-panel,
+  .assistant:not(.is-open, .is-docked) [data-launcher] {
+    view-transition-name: jarvis;
+  }
+  ::view-transition-group(jarvis) {
+    animation-duration: 680ms;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.2, 1);
+  }
+  ::view-transition-old(jarvis),
+  ::view-transition-new(jarvis) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(jarvis) {
+    animation: jarvis-out 680ms linear both;
+  }
+  ::view-transition-new(jarvis) {
+    animation: jarvis-in 680ms linear both;
+  }
+  @keyframes jarvis-out {
+    0%,
+    25% {
+      opacity: 1;
+    }
+    70%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes jarvis-in {
+    0%,
+    40% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(jarvis),
+    ::view-transition-old(jarvis),
+    ::view-transition-new(jarvis) {
+      animation: none;
     }
   }
 </style>
