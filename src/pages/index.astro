@@ -1,41 +1,13 @@
 ---
-import "../assets/app.css";
-import TitleBar from "../components/TitleBar.astro";
-import Footer from "../components/Footer.astro";
-import Timeline from "../components/Timeline.astro";
-import SectionTitle from "../components/SectionTitle.astro";
-import CarouselLeft from "../components/CarouselLeft.astro";
-import CarouselRight from "../components/CarouselRight.astro";
-
-const title = "Mattia Massarenti";
-const description =
-  "Mattia Massarenti: Artificial Intelligence Master's student in Modena and Software Engineering graduate. Career, skills and contacts.";
 ---
 
-<html lang="en" class="font-rethink">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-title" content="Mattia" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <title>Mattia Massarenti</title>
   </head>
   <body>
-    <TitleBar />
-    <SectionTitle title="Career" />
-    <Timeline />
-    <SectionTitle title="Skills" />
-    <CarouselLeft title="Coding Experience" />
-    <CarouselRight title="Platforms & Environments" />
-    <Footer />
+    <h1>Mattia Massarenti</h1>
   </body>
 </html>

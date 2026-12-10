@@ -46,3 +46,14 @@ pnpm-debug.log*
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode
+# Netlify
+.netlify/
+
+# test output
+test-results/
+playwright-report/
+coverage/
+
+# local env files
+.env.*
+!.env.example
