@@ -22,10 +22,23 @@ const wm = createWindowManager();
 
 const toastEl = document.querySelector<HTMLElement>("[data-toast]");
 let toastTimer = 0;
-function toast(text: string, ms = 5000) {
+/**
+ * A short message from J.A.R.V.I.S. at the top of the screen or, given an
+ * anchor, right under it (above it if there is no room below).
+ */
+function toast(text: string, ms = 5000, anchor: HTMLElement | null = null) {
   if (!toastEl) return;
   window.clearTimeout(toastTimer);
   toastEl.textContent = text;
+  toastEl.classList.toggle("is-anchored", Boolean(anchor));
+  if (anchor) {
+    const box = anchor.getBoundingClientRect();
+    const gap = 8;
+    const below = box.bottom + gap + toastEl.offsetHeight <= window.innerHeight - 4;
+    toastEl.style.left = `${box.left + box.width / 2}px`;
+    toastEl.style.top = below ? `${box.bottom + gap}px` : "auto";
+    toastEl.style.bottom = below ? "auto" : `${window.innerHeight - box.top + gap}px`;
+  } else ["left", "top", "bottom"].forEach((side) => toastEl.style.removeProperty(side));
   toastEl.classList.add("is-visible");
   toastTimer = window.setTimeout(() => {
     toastEl.classList.remove("is-visible");
@@ -390,7 +403,8 @@ function bootDone(): Promise<void> {
 function greetWithJarvis() {
   // He never opens by himself: a terminal popping up on arrival only gets in
   // the way. He says he is there, and waits to be called.
-  toast(body.dataset.standby ?? "");
+  // On phones every message already sits just above the bar.
+  toast(body.dataset.standby ?? "", 3000, phoneQuery.matches ? null : visibleAsk());
 }
 
 function restart() {

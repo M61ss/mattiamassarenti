@@ -1028,6 +1028,16 @@ html.js.dock-shown .dock {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+/* Under (or over) the "Ask" bar it speaks for: edged in his blue. */
+.toast.is-anchored {
+  width: max-content;
+  max-width: min(34rem, calc(100vw - 2rem));
+  padding: 0.5rem 0.9rem;
+  font-size: 0.78rem;
+  box-shadow:
+    inset 0 0 0 1px var(--ask-edge),
+    0 14px 34px -14px rgb(0 0 0 / 0.9);
+}
 
 .shutdown {
   position: fixed;
