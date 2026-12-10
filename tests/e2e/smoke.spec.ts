@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Skip the once-per-session boot overlay so tests start on the page itself.
+// Skip the once-per-session start-up so tests start on the page itself.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem("booted", "1"));
 });
@@ -437,6 +437,28 @@ test("on phones the terminal stays above the keyboard", async ({ page, isMobile 
   const field = (await input.boundingBox())!;
   expect(field.y).toBeGreaterThanOrEqual(0);
   expect(field.y + field.height).toBeLessThanOrEqual(layoutHeight - keyboard);
+});
+
+test("the desktop switches on in pieces once per session, and a key skips it", async ({ page }) => {
+  // A first visit: undo the beforeEach that marks the session as started.
+  await page.addInitScript(() => sessionStorage.removeItem("booted"));
+  await page.goto("/");
+  const html = page.locator("html");
+  await expect(html).toHaveClass(/booting/);
+  await expect(page.locator(".boot-status")).toBeVisible();
+  // It ends by itself, with every piece in place.
+  await expect(html).not.toHaveClass(/booting/, { timeout: 5000 });
+  await expect(page.locator(".boot")).toBeHidden();
+  await expect(page.locator('.desk-icons [data-open="about"]')).toBeVisible();
+  expect(await page.locator(".hologram").evaluate((el) => el.getAnimations().length)).toBe(0);
+
+  // "Restart" plays it again; a key brings everything up at once.
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("desktop:boot")));
+  await expect(html).toHaveClass(/booting/);
+  await page.waitForTimeout(100);
+  await page.keyboard.press("Space");
+  await expect(html).not.toHaveClass(/booting/, { timeout: 1000 });
+  await expect(page.locator(".identity-name")).toHaveCSS("opacity", "1");
 });
 
 test("content is readable without JavaScript", async ({ browser }) => {
