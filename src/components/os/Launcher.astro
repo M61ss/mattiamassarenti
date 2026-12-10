@@ -19,7 +19,7 @@ const Tag = item.href ? "a" : "button";
   data-open={item.id}
   aria-label={variant === "dock" ? item.label : undefined}
 >
-  <AppIcon name={item.id} size={variant === "dock" ? 44 : 52} />
+  <AppIcon name={item.id} size={variant === "dock" ? 44 : 64} />
   {variant === "desk" && <span class="launcher-label">{item.label}</span>}
   {variant === "dock" && (
     <>

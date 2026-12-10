@@ -11,6 +11,11 @@
   --dock-size: 3.25rem;
   --win-radius: 10px;
   --win-bar-h: 2.5rem;
+  /* The "Ask J.A.R.V.I.S." bars: his own blues, glassy where there is room to blur. */
+  --ask-fill: linear-gradient(115deg, rgb(79 210 255 / 0.3), rgb(43 118 255 / 0.24) 55%, rgb(24 64 170 / 0.34));
+  --ask-fill-solid: linear-gradient(115deg, rgb(19 84 118), rgb(17 57 130) 55%, rgb(12 35 90));
+  --ask-edge: rgb(140 225 255 / 0.5);
+  --ask-text: #e8faff;
 }
 
 /* ---------- page ---------- */
@@ -160,15 +165,10 @@ html.js .desktop {
   position: fixed;
   inset: 0;
   outline: none;
-  /*
-   * J.A.R.V.I.S.'s core, and the ring of icons round it. The ring leaves room
-   * on the left for the name and keeps clear of the right edge.
-   */
+  /* J.A.R.V.I.S.'s core in the middle of the screen, and the ring of icons round it. */
   --core-size: min(44rem, 62vh, 48vw);
-  --ring-r: calc(var(--core-size) / 2 + 1.25rem);
-  /* Half the ring's width, with half an icon and a margin. */
-  --ring-w: calc(var(--ring-r) * 0.866 + 3.5rem);
-  --core-x: min(calc(100vw - var(--ring-w) - 1rem), max(54vw, calc(clamp(1.5rem, 4vw, 4rem) + 21rem + var(--ring-w))));
+  --ring-r: calc(var(--core-size) / 2 + 2.25rem);
+  --core-x: 50vw;
   --core-y: calc(var(--topbar-h) + (100vh - var(--topbar-h)) / 2);
 }
 
@@ -199,11 +199,12 @@ html[data-wallpaper="minimal"] .wall-core {
   filter: saturate(0.5);
 }
 
+/* The introduction in the top left corner, the readouts in the top right. */
 .identity {
   position: absolute;
-  top: clamp(2rem, 9vh, 6rem);
-  left: clamp(1.5rem, 4vw, 4rem);
-  max-width: 26rem;
+  top: clamp(1rem, 3vh, 2rem);
+  left: clamp(1.25rem, 2vw, 2rem);
+  max-width: 20rem;
 }
 .identity-greeting {
   font-family: var(--font-display);
@@ -215,7 +216,7 @@ html[data-wallpaper="minimal"] .wall-core {
   flex-direction: column;
   margin-top: 0.25rem;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-size: clamp(1.75rem, 2.3vw, 2.4rem);
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: 0.04em;
@@ -230,22 +231,21 @@ html[data-wallpaper="minimal"] .wall-core {
   filter: drop-shadow(0 0 8px rgb(79 210 255 / 0.3));
 }
 .identity-role {
-  margin-top: 0.9rem;
+  margin-top: 0.7rem;
 }
 .identity-tagline {
-  margin-top: 0.6rem;
-  max-width: 24rem;
-  font-size: 0.95rem;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
 }
 .identity-hint {
-  margin-top: 1.25rem;
+  margin-top: 0.9rem;
   color: var(--amber);
 }
 
 .widget {
   position: absolute;
-  left: clamp(1.5rem, 4vw, 4rem);
-  bottom: clamp(1.25rem, 4vh, 2.5rem);
+  top: clamp(1rem, 3vh, 2rem);
+  right: clamp(1.25rem, 2vw, 2rem);
   width: 17rem;
   padding: 0.9rem 1rem 1rem;
   border-radius: var(--radius-lg);
@@ -278,12 +278,19 @@ html[data-wallpaper="minimal"] .wall-core {
   color: var(--core);
 }
 
-/* Narrower screens: a shorter introduction, clear of the ring. */
-@media (max-width: 1100px) {
+/* Narrower screens: a shorter introduction and fewer readouts, clear of the ring. */
+@media (max-width: 1279px) {
   .identity {
-    max-width: 17rem;
+    max-width: 16rem;
   }
-  .identity-tagline {
+  .identity-tagline,
+  .identity-hint {
+    display: none;
+  }
+  .widget {
+    width: 15rem;
+  }
+  .widget-grid .wide {
     display: none;
   }
 }
@@ -315,9 +322,9 @@ html[data-wallpaper="minimal"] .wall-core {
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: 0.3rem;
-  width: 5.75rem;
-  height: 6rem;
+  gap: 0.4rem;
+  width: 6.75rem;
+  height: 7.25rem;
   padding: 0.45rem 0.25rem;
   color: var(--core);
   text-decoration: none;
@@ -355,9 +362,21 @@ html.js .desk-icons li {
   position: absolute;
   top: calc(var(--core-y) - cos(var(--a)) * var(--ring-r));
   left: calc(var(--core-x) + sin(var(--a)) * var(--ring-r));
-  margin: calc(-0.45rem - 26px) 0 0 -2.875rem;
+  margin: calc(-0.45rem - 32px) 0 0 -3.375rem;
   pointer-events: auto;
-  transition: transform 0.5s var(--ease-out);
+  transition:
+    transform 0.5s var(--ease-out),
+    opacity 0.3s,
+    visibility 0s;
+}
+/* The dock has every app while it shows: the icons step back until it goes. */
+html.js.dock-shown .desk-icons li {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.5s var(--ease-out),
+    opacity 0.3s,
+    visibility 0s 0.3s;
 }
 html.js .desk-icons li:nth-child(1) {
   --a: -120deg;
@@ -421,24 +440,26 @@ html.js .desk-ask {
   padding: 0 1.1rem;
   font-size: 0.9rem;
   white-space: nowrap;
-  color: var(--ice);
+  color: var(--ask-text);
   border-radius: 999px;
-  background: rgb(5 16 25 / 0.82);
+  background: var(--ask-fill);
+  backdrop-filter: blur(14px) saturate(1.4);
   box-shadow:
-    inset 0 0 0 1px var(--edge-strong),
+    inset 0 0 0 1px var(--ask-edge),
+    0 0 26px -10px rgb(79 210 255 / 0.6),
     0 10px 24px -10px rgb(0 0 0 / 0.85);
   cursor: text;
   transition:
     transform 0.5s var(--ease-out),
     box-shadow var(--t-fast),
-    color var(--t-fast);
+    filter var(--t-fast);
 }
 html.js .desk-ask:hover,
 html.js .desk-ask[aria-expanded="true"] {
-  color: var(--core);
+  filter: brightness(1.15);
   box-shadow:
-    inset 0 0 0 1px var(--edge-active),
-    0 0 28px -8px var(--glow-color-soft),
+    inset 0 0 0 1px rgb(170 235 255 / 0.75),
+    0 0 32px -6px rgb(79 210 255 / 0.7),
     0 10px 24px -10px rgb(0 0 0 / 0.85);
 }
 /* While the dock shows it has its own "Ask" bar: one is enough. */
@@ -451,12 +472,12 @@ html.js.dock-shown .desk-ask {
 }
 .desk-ask .app-icon {
   flex: none;
-  color: var(--cyan);
+  color: var(--core);
 }
 .launcher-label {
   max-width: 100%;
   padding: 0 0.3rem;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   line-height: 1.25;
   text-align: center;
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.9);
@@ -610,7 +631,17 @@ html.js .win-bar {
   overflow: hidden;
 }
 
-/* J.A.R.V.I.S.'s drawer: slid up from an "Ask" bar, pulled off by its title bar. */
+/* J.A.R.V.I.S.'s drawer: grown out of an "Ask" bar, pulled off by its title bar. */
+/* It takes the place of the bar it grew from, which may be the dock's: while it
+   is open the desktop comes above the dock, letting presses through except on
+   what is on it. */
+html.jarvis-drawer .desktop {
+  z-index: 1050;
+  pointer-events: none;
+}
+html.js .desk-ask {
+  pointer-events: auto;
+}
 .window.is-drawer {
   border-radius: 14px;
   box-shadow:
@@ -743,6 +774,9 @@ html.js .win-bar {
   left: 50%;
   bottom: max(0.6rem, env(safe-area-inset-bottom));
   z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   transform: translateX(-50%);
   max-width: calc(100vw - 1rem);
 }
@@ -860,35 +894,56 @@ html.js.dock-shown .dock {
 .dock-file {
   animation: dock-in 0.3s var(--ease-out);
 }
-/* J.A.R.V.I.S. in the dock: a smaller "Ask" bar. */
+/* J.A.R.V.I.S. beside the dock, not in it: a smaller "Ask" bar in his blues. */
 .dock-ask {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 0.5rem;
-  height: 2.25rem;
-  margin: 0 0.2rem;
-  padding: 0 0.85rem 0 0.7rem;
-  font-size: 0.8rem;
+  gap: 0.55rem;
+  height: 2.6rem;
+  padding: 0 1rem 0 0.85rem;
+  font-size: 0.85rem;
   white-space: nowrap;
-  color: var(--ice);
+  color: var(--ask-text);
   border-radius: 999px;
-  background: rgb(5 16 25 / 0.7);
-  box-shadow: inset 0 0 0 1px var(--edge-strong);
+  background: var(--ask-fill);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow:
+    inset 0 0 0 1px var(--ask-edge),
+    0 0 24px -8px rgb(79 210 255 / 0.6),
+    0 16px 40px -16px rgb(0 0 0 / 0.9);
   cursor: text;
   transition:
     box-shadow var(--t-fast),
-    color var(--t-fast);
+    filter var(--t-fast);
 }
 .dock-ask:hover,
 .dock-ask[aria-expanded="true"] {
-  color: var(--core);
+  filter: brightness(1.15);
   box-shadow:
-    inset 0 0 0 1px var(--edge-active),
-    0 0 20px -6px var(--glow-color-soft);
+    inset 0 0 0 1px rgb(170 235 255 / 0.75),
+    0 0 30px -6px rgb(79 210 255 / 0.7),
+    0 16px 40px -16px rgb(0 0 0 / 0.9);
 }
 .dock-ask .app-icon {
   flex: none;
-  color: var(--cyan);
+  color: var(--core);
+}
+
+/* The "Ask" bar that grew into J.A.R.V.I.S.'s drawer is gone while it is open... */
+[data-ask].is-away {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+/* ...and its double, in its colours, stretches between the bar and the drawer. */
+.ask-ghost {
+  position: fixed;
+  z-index: 1100;
+  background: var(--ask-fill-solid);
+  box-shadow:
+    inset 0 0 0 1px var(--ask-edge),
+    0 0 30px -8px rgb(79 210 255 / 0.6);
+  pointer-events: none;
 }
 @keyframes dock-in {
   from {
@@ -1158,27 +1213,28 @@ html.js.dock-shown .dock {
     direction: ltr;
   }
   /*
-   * The same ring round the core as on a wider screen, sized to the phone:
-   * the gap under the core opens onto the "Ask J.A.R.V.I.S." bar, and the two
-   * lower icons, with their names, stay clear of it.
+   * The same ring round the core as on a wider screen, sized to the phone and
+   * placed in the room between the name card and the "Ask J.A.R.V.I.S." bar,
+   * nearer the card (a quarter of the spare room above it, the rest below).
+   * From its top icon to the names of the two lower ones the ring is 1.5 radii
+   * plus 5.25rem tall.
    */
   html.js .desktop {
+    /* Where the name card ends, from the top of the screen, and where the bar begins. */
+    --top-room: 15.75rem;
+    --bottom-room: calc(var(--search-bottom) + var(--search-h) + 0.5rem);
+    --ring-room: calc(100dvh - var(--top-room) - var(--bottom-room));
     --core-x: 50vw;
-    /* As wide as the screen allows, and on short screens no higher than the
-       room between the name card (about 20rem from the top, with the bar
-       below) and the bar: the ring is 1.5 radii plus an icon and its name tall. */
-    --ring-r: min(calc((50vw - 3rem) / 0.866), 12rem, calc((100dvh - 19.75rem - 78px) / 1.5));
+    --ring-r: min(calc((50vw - 3rem) / 0.866), 12rem, calc((var(--ring-room) - 5.25rem) / 1.5));
     --core-size: calc(var(--ring-r) * 2 - 2.5rem);
-    --core-y: calc(
-      100dvh - var(--search-bottom) - var(--search-h) -
-        max(var(--ring-r) - var(--search-h) / 2, var(--ring-r) / 2 + 3.9rem)
-    );
+    --core-y: calc(var(--top-room) + (var(--ring-room) - var(--ring-r) * 1.5 - 5.25rem) * 0.25 + var(--ring-r) + 2rem);
   }
   html.js .desk-icons li {
     width: 5rem;
     margin: calc(-0.25rem - var(--app-icon) / 2) 0 0 -2.5rem;
   }
-  html.js .desk-ask {
+  html.js .desk-ask,
+  .dock-ask {
     display: none;
   }
   .launcher-desk {
@@ -1225,11 +1281,13 @@ html.js.dock-shown .dock {
     padding: 0 0 0 1.15rem;
     font-size: 0.95rem;
     white-space: nowrap;
-    color: var(--ice);
     border-radius: 999px;
-    background: rgb(5 16 25 / 0.94);
+    /* His blues, opaque: no blur over the moving hologram on a phone. */
+    color: var(--ask-text);
+    background: var(--ask-fill-solid);
     box-shadow:
-      inset 0 0 0 1px var(--edge-strong),
+      inset 0 0 0 1px var(--ask-edge),
+      0 0 22px -8px rgb(79 210 255 / 0.55),
       0 8px 20px -8px rgb(0 0 0 / 0.8);
     visibility: visible;
     cursor: text;

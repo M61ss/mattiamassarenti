@@ -10,36 +10,28 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
-const before = launchers(locale, ["about", "projects"]);
-const after = launchers(locale, ["resume", "settings"]);
+const pinned = launchers(locale, ["about", "projects", "resume", "settings"]);
 const [trash] = launchers(locale, ["trash"]);
 ---
 
 <nav class="dock" aria-label={t.os.dock}>
+  <!-- J.A.R.V.I.S. is not in the row: his "Ask" bar sits to its left, and his terminal slides up from it. -->
+  <button
+    type="button"
+    class="dock-ask js-only"
+    data-command="ask"
+    data-ask
+    aria-label={t.os.ask}
+    aria-controls="win-jarvis"
+    aria-expanded="false"
+  >
+    <AppIcon name="jarvis" size={18} bare />
+    <span class="dock-ask-label" aria-hidden="true">
+      {t.os.ask}
+    </span>
+  </button>
   <ul class="dock-list" data-dock>
-    {before.map((item) => (
-      <li data-app={item.id}>
-        <Launcher item={item} variant="dock" />
-      </li>
-    ))}
-    <!-- J.A.R.V.I.S. is a small "Ask" bar here too; his terminal slides up from it. -->
-    <li class="js-only" data-app="jarvis">
-      <button
-        type="button"
-        class="dock-ask"
-        data-command="ask"
-        data-ask
-        aria-label={t.os.ask}
-        aria-controls="win-jarvis"
-        aria-expanded="false"
-      >
-        <AppIcon name="jarvis" size={18} bare />
-        <span class="dock-ask-label" aria-hidden="true">
-          {t.os.ask}
-        </span>
-      </button>
-    </li>
-    {after.map((item) => (
+    {pinned.map((item) => (
       <li data-app={item.id}>
         <Launcher item={item} variant="dock" />
       </li>
