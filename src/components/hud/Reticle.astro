@@ -1,0 +1,33 @@
+---
+/** Targeting reticle: circle, inward ticks, spinning dashed core, centre dot. */
+import { toneColor, type Tone } from "./tone";
+
+interface Props {
+  size?: number;
+  tone?: Tone;
+  spin?: boolean;
+  class?: string;
+}
+
+const { size = 96, tone = "cyan", spin = true, class: className } = Astro.props;
+const color = toneColor[tone];
+---
+
+<svg
+  class:list={["glow-line overflow-visible", className]}
+  width={size}
+  height={size}
+  viewBox="-50 -50 100 100"
+  aria-hidden="true"
+  focusable="false"
+>
+  <circle r="40" fill="none" stroke={color} stroke-width="1" opacity="0.8" vector-effect="non-scaling-stroke"></circle>
+  <path d="M0 -48V-36M0 48V36M-48 0H-36M48 0H36" stroke={color} stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
+  <g class:list={[spin && "spin"]} style="--spin:14s">
+    <circle r="26" fill="none" stroke={color} stroke-width="1" stroke-dasharray="10 6" vector-effect="non-scaling-stroke"></circle>
+  </g>
+  <g class:list={[spin && "spin spin-reverse"]} style="--spin:22s">
+    <path d="M-18 -18 L-12 -18 M-18 -18 L-18 -12 M18 -18 L12 -18 M18 -18 L18 -12 M-18 18 L-12 18 M-18 18 L-18 12 M18 18 L12 18 M18 18 L18 12" stroke={color} stroke-width="1" vector-effect="non-scaling-stroke" fill="none"></path>
+  </g>
+  <circle r="2.5" fill="var(--core)"></circle>
+</svg>

@@ -1,0 +1,20 @@
+---
+/**
+ * A labelled value. Pass `live` to let client scripts update it through
+ * [data-readout="<key>"].
+ */
+interface Props {
+  label: string;
+  value: string;
+  live?: string;
+  tone?: "ice" | "amber";
+  class?: string;
+}
+
+const { label, value, live, tone = "ice", class: className } = Astro.props;
+---
+
+<div class:list={["flex flex-col gap-0.5", className]}>
+  <span class="micro">{label}</span>
+  <span class:list={["readout text-sm", tone === "amber" && "text-amber"]} data-readout={live}>{value}</span>
+</div>

@@ -1,0 +1,45 @@
+---
+/** Radial gauge: 270° scale, a value arc and a readout in the middle. */
+import { arcLength, arcPath } from "../../lib/svg";
+import TickRing from "./TickRing.astro";
+import { toneColor, type Tone } from "./tone";
+
+interface Props {
+  /** 0 to 1. */
+  value: number;
+  /** Text shown in the centre, e.g. "72%". */
+  display?: string;
+  label: string;
+  size?: number;
+  tone?: Tone;
+  class?: string;
+}
+
+const { value, display, label, size = 120, tone = "cyan", class: className } = Astro.props;
+const clamped = Math.min(Math.max(value, 0), 1);
+const start = -135;
+const end = 135;
+const valueEnd = start + (end - start) * clamped;
+---
+
+<figure class:list={["inline-flex flex-col items-center gap-1", className]} style={`width:${size}px`}>
+  <svg class="glow-line w-full overflow-visible" viewBox="-60 -60 120 120" aria-hidden="true" focusable="false">
+    <path d={arcPath(50, start, end)} fill="none" stroke="var(--grid)" stroke-width="5"></path>
+    <path
+      d={arcPath(50, start, valueEnd)}
+      fill="none"
+      stroke={toneColor[tone]}
+      stroke-width="5"
+      class="draw-on"
+      style={`--len:${arcLength(50, valueEnd - start)}`}
+    ></path>
+    <TickRing r={42} count={28} length={2} majorEvery={7} majorExtra={3} start={start} end={end} />
+    <text
+      y="6"
+      text-anchor="middle"
+      fill="var(--core)"
+      style="font-family:var(--font-mono);font-size:17px;font-variant-numeric:tabular-nums">{display ?? `${Math.round(clamped * 100)}%`}</text
+    >
+  </svg>
+  <figcaption class="micro text-center" style="color:var(--cyan)">{label}</figcaption>
+</figure>

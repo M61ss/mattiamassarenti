@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-void: var(--void);
+  --color-deep: var(--deep);
+  --color-haze: var(--haze);
+  --color-grid: var(--grid);
+  --color-cyan-dim: var(--cyan-dim);
+  --color-cyan: var(--cyan);
+  --color-ice: var(--ice);
+  --color-core: var(--core);
+  --color-amber: var(--amber);
+  --color-orange: var(--orange);
+  --color-alert: var(--alert);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  html {
+    background: var(--void);
+    color: var(--ice);
+    font-family: var(--font-body);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--cyan-dim) var(--void);
+  }
+
+  body {
+    min-height: 100dvh;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--core);
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+  }
+
+  a {
+    color: var(--cyan);
+    text-decoration-color: rgb(79 210 255 / 0.4);
+    text-underline-offset: 0.2em;
+    transition: color var(--t-fast) ease, text-shadow var(--t-fast) ease;
+  }
+
+  a:hover {
+    color: var(--core);
+    text-shadow: var(--glow-text);
+  }
+
+  ::selection {
+    background: rgb(255 179 71 / 0.35);
+    color: var(--core);
+  }
+
+  /* Holographic focus: bracket outline with glow */
+  :focus-visible {
+    outline: 1px solid var(--amber);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 4px rgb(255 179 71 / 0.12), 0 0 14px var(--glow-amber);
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* Micro-text greebles: decorative, always aria-hidden in markup */
+  .micro {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1.2;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan-dim);
+  }
+
+  .label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+
+  .readout {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--ice);
+  }
+
+  .glow-text {
+    text-shadow: var(--glow-text);
+  }
+
+  .glow-line {
+    filter: var(--glow-filter);
+  }
+
+  /* Corner brackets drawn with two background layers per corner */
+  .brackets {
+    --b: var(--bracket-size);
+    --c: var(--cyan);
+    background:
+      linear-gradient(var(--c), var(--c)) top left / var(--b) 1px,
+      linear-gradient(var(--c), var(--c)) top left / 1px var(--b),
+      linear-gradient(var(--c), var(--c)) top right / var(--b) 1px,
+      linear-gradient(var(--c), var(--c)) top right / 1px var(--b),
+      linear-gradient(var(--c), var(--c)) bottom left / var(--b) 1px,
+      linear-gradient(var(--c), var(--c)) bottom left / 1px var(--b),
+      linear-gradient(var(--c), var(--c)) bottom right / var(--b) 1px,
+      linear-gradient(var(--c), var(--c)) bottom right / 1px var(--b);
+    background-repeat: no-repeat;
+  }
+}
+
+@layer utilities {
+  .spin {
+    animation: hud-spin var(--spin, var(--spin-mid)) linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .spin-reverse {
+    animation-direction: reverse;
+  }
+
+  .materialize {
+    animation: hud-materialize var(--t-base) var(--ease-out) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  .draw-on {
+    stroke-dasharray: var(--len, 1000);
+    stroke-dashoffset: var(--len, 1000);
+    animation: hud-draw var(--t-slow) var(--ease-out) forwards;
+    animation-delay: var(--delay, 0ms);
+  }
+}
+
+@keyframes hud-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Panel appears from a horizontal line, flickers twice, over-brightens, settles */
+@keyframes hud-materialize {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.02);
+    filter: brightness(2.2);
+  }
+  35% {
+    opacity: 0.9;
+    transform: scaleY(1);
+  }
+  45% {
+    opacity: 0.25;
+  }
+  55% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 0.55;
+  }
+  72% {
+    opacity: 1;
+    filter: brightness(1.5);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes hud-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .spin {
+    animation: none !important;
+  }
+}

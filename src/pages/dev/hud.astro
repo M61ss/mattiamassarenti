@@ -1,0 +1,117 @@
+---
+/**
+ * Hidden catalogue of every HUD widget. Not linked, not indexed, excluded
+ * from the sitemap.
+ */
+import Bars from "../../components/hud/Bars.astro";
+import Gauge from "../../components/hud/Gauge.astro";
+import HexMesh from "../../components/hud/HexMesh.astro";
+import HoloRings from "../../components/hud/HoloRings.astro";
+import LeaderLine from "../../components/hud/LeaderLine.astro";
+import Panel from "../../components/hud/Panel.astro";
+import Readout from "../../components/hud/Readout.astro";
+import Reticle from "../../components/hud/Reticle.astro";
+import ScanLine from "../../components/hud/ScanLine.astro";
+import TickRuler from "../../components/hud/TickRuler.astro";
+import Ticker from "../../components/hud/Ticker.astro";
+import Base from "../../layouts/Base.astro";
+
+const log = [
+  "SYS.CORE ........ NOMINAL",
+  "LINK.EN/IT ...... READY",
+  "CACHE.WARM ...... 98.2%",
+  "FONT.SUBSET ..... LATIN",
+  "GLOW.LEVEL ...... 1.00",
+  "GRID.CELL ....... 48PX",
+  "SCAN.PERIOD ..... 7.0S",
+  "BUILD ........... STATIC",
+];
+---
+
+<Base title="HUD library" noindex>
+  <main class="mx-auto grid max-w-6xl gap-8 p-6 md:p-10">
+    <header>
+      <p class="micro">dev / hud</p>
+      <h1 class="glow-text text-4xl font-semibold uppercase">HUD widget library</h1>
+      <p class="mt-2 max-w-prose">Every reusable hologram widget, in one place. Tokens live in <code class="readout">src/styles/tokens.css</code>.</p>
+    </header>
+
+    <div class="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+      <Panel label="HoloRings" code="W-01" class="relative overflow-hidden">
+        <HoloRings class="mx-auto max-w-[420px]" />
+        <ScanLine />
+      </Panel>
+
+      <div class="grid content-start gap-8">
+        <Panel label="Palette" code="T-01">
+          <ul class="grid grid-cols-4 gap-3">
+            {
+              ["void", "deep", "haze", "grid", "cyan-dim", "cyan", "ice", "core", "amber", "orange", "alert"].map((name) => (
+                <li class="flex flex-col gap-1">
+                  <span class="block h-10 border border-cyan-dim/40" style={`background:var(--${name})`} />
+                  <span class="micro">{name}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </Panel>
+        <Panel label="Typography" code="T-02">
+          <p class="font-display text-3xl font-semibold text-core uppercase">Rajdhani display</p>
+          <p class="label">Rajdhani label</p>
+          <p>Exo 2 body copy. Readable first, glowing second.</p>
+          <p class="readout">JetBrains Mono 0123456789 · 44.6471°N 10.9252°E</p>
+          <p class="micro" aria-hidden="true">micro-text greeble · id 7f-3a · sector 04</p>
+        </Panel>
+      </div>
+    </div>
+
+    <div class="grid gap-8 md:grid-cols-3">
+      <Panel label="Gauges" code="W-02">
+        <div class="flex flex-wrap justify-around gap-4">
+          <Gauge value={0.72} label="Coffee" />
+          <Gauge value={0.96} display="96" label="Grade /110" tone="amber" />
+        </div>
+      </Panel>
+      <Panel label="Reticles" code="W-03">
+        <div class="flex items-center justify-around">
+          <Reticle size={110} />
+          <Reticle size={72} tone="amber" />
+        </div>
+      </Panel>
+      <Panel label="Readouts" code="W-04">
+        <div class="grid grid-cols-2 gap-4">
+          <Readout label="Local time" value="12:00:00" />
+          <Readout label="Uptime" value="00:00:42" />
+          <Readout label="Locale" value="EN" />
+          <Readout label="Alert" value="NONE" tone="amber" />
+        </div>
+      </Panel>
+    </div>
+
+    <div class="grid gap-8 md:grid-cols-2">
+      <Panel label="Ticker + bars" code="W-05">
+        <Ticker lines={log} />
+        <Bars class="mt-4" />
+        <Bars class="mt-2" seed={3} tone="amber" count={40} height={16} />
+      </Panel>
+      <Panel label="Ruler, leader line, hex mesh" code="W-06" class="relative overflow-hidden">
+        <HexMesh />
+        <TickRuler />
+        <div class="relative mt-6 flex items-end gap-2">
+          <LeaderLine />
+          <span class="label">Linked label</span>
+        </div>
+      </Panel>
+    </div>
+
+    <div class="grid gap-8 md:grid-cols-2">
+      <Panel label="Solid panel" code="W-07" solid materialize>
+        <p>Stronger fill for long text. This one materialises on load.</p>
+      </Panel>
+      <Panel label="Amber panel" code="W-08" tone="amber" materialize delay={200}>
+        <p>Warm accent for highlights. Red is only for warnings.</p>
+        <a href="#top">A focusable link</a>
+      </Panel>
+    </div>
+  </main>
+</Base>

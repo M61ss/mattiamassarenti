@@ -1,0 +1,46 @@
+---
+/** Horizontal tick ruler with minor/major ticks and optional numbers. */
+interface Props {
+  ticks?: number;
+  majorEvery?: number;
+  labels?: boolean;
+  start?: number;
+  step?: number;
+  class?: string;
+}
+
+const { ticks = 60, majorEvery = 10, labels = true, start = 0, step = 1, class: className } = Astro.props;
+const width = 600;
+const gap = width / (ticks - 1);
+const items = Array.from({ length: ticks }, (_, index) => ({
+  x: Math.round(index * gap * 100) / 100,
+  major: index % majorEvery === 0,
+  value: start + index * step,
+}));
+---
+
+<svg
+  class:list={["block h-6 w-full", className]}
+  viewBox={`-4 0 ${width + 8} 24`}
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={`M0 1H${width}`} stroke="var(--cyan-dim)" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+  <path
+    d={items.map((tick) => `M${tick.x} 1V${tick.major ? 9 : 5}`).join("")}
+    stroke="var(--cyan)"
+    stroke-width="1"
+    vector-effect="non-scaling-stroke"
+    opacity="0.8"></path>
+  {
+    labels &&
+      items
+        .filter((tick) => tick.major)
+        .map((tick) => (
+          <text x={tick.x} y="20" text-anchor="middle" fill="var(--cyan-dim)" style="font-family:var(--font-mono);font-size:8px">
+            {String(tick.value).padStart(3, "0")}
+          </text>
+        ))
+  }
+</svg>

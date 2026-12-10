@@ -1,0 +1,65 @@
+/*
+ * Hologram design tokens.
+ * Every colour, glow level, stroke width and timing used by the interface
+ * lives here. Values are derived in docs/design-research.md.
+ */
+:root {
+  /* Surfaces */
+  --void: #02070d;
+  --deep: #06121c;
+  --haze: #0b2233;
+  --grid: #0f3347;
+
+  /* Hologram light */
+  --cyan-dim: #1f7fa6;
+  --cyan: #4fd2ff;
+  --ice: #9be7ff;
+  --core: #e8fbff;
+
+  /* Accents */
+  --amber: #ffb347;
+  --orange: #ff8a2a;
+  --alert: #ff4d5e;
+
+  /* Glass */
+  --glass-fill: rgb(6 18 28 / 0.55);
+  --glass-fill-strong: rgb(4 13 21 / 0.82);
+  --glass-edge: rgb(79 210 255 / 0.22);
+  --glass-blur: 10px;
+
+  /* Glow: a tight hot core plus a wide soft falloff ("glassy", not neon) */
+  --glow-strength: 1;
+  --glow-color: rgb(79 210 255 / calc(0.55 * var(--glow-strength)));
+  --glow-color-soft: rgb(79 210 255 / calc(0.22 * var(--glow-strength)));
+  --glow-amber: rgb(255 179 71 / calc(0.5 * var(--glow-strength)));
+  --glow-1: 0 0 2px var(--glow-color), 0 0 10px var(--glow-color-soft);
+  --glow-2: 0 0 3px var(--glow-color), 0 0 16px var(--glow-color-soft), 0 0 32px var(--glow-color-soft);
+  --glow-text: 0 0 6px var(--glow-color-soft), 0 0 18px var(--glow-color-soft);
+  --glow-filter: drop-shadow(0 0 2px var(--glow-color)) drop-shadow(0 0 8px var(--glow-color-soft));
+
+  /* Strokes */
+  --stroke-hair: 0.5px;
+  --stroke-thin: 1px;
+  --stroke-bold: 2px;
+  --bracket-size: 14px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 160ms;
+  --t-base: 380ms;
+  --t-slow: 900ms;
+  --spin-slow: 120s;
+  --spin-mid: 60s;
+  --spin-fast: 24s;
+
+  /* Layout */
+  --header-h: 4rem;
+  --statusbar-h: 2.25rem;
+  --grid-cell: 48px;
+}
+
+/* "theme" command in the assistant shell: dial the glow down */
+:root[data-glow="low"] {
+  --glow-strength: 0.35;
+}

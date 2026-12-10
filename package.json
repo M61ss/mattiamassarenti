@@ -15,6 +15,23 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
+    "@astrojs/sitemap": "^3.7.7",
     "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^10.0.1",
+    "@netlify/functions": "^6.2.0",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
   }
 }

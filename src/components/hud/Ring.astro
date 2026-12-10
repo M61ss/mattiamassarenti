@@ -1,0 +1,64 @@
+---
+/**
+ * A segmented ring, rendered as an SVG <g>: place it inside a parent <svg>
+ * whose viewBox is centred on 0,0.
+ */
+import { arcLength, arcPath } from "../../lib/svg";
+import { toneColor, type Tone } from "./tone";
+
+interface Props {
+  r: number;
+  width?: number;
+  /** [startDeg, endDeg] pairs; omit for a full circle. */
+  segments?: Array<[number, number]>;
+  /** Optional stroke-dasharray for a dotted or dashed ring. */
+  dash?: string;
+  tone?: Tone;
+  opacity?: number;
+  /** Seconds per turn; omit for a static ring. */
+  spin?: number;
+  reverse?: boolean;
+  /** Draw the ring on when it first appears. */
+  drawOn?: boolean;
+  delay?: number;
+  class?: string;
+}
+
+const {
+  r,
+  width = 1,
+  segments,
+  dash,
+  tone = "cyan",
+  opacity = 1,
+  spin,
+  reverse = false,
+  drawOn = false,
+  delay = 0,
+  class: className,
+} = Astro.props;
+
+const color = toneColor[tone];
+const arcs = segments ?? [[0, 360]];
+---
+
+<g
+  class:list={[spin && "spin", reverse && "spin-reverse", className]}
+  style={spin ? `--spin:${spin}s` : undefined}
+  opacity={opacity}
+>
+  {
+    arcs.map(([start, end]) => (
+      <path
+        d={arcPath(r, start, end)}
+        fill="none"
+        stroke={color}
+        stroke-width={width}
+        stroke-dasharray={dash}
+        vector-effect="non-scaling-stroke"
+        class:list={[drawOn && !dash && "draw-on"]}
+        style={drawOn && !dash ? `--len:${arcLength(r, end - start)};--delay:${delay}ms` : undefined}
+      />
+    ))
+  }
+</g>

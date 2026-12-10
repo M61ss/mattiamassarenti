@@ -1,0 +1,40 @@
+---
+/** Scrolling log of short lines, decorative. */
+interface Props {
+  lines: string[];
+  rows?: number;
+  speed?: number;
+  class?: string;
+}
+
+const { lines, rows = 6, speed = 28, class: className } = Astro.props;
+---
+
+<div
+  class:list={["ticker micro relative overflow-hidden", className]}
+  style={`height:${rows * 1.2}em;--ticker-speed:${speed}s`}
+  aria-hidden="true"
+>
+  <ul class="ticker-track">
+    {lines.map((line) => <li>{line}</li>)}
+    {lines.map((line) => <li>{line}</li>)}
+  </ul>
+</div>
+
+<style>
+  .ticker {
+    mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+  }
+  .ticker-track {
+    animation: ticker-scroll var(--ticker-speed) linear infinite;
+  }
+  .ticker-track li {
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  @keyframes ticker-scroll {
+    to {
+      transform: translateY(-50%);
+    }
+  }
+</style>

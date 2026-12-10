@@ -1,0 +1,55 @@
+---
+/** Circular tick ruler, rendered as an SVG <g> centred on 0,0. */
+import { radialTicks } from "../../lib/svg";
+import { toneColor, type Tone } from "./tone";
+
+interface Props {
+  r: number;
+  count: number;
+  length?: number;
+  majorEvery?: number;
+  majorExtra?: number;
+  start?: number;
+  end?: number;
+  tone?: Tone;
+  majorTone?: Tone;
+  opacity?: number;
+  spin?: number;
+  reverse?: boolean;
+  class?: string;
+}
+
+const {
+  r,
+  count,
+  length = 4,
+  majorEvery = 0,
+  majorExtra,
+  start = 0,
+  end = 360,
+  tone = "dim",
+  majorTone = "cyan",
+  opacity = 1,
+  spin,
+  reverse = false,
+  class: className,
+} = Astro.props;
+
+const ticks = radialTicks(count, r, length, { majorEvery, majorExtra: majorExtra ?? length, start, end });
+const minor = ticks.filter((tick) => !tick.major);
+const major = ticks.filter((tick) => tick.major);
+const path = (list: typeof ticks) => list.map((t) => `M${t.x1} ${t.y1}L${t.x2} ${t.y2}`).join("");
+---
+
+<g
+  class:list={[spin && "spin", reverse && "spin-reverse", className]}
+  style={spin ? `--spin:${spin}s` : undefined}
+  opacity={opacity}
+>
+  <path d={path(minor)} stroke={toneColor[tone]} stroke-width="1" vector-effect="non-scaling-stroke" fill="none"></path>
+  {
+    major.length > 0 && (
+      <path d={path(major)} stroke={toneColor[majorTone]} stroke-width="1.5" vector-effect="non-scaling-stroke" fill="none" />
+    )
+  }
+</g>

@@ -1,0 +1,80 @@
+---
+/**
+ * The workbench centrepiece: concentric segmented rings, tick rulers and
+ * tilted orbits with travelling nodes. Everything spins at different speeds
+ * and directions; nothing loops in sync.
+ */
+import { segmentsFromPattern } from "../../lib/svg";
+import Ring from "./Ring.astro";
+import TickRing from "./TickRing.astro";
+
+interface Props {
+  size?: string;
+  /** Draw rings on, staggered from the centre outwards. */
+  bootAnimation?: boolean;
+  class?: string;
+}
+
+const { size = "100%", bootAnimation = true, class: className } = Astro.props;
+const draw = bootAnimation;
+---
+
+<svg
+  class:list={["holo-rings glow-line overflow-visible", className]}
+  style={`width:${size}`}
+  viewBox="-220 -220 440 440"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <radialGradient id="holo-core" r="0.5">
+      <stop offset="0" stop-color="var(--cyan)" stop-opacity="0.22"></stop>
+      <stop offset="0.6" stop-color="var(--cyan)" stop-opacity="0.04"></stop>
+      <stop offset="1" stop-color="var(--cyan)" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+  <circle r="200" fill="url(#holo-core)"></circle>
+
+  <!-- Inner core -->
+  <Ring r={34} width={2} segments={segmentsFromPattern([70, 70, 70, 70], 20, 10)} tone="core" spin={18} drawOn={draw} delay={0} />
+  <Ring r={46} dash="2 5" tone="cyan" opacity={0.8} spin={40} reverse />
+  <TickRing r={62} count={72} length={3} majorEvery={6} majorExtra={4} spin={90} />
+
+  <!-- Middle band -->
+  <Ring r={84} width={2} segments={segmentsFromPattern([120, 18, 48, 92, 34], 12, -30)} tone="cyan" spin={70} drawOn={draw} delay={120} />
+  <Ring r={92} segments={segmentsFromPattern([200, 110], 25, 40)} tone="dim" spin={110} reverse drawOn={draw} delay={180} />
+  <Ring r={104} width={6} segments={[[20, 32], [140, 12], [250, 44]]} tone="amber" opacity={0.85} spin={52} reverse drawOn={draw} delay={260} />
+
+  <!-- Outer scale -->
+  <TickRing r={132} count={180} length={3} majorEvery={15} majorExtra={7} tone="dim" opacity={0.9} spin={240} reverse />
+  <Ring r={140} segments={segmentsFromPattern([88, 88, 88, 88], 2, 1)} tone="cyan" opacity={0.7} drawOn={draw} delay={340} />
+  <Ring r={156} dash="1 9" tone="ice" opacity={0.6} spin={160} />
+  <Ring r={170} width={2} segments={[[-38, 38], [142, 218]]} tone="cyan" spin={36} drawOn={draw} delay={420} />
+  <Ring r={184} segments={segmentsFromPattern([24, 6, 6, 6, 120, 70, 40], 10, 0)} tone="dim" opacity={0.8} spin={300} reverse drawOn={draw} delay={500} />
+
+  <!-- Tilted orbits with travelling nodes -->
+  <g transform="rotate(-24) scale(1 0.34)" opacity="0.75">
+    <ellipse rx="200" ry="200" fill="none" stroke="var(--cyan)" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 7"></ellipse>
+  </g>
+  <g transform="rotate(32) scale(1 0.22)" opacity="0.55">
+    <ellipse rx="214" ry="214" fill="none" stroke="var(--cyan-dim)" stroke-width="1" vector-effect="non-scaling-stroke"></ellipse>
+  </g>
+  <g class="orbit-node">
+    <circle r="3.5" fill="var(--core)">
+      <animateMotion dur="19s" repeatCount="indefinite" path="M200 0 A200 68 -24 1 1 -200 0 A200 68 -24 1 1 200 0" rotate="0"></animateMotion>
+    </circle>
+    <circle r="2.5" fill="var(--amber)">
+      <animateMotion dur="31s" repeatCount="indefinite" begin="-9s" path="M-214 0 A214 47 32 1 0 214 0 A214 47 32 1 0 -214 0" rotate="0"></animateMotion>
+    </circle>
+  </g>
+
+  <!-- Crosshair -->
+  <path d="M0 -214V-196M0 214V196M-214 0H-196M214 0H196" stroke="var(--cyan)" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
+</svg>
+
+<script>
+  // SMIL animations ignore CSS: pause them for visitors who asked for less motion.
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll<SVGSVGElement>("svg.holo-rings").forEach((svg) => svg.pauseAnimations());
+  }
+</script>

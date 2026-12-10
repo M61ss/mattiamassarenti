@@ -1,0 +1,46 @@
+---
+/** Small bar sparkline with deterministic values that breathe. */
+import { seeded } from "../../lib/svg";
+
+interface Props {
+  count?: number;
+  seed?: number;
+  height?: number;
+  tone?: "cyan" | "amber";
+  class?: string;
+}
+
+const { count = 24, seed = 7, height = 28, tone = "cyan", class: className } = Astro.props;
+const random = seeded(seed);
+const bars = Array.from({ length: count }, () => 0.2 + random() * 0.8);
+---
+
+<div class:list={["bars flex items-end gap-[2px]", className]} style={`height:${height}px`} aria-hidden="true">
+  {
+    bars.map((value, index) => (
+      <span
+        class:list={["bar block flex-1", tone === "amber" ? "bg-amber" : "bg-cyan"]}
+        style={`height:${Math.round(value * 100)}%;--i:${index}`}
+      />
+    ))
+  }
+</div>
+
+<style>
+  .bar {
+    opacity: 0.75;
+    transform-origin: bottom;
+    animation: breathe 3.2s var(--ease-in-out) infinite alternate;
+    animation-delay: calc(var(--i) * -0.37s);
+  }
+  @keyframes breathe {
+    from {
+      transform: scaleY(0.55);
+      opacity: 0.45;
+    }
+    to {
+      transform: scaleY(1);
+      opacity: 0.85;
+    }
+  }
+</style>

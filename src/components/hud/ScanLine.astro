@@ -1,0 +1,47 @@
+---
+/** A bright line sweeping its positioned parent from top to bottom. */
+interface Props {
+  period?: number;
+  delay?: number;
+}
+
+const { period = 7, delay = 0 } = Astro.props;
+---
+
+<span class="scanline" style={`--scan-period:${period}s;--scan-delay:${delay}s`} aria-hidden="true"></span>
+
+<style>
+  .scanline {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2.5rem;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, rgb(79 210 255 / 0.07) 80%, rgb(155 231 255 / 0.45) 100%);
+    border-bottom: 1px solid rgb(155 231 255 / 0.5);
+    opacity: 0;
+    animation: scan var(--scan-period) var(--ease-in-out) var(--scan-delay) infinite;
+  }
+  @keyframes scan {
+    0% {
+      transform: translateY(-2.5rem);
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    40% {
+      opacity: 0.7;
+    }
+    50%,
+    100% {
+      transform: translateY(var(--scan-distance, 30rem));
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scanline {
+      display: none;
+    }
+  }
+</style>
