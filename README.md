@@ -1,25 +1,30 @@
 # mattiamassarenti.com
 
-Personal website of Mattia Massarenti, built as a holographic workshop interface: glowing wireframes, segmented rings, glass panels and a terminal assistant called **J.A.R.V.I.S.** that answers questions about Mattia's studies and projects.
+Personal website of Mattia Massarenti, built as a small holographic operating system: a desktop with icons, windows you can drag and resize, a dock, and a terminal assistant called **J.A.R.V.I.S.** that answers questions about Mattia's studies and projects. On phones it becomes a home screen with full-screen apps.
 
 English at `/`, Italian under `/it/`.
 
-![Home: the workbench with the neural core](docs/screenshots/home.jpg)
+![The desktop with the About window open](docs/screenshots/home.jpg)
 
-| Assistant                                                    | Project file                                               | Mobile (Italian)                                                   |
-| ------------------------------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------ |
-| ![The J.A.R.V.I.S. terminal](docs/screenshots/assistant.jpg) | ![An exploded project panel](docs/screenshots/project.jpg) | ![The About page on a phone](docs/screenshots/mobile-about-it.jpg) |
+| J.A.R.V.I.S.                                               | Project file                                      | Phone (Italian)                                               |
+| ---------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------- |
+| ![The J.A.R.V.I.S. window](docs/screenshots/assistant.jpg) | ![A project window](docs/screenshots/project.jpg) | ![The phone home screen](docs/screenshots/mobile-home-it.jpg) |
 
 ## What's inside
 
-- **Home:** a boot sequence on the first visit of a session, then the workbench: a hand-written WebGL wireframe core inside animated SVG rings, live readouts (time in Modena, uptime, degree) and the assistant itself, docked in the right column.
-- **About:** a holographic portrait, career timeline, skills with a network diagram, and contacts.
-- **Projects:** cards that morph into an "exploded" detail page. Each project has its own original blueprint schematic.
-- **The assistant:** a glass terminal on every page. On the home page it is always open, docked in the layout. Leave the home page and it morphs into the button in the bottom-right corner (a view transition) and says for five seconds that it is still there. Coming back, the button sinks and fades, then the docked terminal opens as on a fresh load. Elsewhere it opens with `` ` `` or `Ctrl+K` and closes with `Esc`. On phones it opens as a dialog near the top of the screen over a blurred page, and follows the visible area while the keyboard is up. A navigation started from the terminal itself (`goto`, a link in its output) keeps it open. It keeps its state while you move between pages. Scripted commands answer instantly; anything else goes to Claude through a Netlify Function.
+- **The desktop** is the home page: a boot sequence on the first visit of a session, then a hand-written WebGL wireframe core inside animated SVG rings, a short introduction, a readouts widget (time in Modena, uptime, degree), the desktop icons, a top bar and a dock.
+- **Windows.** About, Projects, each project, the résumé, Settings, the recycle bin and J.A.R.V.I.S. open as windows. A single click on an icon opens one. Windows can be dragged by the title bar, resized from any edge, maximized (button, double click, or dragging to the top edge), snapped to half the screen (dragging to a side), minimized to the dock and closed. Several can be open at once; the layout lasts for the browser session.
+- **Real pages underneath.** `/about`, `/projects`, `/projects/<id>` and `/resume` are real URLs: each renders the desktop with that window open, and works without JavaScript as a plain page. With JavaScript the address bar follows the window in front, and Back closes the window opened last.
+- **Projects** is a folder with one file per project; each opens in its own window, with its own original blueprint schematic.
+- **Résumé:** generated from the same content as the site, with a button to print it or save it as PDF. Printed, it is plain black on white.
+- **Settings:** language, glow, motion (follow the system or reduced) and wallpaper (hologram or minimal), remembered in the browser.
+- **Extras:** a right-click menu on the desktop, a recycle bin with a few files nobody should restore, and a system menu behind the logo where "Shut down" doesn't quite go to plan.
+- **J.A.R.V.I.S.** opens in a window on the first visit of a session (on phones he waits to be called). `` ` `` or `Ctrl+K` brings him up or sends him to the dock. `goto about` and the links in his answers open windows. Scripted commands answer instantly; anything else goes to Claude through a Netlify Function.
+- **Phones** (760px and narrower) get a home screen: an app grid, full-screen apps, and a home bar at the bottom. While the keyboard is up, the app in front fits in the visible area, so the prompt stays in sight.
 
 ## Stack
 
-- [Astro](https://astro.build) 7, static output, TypeScript in strict mode. Islands only where needed: the hologram, the terminal and the live readouts.
+- [Astro](https://astro.build) 7, static output, TypeScript in strict mode. One small script runs the desktop (window manager, menus, settings); the hologram and the terminal load on demand. Every window's content is rendered at build time and waits in a `<template>` element until it is opened.
 - Tailwind CSS 4, with every design token kept in [`src/styles/tokens.css`](src/styles/tokens.css).
 - Content collections (YAML) for the profile, career, skills and projects.
 - Netlify: static hosting plus one function for the assistant, using the Anthropic TypeScript SDK.
@@ -77,13 +82,13 @@ Everything visitors read lives in `src/content/` and `src/i18n/`. Every text fie
 
 1. Create `src/content/projects/<id>.yaml`. The file name becomes the URL (`/projects/<id>`) and the id used by the `project <id>` command. Copy an existing file for the shape:
    - `order`: position in the list.
-   - `title`, `summary` (one line for the card), `description` (paragraphs separated by a blank line) and `context`: in `en` and `it`.
+   - `title`, `summary` (one line for the file in the Projects folder), `description` (paragraphs separated by a blank line) and `context`: in `en` and `it`.
    - `status`: `completed` or `in-progress`.
    - `year`, `team`, `stack`.
    - `highlights`: up to four key figures.
    - `links`.
    - `schematic`: one of the drawings in [`Schematic.astro`](src/components/projects/Schematic.astro). A new kind of drawing means adding a case there and to the enum in [`src/content.config.ts`](src/content.config.ts).
-2. Run `npm run build`. The project appears on both language versions, in the assistant's `projects` command and in the knowledge pack the model answers from. Nothing else to update.
+2. Run `npm run build`. The project appears on both language versions, in the Projects folder and the résumé, in the assistant's `projects` command and in the knowledge pack the model answers from. Nothing else to update.
 
 Career entries (`src/content/career/`), skills (`src/content/skills.yaml`) and the profile (`src/content/profile.yaml`) work the same way. To hide the portrait, set `portrait.show: false` in the profile.
 
@@ -92,6 +97,12 @@ Career entries (`src/content/career/`), skills (`src/content/skills.yaml`) and t
 UI strings live in [`src/i18n/en.ts`](src/i18n/en.ts) and [`src/i18n/it.ts`](src/i18n/it.ts). The Italian dictionary is typed against the English one, so a missing key is a type error, and a unit test also checks that both have the same keys and the same `{placeholders}`. Add the key to both files.
 
 Adding a third language means adding it to [`src/i18n/config.ts`](src/i18n/config.ts) and `astro.config.mjs`, writing its dictionary, adding an `xx` field to every localized content field, and adding a `src/pages/xx/` folder that mirrors `src/pages/it/`.
+
+## How the desktop works
+
+- [`src/lib/desktop/apps.ts`](src/lib/desktop/apps.ts) lists the apps, their default window sizes and the route each one has, so a URL and its window always agree. [`geometry.ts`](src/lib/desktop/geometry.ts) holds the pure maths for placing, cascading, resizing and keeping windows on screen; both are unit-tested.
+- [`DesktopLayout.astro`](src/layouts/DesktopLayout.astro) renders every page: the page's own window open, every other window in a `<template>`, J.A.R.V.I.S. hidden in the page. The window contents live in [`src/windows/`](src/windows/) and use container queries, so they adapt to the window's width, not the screen's.
+- [`src/scripts/desktop/wm.ts`](src/scripts/desktop/wm.ts) is the window manager: opening, focus and stacking order, dragging, snapping, resizing, the dock, the address bar and history, and saving the layout in `sessionStorage`. [`main.ts`](src/scripts/desktop/main.ts) handles the rest: launchers and links, menus, the clock, settings, printing, restart and shortcuts.
 
 ## How the assistant works
 
