@@ -388,14 +388,9 @@ function bootDone(): Promise<void> {
 }
 
 function greetWithJarvis() {
-  // On touch screens something that opens by itself only gets in the way, and
-  // over a page's own window so would his drawer: he says hello instead.
-  if (phoneQuery.matches || window.matchMedia("(pointer: coarse)").matches || wm.active || !drawer) {
-    toast(body.dataset.standby ?? "");
-    return;
-  }
-  const anchor = visibleAsk();
-  if (anchor) drawer.open(anchor);
+  // He never opens by himself: a terminal popping up on arrival only gets in
+  // the way. He says he is there, and waits to be called.
+  toast(body.dataset.standby ?? "");
 }
 
 function restart() {
