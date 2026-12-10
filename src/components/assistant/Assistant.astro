@@ -73,7 +73,7 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
 
     <form class="prompt-row" data-form autocomplete="off">
       <span class="prompt" aria-hidden="true">
-        guest@massarenti:~$
+        <span class="prompt-host">guest@massarenti:</span>~$
       </span>
       <input
         class="input"
@@ -469,7 +469,6 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
     gap: 0.6rem;
     padding: 0.6rem 0.9rem;
     border-top: 1px solid var(--edge);
-    background: rgb(2 7 13 / 0.6);
     transition: box-shadow var(--t-fast) ease;
   }
   .prompt {
@@ -524,8 +523,10 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
   .panel.is-docked .close {
     display: none;
   }
-  .panel.is-docked .panel-keys {
-    margin-right: 0.4rem;
+  /* Narrower here: drop the host name and the key hints so the prompt fits. */
+  .panel.is-docked .panel-keys,
+  .panel.is-docked .prompt-host {
+    display: none;
   }
 
   @media (max-width: 640px) {
@@ -534,7 +535,8 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
     }
     .launcher-name,
     .launcher-key,
-    .panel-keys {
+    .panel-keys,
+    .prompt-host {
       display: none;
     }
     .panel {

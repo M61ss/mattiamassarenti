@@ -107,7 +107,7 @@ export const it: Dictionary = {
     title: "J.A.R.V.I.S. · terminale",
     close: "Chiudi il terminale",
     inputLabel: "Scrivi un comando o una domanda",
-    placeholder: "scriva help, oppure mi chieda qualcosa",
+    placeholder: "scriva help, o mi chieda pure",
     disclaimer: "Le risposte libere sono generate dall'IA e possono essere imprecise.",
     shortcut: "Scorciatoia: {key}",
     standby: "Resto qui, nel caso avesse bisogno di me.",
