@@ -1,0 +1,15 @@
+order: 3
+period:
+  en: "2022"
+  it: "2022"
+title:
+  en: Classical High School Diploma
+  it: Diploma di liceo classico
+institution:
+  en: Liceo Classico "Rinaldo Corso"
+  it: Liceo Classico "Rinaldo Corso"
+institutionUrl: https://www.liceocorso.edu.it/
+place: Correggio (RE)
+description:
+  en: Five years of Latin, Ancient Greek and philosophy, before I switched to engineering.
+  it: Cinque anni di latino, greco e filosofia, prima di passare a ingegneria.

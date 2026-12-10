@@ -1,0 +1,51 @@
+coding:
+  order: 1
+  title:
+    en: Coding experience
+    it: Linguaggi e librerie
+  items:
+    - { name: C, area: systems }
+    - { name: C++, area: systems }
+    - { name: CMake, area: systems }
+    - { name: CUDA, area: gpu }
+    - { name: RISC-V, area: embedded }
+    - { name: Bash, area: os }
+    - { name: Python, area: ai }
+    - { name: NumPy, area: data }
+    - { name: PyTorch, area: ai }
+    - { name: scikit-learn, area: ai }
+    - { name: Pandas, area: data }
+    - { name: HTML5, area: web }
+    - { name: Tailwind CSS, area: web }
+    - { name: Astro, area: web }
+    - { name: Flask, area: web }
+    - { name: JavaScript, area: web }
+    - { name: Java, area: jvm }
+    - { name: JavaFX, area: jvm }
+    - { name: Maven, area: jvm }
+    - { name: Kotlin, area: jvm }
+platforms:
+  order: 2
+  title:
+    en: Platforms and environments
+    it: Piattaforme e ambienti
+  items:
+    - { name: Linux, area: os }
+    - { name: Ubuntu, area: os }
+    - { name: Debian, area: os }
+    - { name: Windows, area: os }
+    - { name: Git, area: tooling }
+    - { name: GitHub, area: tooling }
+    - { name: Vim, area: tooling }
+    - { name: tmux, area: tooling }
+    - { name: Visual Studio Code, area: tooling }
+    - { name: Visual Studio, area: tooling }
+    - { name: JetBrains tools, area: tooling }
+    - { name: IntelliJ IDEA, area: jvm }
+    - { name: PyCharm, area: ai }
+    - { name: Android Studio, area: jvm }
+    - { name: Jupyter Notebook, area: data }
+    - { name: ROS, area: embedded }
+    - { name: PlatformIO, area: embedded }
+    - { name: Arduino, area: embedded }
+    - { name: Netlify, area: web }

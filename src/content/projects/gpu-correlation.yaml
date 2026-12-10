@@ -1,0 +1,35 @@
+order: 2
+title:
+  en: Correlation matrix on the GPU
+  it: Matrice di correlazione su GPU
+summary:
+  en: Porting a PolyBench kernel from C to CUDA in four profiled steps, up to 49.8× faster than the CPU.
+  it: Porting di un kernel PolyBench da C a CUDA in quattro passi profilati, fino a 49,8× più veloce della CPU.
+description:
+  en: |-
+    The correlation kernel from the PolyBench suite, rewritten for the GPU one bottleneck at a time and measured with perf and nvprof at every step. There are OpenMP versions for the CPU and for GPU offloading as well.
+
+    The first CUDA port was already 12.7× faster than the sequential C code, but its warps spent most of their time waiting for memory. Marking every pointer __restrict__ let the compiler keep partial sums in registers and cut kernel time by 40%. Pinned and pitched memory made transfers faster, though they were never the bottleneck. The last step exploits the symmetry of the matrix: computing only the lower triangle halved the kernel time again.
+  it: |-
+    Il kernel di correlazione della suite PolyBench, riscritto per la GPU un collo di bottiglia alla volta e misurato con perf e nvprof a ogni passo. Ci sono anche le versioni OpenMP per la CPU e per l'offloading su GPU.
+
+    Il primo porting in CUDA era già 12,7× più veloce del codice C sequenziale, ma i warp passavano quasi tutto il tempo ad aspettare la memoria. Dichiarare ogni puntatore __restrict__ ha permesso al compilatore di tenere le somme parziali nei registri, riducendo del 40% il tempo dei kernel. La memoria pinned e pitched ha velocizzato i trasferimenti, che però non erano mai stati il collo di bottiglia. L'ultimo passo sfrutta la simmetria della matrice: calcolando solo il triangolo inferiore, il tempo dei kernel si è dimezzato di nuovo.
+status: completed
+year: 2026
+context:
+  en: High Performance Computing course
+  it: Corso di High Performance Computing
+team: [Elia Martinelli, Eddie Tchebe Djeumen]
+stack: [C, CUDA, OpenMP, Make, perf, nvprof]
+highlights:
+  - value: 49.8×
+    label: { en: speedup at N = 4000, it: speedup con N = 4000 }
+  - value: 262 → 81 ms
+    label: { en: kernel time, it: tempo dei kernel }
+  - value: "4"
+    label: { en: CUDA versions, it: versioni CUDA }
+links:
+  - label: { en: Source and analysis on GitHub, it: Codice e analisi su GitHub }
+    href: https://github.com/M61ss/High-Performance-Computing
+    kind: repo
+schematic: gpu-grid

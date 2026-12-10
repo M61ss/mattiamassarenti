@@ -1,0 +1,34 @@
+order: 3
+title:
+  en: Online RAG for a local LLM
+  it: RAG online per un LLM locale
+summary:
+  en: My bachelor thesis. A plugin that lets a locally hosted model search the web before it answers.
+  it: La mia tesi triennale. Un plugin che permette a un modello eseguito in locale di cercare sul web prima di rispondere.
+description:
+  en: |-
+    Open WebUI is an open-source chat interface for language models. I adapted it for AImageLab at the University of Modena and Reggio Emilia, where the models run through Ollama on the lab's HPC cluster, and wrote a plugin that brings online retrieval-augmented generation to it.
+
+    When the user asks for it, the plugin extracts the key topics of the prompt with KeyBERT, searches the web for them and passes what it finds to the model together with the question. I also configured single sign-on with the university's identity provider over OpenID Connect.
+  it: |-
+    Open WebUI è un'interfaccia di chat open source per modelli linguistici. L'ho adattata per AImageLab all'Università di Modena e Reggio Emilia, dove i modelli girano con Ollama sul cluster HPC del laboratorio, e ho scritto un plugin che le aggiunge la retrieval-augmented generation online.
+
+    Quando l'utente lo chiede, il plugin estrae con KeyBERT gli argomenti principali del prompt, li cerca sul web e passa al modello ciò che trova insieme alla domanda. Ho anche configurato il single sign-on con l'identity provider dell'università tramite OpenID Connect.
+status: completed
+year: 2025
+context:
+  en: Bachelor thesis, AImageLab
+  it: Tesi triennale, AImageLab
+stack: [Python, Open WebUI, Ollama, KeyBERT, OpenID Connect, Slurm]
+highlights:
+  - value: 96/110
+    label: { en: final grade, it: voto di laurea }
+  - value: KeyBERT
+    label: { en: keyword extraction, it: estrazione di parole chiave }
+  - value: OIDC
+    label: { en: university single sign-on, it: single sign-on dell'ateneo }
+links:
+  - label: { en: Read the thesis (Italian, PDF), it: Leggi la tesi (PDF) }
+    href: /bachelor-massarenti.pdf
+    kind: pdf
+schematic: rag-pipeline

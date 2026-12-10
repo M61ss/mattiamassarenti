@@ -82,7 +82,7 @@ None of the sources states hex colours, typefaces, stroke widths in pixels or an
 | `--deep` | `#06121c` | Raised areas, panel fill base |
 | `--haze` | `#0b2233` | Volumetric haze, radial background glow |
 | `--grid` | `#0f3347` | Faint grid and inactive strokes |
-| `--cyan-dim` | `#1f7fa6` | Secondary strokes, inactive segments |
+| `--cyan-dim` | `#2e94bd` | Secondary strokes, inactive segments |
 | `--cyan` | `#4fd2ff` | Primary hologram stroke and accent |
 | `--ice` | `#9be7ff` | Readable data text, highlights |
 | `--core` | `#e8fbff` | Hot white core of glowing lines and headings |
@@ -92,7 +92,7 @@ None of the sources states hex colours, typefaces, stroke widths in pixels or an
 
 Glass panels use `--deep` at 35–55 % opacity with a backdrop blur, and a 1px inner stroke of `--cyan` at about 25 %.
 
-**Contrast:** `--ice` on `--void` is 14.7:1 and `--cyan` on `--void` 11.6:1, so both pass AA for body text. `--cyan-dim` (4.5:1 on `--void`, 4.2:1 on `--deep`) is for large labels and decoration only. The glow is never what makes text legible.
+**Contrast:** `--ice` on `--void` is 14.7:1 and `--cyan` on `--void` 11.6:1, so both pass AA for body text. `--cyan-dim` (5.9:1 on `--void`, 4.7:1 on `--haze`) passes AA even for small micro-text. The glow is never what makes text legible.
 
 ### 2.3 Glow and bloom
 

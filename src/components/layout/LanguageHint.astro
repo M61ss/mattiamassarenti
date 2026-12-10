@@ -1,0 +1,70 @@
+---
+/**
+ * A small dismissible hint for visitors whose browser prefers the other
+ * language. It never redirects; English stays the default.
+ */
+import { switchLocalePath, useTranslations, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const target: Locale = locale === "en" ? "it" : "en";
+---
+
+<aside class="lang-hint" data-lang-hint data-target={target} hidden lang={target}>
+  <p>{t.lang.hint}</p>
+  <a href={switchLocalePath(Astro.url.pathname, target)} hreflang={target} data-set-locale={target}>{t.lang.hintAction}</a>
+  <button type="button" data-dismiss aria-label={t.lang.dismiss} lang={locale}>×</button>
+</aside>
+
+<script>
+  function setupHint() {
+    const hint = document.querySelector<HTMLElement>("[data-lang-hint]");
+    if (!hint) return;
+    const target = hint.dataset.target ?? "it";
+    const prefersTarget = navigator.languages.some((lang) => lang.toLowerCase().startsWith(target));
+    const decided = localStorage.getItem("preferred-locale") || localStorage.getItem("lang-hint-dismissed");
+    if (!prefersTarget || decided) return;
+    hint.hidden = false;
+    hint.querySelector("[data-dismiss]")?.addEventListener("click", () => {
+      localStorage.setItem("lang-hint-dismissed", "1");
+      hint.hidden = true;
+    });
+  }
+  document.addEventListener("astro:page-load", setupHint);
+</script>
+
+<style>
+  .lang-hint {
+    position: fixed;
+    left: 1rem;
+    bottom: calc(var(--statusbar-h) + 1rem);
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: calc(100vw - 2rem);
+    padding: 0.6rem 0.6rem 0.6rem 1rem;
+    font-size: 0.875rem;
+    background: var(--glass-fill-strong);
+    box-shadow: inset 0 0 0 1px rgb(255 179 71 / 0.35);
+    animation: hud-materialize var(--t-base) var(--ease-out) both;
+  }
+  .lang-hint[hidden] {
+    display: none;
+  }
+  .lang-hint a {
+    color: var(--amber);
+    white-space: nowrap;
+  }
+  .lang-hint button {
+    min-width: 2rem;
+    min-height: 2rem;
+    color: var(--ice);
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+</style>

@@ -1,0 +1,22 @@
+order: 2
+period:
+  en: "2025"
+  it: "2025"
+title:
+  en: Bachelor's Degree in Software Engineering
+  it: Laurea triennale in Ingegneria Informatica
+institution:
+  en: Department of Engineering "Enzo Ferrari", University of Modena and Reggio Emilia
+  it: Dipartimento di Ingegneria "Enzo Ferrari", Università di Modena e Reggio Emilia
+institutionUrl: https://www.ingmo.unimore.it/
+place: Modena
+grade: 96/110
+description:
+  en: Graduated on 16 October 2025. My thesis, supervised by Prof. Lorenzo Baraldi, added online retrieval-augmented generation to Open WebUI for language models running locally on the AImageLab cluster, and set up the university's single sign-on.
+  it: Laureato il 16 ottobre 2025. La mia tesi, con relatore il prof. Lorenzo Baraldi, ha aggiunto la retrieval-augmented generation online a Open WebUI per modelli linguistici eseguiti in locale sul cluster di AImageLab, e ha configurato il single sign-on dell'università.
+links:
+  - label:
+      en: Bachelor thesis (Italian, PDF)
+      it: Tesi di laurea (PDF)
+    href: /bachelor-massarenti.pdf
+    kind: pdf

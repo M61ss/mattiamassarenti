@@ -1,0 +1,15 @@
+---
+import { useTranslations, type Locale } from "../i18n";
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<SiteLayout locale={locale} title={t.meta.homeTitle} fullTitle={true} description={t.meta.homeDescription} path="/">
+  <p class="p-10">Home</p>
+</SiteLayout>

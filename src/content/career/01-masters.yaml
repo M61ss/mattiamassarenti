@@ -1,0 +1,15 @@
+order: 1
+period:
+  en: Today
+  it: Oggi
+title:
+  en: Master's Degree in Artificial Intelligence
+  it: Laurea magistrale in Intelligenza Artificiale
+institution:
+  en: Department of Engineering "Enzo Ferrari", University of Modena and Reggio Emilia
+  it: Dipartimento di Ingegneria "Enzo Ferrari", Università di Modena e Reggio Emilia
+institutionUrl: https://www.ingmo.unimore.it/
+place: Modena
+description:
+  en: Current projects cover GPU programming with CUDA and deep learning on eye-tracking data.
+  it: I progetti in corso riguardano la programmazione GPU con CUDA e il deep learning su dati di eye-tracking.

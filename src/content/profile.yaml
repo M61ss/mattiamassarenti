@@ -1,0 +1,45 @@
+me:
+  name: Mattia Massarenti
+  role:
+    en: Artificial Intelligence Master's student
+    it: Studente magistrale in Intelligenza Artificiale
+  tagline:
+    en: Software engineer by training, AI student by choice. I like making models fast and useful.
+    it: Ingegnere del software per formazione, studente di IA per scelta. Mi piace rendere i modelli veloci e utili.
+  bio:
+    en: |-
+      I'm Mattia, a Master's student in Artificial Intelligence at the University of Modena and Reggio Emilia. I graduated in Software Engineering in 2025 with a thesis on retrieval-augmented generation for language models that run on local hardware.
+
+      My work sits between the model and the machine: writing CUDA kernels and profiling them, training networks on real data, and wiring language models into tools that people actually use.
+    it: |-
+      Sono Mattia, studente della laurea magistrale in Intelligenza Artificiale all'Università di Modena e Reggio Emilia. Mi sono laureato in Ingegneria Informatica nel 2025 con una tesi sulla retrieval-augmented generation per modelli linguistici eseguiti in locale.
+
+      Lavoro a metà strada tra il modello e la macchina: scrivo e profilo kernel CUDA, addestro reti su dati reali e collego i modelli linguistici a strumenti che le persone usano davvero.
+  location:
+    city: Modena
+    country:
+      en: Italy
+      it: Italia
+    latitude: 44.6471
+    longitude: 10.9252
+    timeZone: Europe/Rome
+  email: mattiamassarenti.mm@gmail.com
+  portrait:
+    src: ../assets/portrait.jpg
+    alt:
+      en: Mattia standing on a rocky ridge in front of a Dolomite peak
+      it: Mattia in piedi su una cresta rocciosa davanti a una cima delle Dolomiti
+    show: true
+  socials:
+    - id: github
+      label: GitHub
+      handle: M61ss
+      href: https://github.com/M61ss
+    - id: linkedin
+      label: LinkedIn
+      handle: mattia-massarenti
+      href: https://www.linkedin.com/in/mattia-massarenti-600ba331a/
+    - id: instagram
+      label: Instagram
+      handle: mattiamassarenti
+      href: https://www.instagram.com/mattiamassarenti/

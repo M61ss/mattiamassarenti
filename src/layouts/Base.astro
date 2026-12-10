@@ -1,69 +1,28 @@
 ---
+/** Minimal layout for internal pages such as /dev/hud. */
 import { Font } from "astro:assets";
 import "../styles/global.css";
 
 interface Props {
   title: string;
-  description?: string;
-  lang?: string;
-  noindex?: boolean;
 }
 
-const { title, description, lang = "en", noindex = false } = Astro.props;
+const { title } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
-    {description && <meta name="description" content={description} />}
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <Font cssVariable="--font-display" preload />
-    <Font cssVariable="--font-body" preload />
+    <Font cssVariable="--font-body" />
     <Font cssVariable="--font-mono" />
-    <slot name="head" />
   </head>
-  <body>
-    <div class="backdrop" aria-hidden="true"></div>
+  <body style="background: radial-gradient(ellipse 80% 60% at 50% 30%, #0b2233, transparent 70%), var(--void)">
     <slot />
   </body>
 </html>
-
-<style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 80% 60% at 50% 35%, rgb(11 34 51 / 0.9), transparent 70%),
-      radial-gradient(ellipse 50% 40% at 85% 90%, rgb(255 138 42 / 0.05), transparent 70%),
-      var(--void);
-  }
-  /* Faint grid with brighter major lines, fading towards the edges */
-  .backdrop::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgb(79 210 255 / 0.07) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(79 210 255 / 0.07) 1px, transparent 1px),
-      linear-gradient(rgb(79 210 255 / 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(79 210 255 / 0.035) 1px, transparent 1px);
-    background-size:
-      calc(var(--grid-cell) * 4) calc(var(--grid-cell) * 4),
-      calc(var(--grid-cell) * 4) calc(var(--grid-cell) * 4),
-      var(--grid-cell) var(--grid-cell),
-      var(--grid-cell) var(--grid-cell);
-    mask-image: radial-gradient(ellipse 75% 70% at 50% 40%, #000 30%, transparent 100%);
-  }
-  /* Fine scanlines over everything, very faint */
-  .backdrop::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(to bottom, rgb(155 231 255 / 0.018) 0 1px, transparent 1px 3px);
-  }
-</style>

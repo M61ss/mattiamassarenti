@@ -1,0 +1,141 @@
+---
+import { Font } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
+import Header from "../components/layout/Header.astro";
+import LanguageHint from "../components/layout/LanguageHint.astro";
+import StatusBar from "../components/layout/StatusBar.astro";
+import { alternates, defaultLocale, localeTags, localizePath, locales, useTranslations, type Locale } from "../i18n";
+import { getProfile } from "../lib/content";
+import "../styles/global.css";
+
+interface Props {
+  locale: Locale;
+  /** Page title; the site name is appended unless `fullTitle` is set. */
+  title: string;
+  fullTitle?: boolean;
+  description: string;
+  /** Locale-neutral path of this page, e.g. "/about". */
+  path: string;
+  ogType?: "website" | "article" | "profile";
+}
+
+const { locale, title, fullTitle = false, description, path, ogType = "website" } = Astro.props;
+const t = useTranslations(locale);
+const profile = await getProfile();
+const site = Astro.site ?? new URL("https://mattiamassarenti.com");
+const canonical = new URL(localizePath(path, locale), site).href;
+const pageTitle = fullTitle ? title : `${title} · ${t.meta.siteName}`;
+const ogImage = new URL(`/og/${locale}.png`, site).href;
+---
+
+<!doctype html>
+<html lang={locale} data-locale={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates(path).map((alt) => <link rel="alternate" hreflang={alt.locale} href={new URL(alt.href, site).href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(localizePath(path, defaultLocale), site).href} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={t.meta.siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={localeTags[locale].og} />
+    {locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={localeTags[l].og} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#02070d" />
+    <meta name="color-scheme" content="dark" />
+
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-body" preload />
+    <Font cssVariable="--font-mono" />
+
+    <script is:inline>
+      // Applied before first paint: no flash when the glow is dialled down.
+      try {
+        if (localStorage.getItem("glow") === "low") document.documentElement.dataset.glow = "low";
+      } catch {}
+    </script>
+    <ClientRouter />
+    <slot name="head" />
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">{t.nav.skip}</a>
+    <Header locale={locale} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <LanguageHint locale={locale} />
+    <StatusBar locale={locale} timeZone={profile.location.timeZone} transition:persist={`status-${locale}`}>
+      <slot name="status" />
+    </StatusBar>
+  </body>
+</html>
+
+<style>
+  body {
+    padding-bottom: calc(var(--statusbar-h) + env(safe-area-inset-bottom));
+  }
+  main {
+    outline: none;
+  }
+  .skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    background: var(--amber);
+    color: var(--void);
+    font-weight: 600;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 30%, rgb(11 34 51 / 0.95), transparent 70%),
+      radial-gradient(ellipse 45% 35% at 88% 92%, rgb(255 138 42 / 0.05), transparent 70%),
+      var(--void);
+  }
+  .backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(79 210 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(79 210 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(rgb(79 210 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(79 210 255 / 0.035) 1px, transparent 1px);
+    background-size:
+      calc(var(--grid-cell) * 4) calc(var(--grid-cell) * 4),
+      calc(var(--grid-cell) * 4) calc(var(--grid-cell) * 4),
+      var(--grid-cell) var(--grid-cell),
+      var(--grid-cell) var(--grid-cell);
+    mask-image: radial-gradient(ellipse 75% 70% at 50% 40%, #000 30%, transparent 100%);
+  }
+  .backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, rgb(155 231 255 / 0.018) 0 1px, transparent 1px 3px);
+  }
+</style>

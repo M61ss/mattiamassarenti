@@ -1,0 +1,11 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { Locale } from "../i18n";
+interface Props {
+  locale: Locale;
+  project: CollectionEntry<"projects">;
+}
+const { locale, project } = Astro.props;
+---
+
+<p class="p-10">{project.data.title[locale]}</p>

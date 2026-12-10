@@ -1,0 +1,35 @@
+# TODO(content): confirm the goal of the project and the course name with Mattia before publishing.
+order: 1
+title:
+  en: Deep learning on eye videos
+  it: Deep learning sui video degli occhi
+summary:
+  en: Segmenting the eye and modelling gaze sequences across four public eye-tracking datasets.
+  it: Segmentazione dell'occhio e modelli sulle sequenze di sguardo, su quattro dataset pubblici di eye-tracking.
+description:
+  en: |-
+    A team project that is still under way. The first stage segments the regions of the eye with a U-Net trained on OpenEDS; a DynUNet variant is being tested next to it.
+
+    The second stage works on sequences. An LSTM with attention-based multiple-instance learning and a Transformer read the eye-movement features extracted from datasets such as IREye4Task and CoLet. Each model has its own training loop with early stopping.
+  it: |-
+    Un progetto di gruppo ancora in corso. La prima fase segmenta le regioni dell'occhio con una U-Net addestrata su OpenEDS; accanto a questa stiamo provando una variante DynUNet.
+
+    La seconda fase lavora sulle sequenze. Una LSTM con multiple-instance learning basato sull'attenzione e un Transformer leggono le caratteristiche dei movimenti oculari estratte da dataset come IREye4Task e CoLet. Ogni modello ha il suo ciclo di addestramento con early stopping.
+status: in-progress
+year: 2026
+context:
+  en: Master's team project
+  it: Progetto di gruppo, laurea magistrale
+stack: [Python, PyTorch, U-Net, LSTM, Transformer, Jupyter]
+highlights:
+  - value: "4"
+    label: { en: public datasets, it: dataset pubblici }
+  - value: "3"
+    label: { en: model families, it: famiglie di modelli }
+  - value: MIL
+    label: { en: attention-based pooling, it: pooling basato sull'attenzione }
+links:
+  - label: { en: Source on GitHub, it: Codice su GitHub }
+    href: https://github.com/M61ss/cv-project
+    kind: repo
+schematic: eye-scan
