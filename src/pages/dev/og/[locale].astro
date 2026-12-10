@@ -1,0 +1,133 @@
+---
+/**
+ * Source of the Open Graph images. Not linked anywhere and not in the
+ * sitemap: `npm run assets` screenshots it at 1200×630 into public/og/.
+ */
+import BrandMark from "../../../components/layout/BrandMark.astro";
+import HoloRings from "../../../components/hud/HoloRings.astro";
+import Reticle from "../../../components/hud/Reticle.astro";
+import Base from "../../../layouts/Base.astro";
+import { locales, useTranslations, type Locale } from "../../../i18n";
+import { getProfile } from "../../../lib/content";
+
+export const getStaticPaths = () => locales.map((locale) => ({ params: { locale } }));
+
+const locale = Astro.params.locale as Locale;
+const t = useTranslations(locale);
+const profile = await getProfile();
+const [first, ...rest] = profile.name.split(" ");
+---
+
+<Base title={`OG · ${locale}`}>
+  <div class="card" data-og>
+    <div class="grid" aria-hidden="true"></div>
+    <div class="copy">
+      <div class="brand">
+        <BrandMark />
+      </div>
+      <p class="micro eyebrow">■ {t.home.eyebrow}</p>
+      <h1 class="name">
+        <span>{first}</span>
+        <span class="outline">{rest.join(" ")}</span>
+      </h1>
+      <p class="role">{profile.role[locale]}</p>
+      <p class="tagline">{profile.tagline[locale]}</p>
+      <p class="micro url">mattiamassarenti.com · {locale.toUpperCase()}</p>
+    </div>
+    <div class="visual" aria-hidden="true">
+      <HoloRings size="520px" bootAnimation={false} />
+      <div class="reticle">
+        <Reticle size={110} tone="amber" spin={false} />
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  :global(body) {
+    margin: 0;
+  }
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 520px;
+    align-items: center;
+    width: 1200px;
+    height: 630px;
+    padding: 0 40px 0 72px;
+    overflow: hidden;
+    box-sizing: border-box;
+    background:
+      radial-gradient(ellipse 50% 70% at 76% 50%, rgb(11 34 51 / 0.95), transparent 70%),
+      radial-gradient(ellipse 40% 40% at 10% 100%, rgb(255 138 42 / 0.08), transparent 70%), var(--void);
+  }
+  .grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(79 210 255 / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(79 210 255 / 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 80% at 60% 50%, #000 30%, transparent 100%);
+  }
+  .copy {
+    position: relative;
+    display: grid;
+    gap: 14px;
+  }
+  .brand :global(a) {
+    pointer-events: none;
+  }
+  .eyebrow {
+    margin: 18px 0 0;
+    color: var(--amber);
+    font-size: 15px;
+  }
+  .name {
+    display: grid;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 96px;
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--core);
+    text-shadow: var(--glow-text);
+  }
+  .outline {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--cyan);
+  }
+  .role {
+    margin: 6px 0 0;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .tagline {
+    max-width: 30rem;
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--ice);
+  }
+  .url {
+    margin: 18px 0 0;
+    font-size: 15px;
+    color: var(--cyan-dim);
+  }
+  .visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .reticle {
+    position: absolute;
+    right: 18px;
+    bottom: 36px;
+  }
+</style>
