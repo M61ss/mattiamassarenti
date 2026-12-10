@@ -431,6 +431,9 @@ function hideNudge() {
 function showNudge() {
   if (!nudge || !nudgeText || !askBar) return;
   hideNudge();
+  // Same words as the welcome message: never show both at once.
+  window.clearTimeout(toastTimer);
+  toastEl?.classList.remove("is-visible");
   void askBar.offsetWidth; // restart the pulse
   askBar.classList.add("is-arriving");
   nudgeText.textContent = body.dataset.standby ?? "";
