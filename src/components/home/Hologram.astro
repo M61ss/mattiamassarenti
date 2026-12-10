@@ -63,7 +63,7 @@ const { label } = Astro.props;
     const start = () =>
       idle(async () => {
         if (!canvas.isConnected) return; // the visitor navigated away first
-      const { startHologram } = await import("../../scripts/hologram");
+        const { startHologram } = await import("../../scripts/hologram");
         handle = startHologram(canvas, {
           pointer,
           onInspect: (panel) => {
