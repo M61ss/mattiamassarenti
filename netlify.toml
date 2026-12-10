@@ -27,5 +27,5 @@
 # Italian visitors get the Italian "signal lost" page.
 [[redirects]]
   from = "/it/*"
-  to = "/it/404.html"
+  to = "/it/404/index.html"
   status = 404
