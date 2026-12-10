@@ -19,8 +19,8 @@ English at `/`, Italian under `/it/`.
 - **Résumé:** generated from the same content as the site, with a button to print it or save it as PDF. Printed, it is plain black on white.
 - **Settings:** language, glow, motion (follow the system or reduced) and wallpaper (hologram or minimal), remembered in the browser.
 - **Extras:** a right-click menu on the desktop, a recycle bin with a few files nobody should restore, and a system menu behind the logo where "Shut down" doesn't quite go to plan.
-- **J.A.R.V.I.S.** opens in a window on the first visit of a session (on phones he waits to be called). `` ` `` or `Ctrl+K` brings him up or sends him to the dock. `goto about` and the links in his answers open windows. Scripted commands answer instantly; anything else goes to Claude through a Netlify Function.
-- **Phones** (760px and narrower) get a home screen: an app grid, full-screen apps, and a home bar at the bottom. While the keyboard is up, the app in front fits in the visible area, so the prompt stays in sight.
+- **J.A.R.V.I.S.** opens in a window on the first visit of a session (on touch screens he waits to be called). `` ` `` or `Ctrl+K` brings him up or sends him to the dock. `goto about` and the links in his answers open windows. Scripted commands answer instantly; anything else goes to Claude through a Netlify Function.
+- **Phones** (760px wide and narrower, or a touch screen held sideways) get an Android-style home screen: the date and a name card as widgets at the top, round icons with one-line labels, a favourites row (About, Projects, J.A.R.V.I.S., Résumé) and a search bar that opens J.A.R.V.I.S. Apps open full screen and a home bar brings you back. A phone always starts on the home screen, even if the session had windows open, and J.A.R.V.I.S. never opens by himself on a touch screen. While the keyboard is up, the app in front fits in the visible area, so the prompt stays in sight.
 
 ## Stack
 
