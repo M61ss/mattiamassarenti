@@ -47,18 +47,16 @@ const arcs = segments ?? [[0, 360]];
   style={spin ? `--spin:${spin}s` : undefined}
   opacity={opacity}
 >
-  {
-    arcs.map(([start, end]) => (
-      <path
-        d={arcPath(r, start, end)}
-        fill="none"
-        stroke={color}
-        stroke-width={width}
-        stroke-dasharray={dash}
-        vector-effect="non-scaling-stroke"
-        class:list={[drawOn && !dash && "draw-on"]}
-        style={drawOn && !dash ? `--len:${arcLength(r, end - start)};--delay:${delay}ms` : undefined}
-      />
-    ))
-  }
+  {arcs.map(([start, end]) => (
+    <path
+      d={arcPath(r, start, end)}
+      fill="none"
+      stroke={color}
+      stroke-width={width}
+      stroke-dasharray={dash}
+      vector-effect="non-scaling-stroke"
+      class:list={[drawOn && !dash && "draw-on"]}
+      style={drawOn && !dash ? `--len:${arcLength(r, end - start)};--delay:${delay}ms` : undefined}
+    />
+  ))}
 </g>

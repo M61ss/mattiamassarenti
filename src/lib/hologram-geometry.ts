@@ -26,21 +26,50 @@ const normalize = ([x, y, z]: Vec3): Vec3 => {
   return [x / length, y / length, z / length];
 };
 const scale = ([x, y, z]: Vec3, s: number): Vec3 => [x * s, y * s, z * s];
-const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
 
 export const ICOSAHEDRON_VERTICES: Vec3[] = (
   [
-    [-1, T, 0], [1, T, 0], [-1, -T, 0], [1, -T, 0],
-    [0, -1, T], [0, 1, T], [0, -1, -T], [0, 1, -T],
-    [T, 0, -1], [T, 0, 1], [-T, 0, -1], [-T, 0, 1],
+    [-1, T, 0],
+    [1, T, 0],
+    [-1, -T, 0],
+    [1, -T, 0],
+    [0, -1, T],
+    [0, 1, T],
+    [0, -1, -T],
+    [0, 1, -T],
+    [T, 0, -1],
+    [T, 0, 1],
+    [-T, 0, -1],
+    [-T, 0, 1],
   ] as Vec3[]
 ).map(normalize);
 
 export const ICOSAHEDRON_FACES: Array<[number, number, number]> = [
-  [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
-  [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
-  [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
-  [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1],
+  [0, 11, 5],
+  [0, 5, 1],
+  [0, 1, 7],
+  [0, 7, 10],
+  [0, 10, 11],
+  [1, 5, 9],
+  [5, 11, 4],
+  [11, 10, 2],
+  [10, 7, 6],
+  [7, 1, 8],
+  [3, 9, 4],
+  [3, 4, 2],
+  [3, 2, 6],
+  [3, 6, 8],
+  [3, 8, 9],
+  [4, 9, 5],
+  [2, 4, 11],
+  [6, 2, 10],
+  [8, 6, 7],
+  [9, 8, 1],
 ];
 
 /** Unique edges of a once-subdivided icosahedron projected on the unit sphere. */
@@ -61,7 +90,12 @@ export function geodesicEdges(): Array<[Vec3, Vec3]> {
     const ab = midpoint(a, b);
     const bc = midpoint(b, c);
     const ca = midpoint(c, a);
-    for (const [x, y, z] of [[a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]] as const) {
+    for (const [x, y, z] of [
+      [a, ab, ca],
+      [b, bc, ab],
+      [c, ca, bc],
+      [ab, bc, ca],
+    ] as const) {
       addEdge(x, y);
       addEdge(y, z);
       addEdge(z, x);

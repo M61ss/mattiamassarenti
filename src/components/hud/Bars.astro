@@ -16,14 +16,12 @@ const bars = Array.from({ length: count }, () => 0.2 + random() * 0.8);
 ---
 
 <div class:list={["bars flex items-end gap-[2px]", className]} style={`height:${height}px`} aria-hidden="true">
-  {
-    bars.map((value, index) => (
-      <span
-        class:list={["bar block flex-1", tone === "amber" ? "bg-amber" : "bg-cyan"]}
-        style={`height:${Math.round(value * 100)}%;--i:${index}`}
-      />
-    ))
-  }
+  {bars.map((value, index) => (
+    <span
+      class:list={["bar block flex-1", tone === "amber" ? "bg-amber" : "bg-cyan"]}
+      style={`height:${Math.round(value * 100)}%;--i:${index}`}
+    />
+  ))}
 </div>
 
 <style>

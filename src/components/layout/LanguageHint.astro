@@ -16,8 +16,12 @@ const target: Locale = locale === "en" ? "it" : "en";
 
 <aside class="lang-hint" data-lang-hint data-target={target} hidden lang={target}>
   <p>{t.lang.hint}</p>
-  <a href={switchLocalePath(Astro.url.pathname, target)} hreflang={target} data-set-locale={target}>{t.lang.hintAction}</a>
-  <button type="button" data-dismiss aria-label={t.lang.dismiss} lang={locale}>×</button>
+  <a href={switchLocalePath(Astro.url.pathname, target)} hreflang={target} data-set-locale={target}>
+    {t.lang.hintAction}
+  </a>
+  <button type="button" data-dismiss aria-label={t.lang.dismiss} lang={locale}>
+    ×
+  </button>
 </aside>
 
 <script>

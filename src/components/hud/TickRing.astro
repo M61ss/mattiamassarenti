@@ -47,9 +47,13 @@ const path = (list: typeof ticks) => list.map((t) => `M${t.x1} ${t.y1}L${t.x2} $
   opacity={opacity}
 >
   <path d={path(minor)} stroke={toneColor[tone]} stroke-width="1" vector-effect="non-scaling-stroke" fill="none"></path>
-  {
-    major.length > 0 && (
-      <path d={path(major)} stroke={toneColor[majorTone]} stroke-width="1.5" vector-effect="non-scaling-stroke" fill="none" />
-    )
-  }
+  {major.length > 0 && (
+    <path
+      d={path(major)}
+      stroke={toneColor[majorTone]}
+      stroke-width="1.5"
+      vector-effect="non-scaling-stroke"
+      fill="none"
+    />
+  )}
 </g>

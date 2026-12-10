@@ -33,7 +33,14 @@ for (let row = 0; row < 5; row += 1) {
 
 <figure class="portrait">
   <div class="frame">
-    <Image src={src} alt={alt} widths={[360, 540, 720]} sizes="(min-width: 1024px) 360px, 90vw" class="photo" loading="lazy" />
+    <Image
+      src={src}
+      alt={alt}
+      widths={[360, 540, 720]}
+      sizes="(min-width: 1024px) 360px, 90vw"
+      class="photo"
+      loading="lazy"
+    />
     <div class="tint" aria-hidden="true"></div>
     <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <path class="mesh" d={mesh.join("")}></path>
@@ -43,8 +50,12 @@ for (let row = 0; row < 5; row += 1) {
       <circle class="peak" cx="55" cy="6" r="1.2"></circle>
       <path class="lead" d="M55 6 L46 13 H24"></path>
     </svg>
-    <span class="tag tag-subject micro" aria-hidden="true">Subject · M.M.</span>
-    <span class="tag tag-peak micro" aria-hidden="true">Peak · lock</span>
+    <span class="tag tag-subject micro" aria-hidden="true">
+      Subject · M.M.
+    </span>
+    <span class="tag tag-peak micro" aria-hidden="true">
+      Peak · lock
+    </span>
     <ScanLine period={6} />
   </div>
   <figcaption class="caption">

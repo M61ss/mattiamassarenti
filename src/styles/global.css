@@ -48,7 +48,9 @@
     color: var(--cyan);
     text-decoration-color: rgb(79 210 255 / 0.4);
     text-underline-offset: 0.2em;
-    transition: color var(--t-fast) ease, text-shadow var(--t-fast) ease;
+    transition:
+      color var(--t-fast) ease,
+      text-shadow var(--t-fast) ease;
   }
 
   a:hover {
@@ -65,7 +67,9 @@
   :focus-visible {
     outline: 1px solid var(--amber);
     outline-offset: 4px;
-    box-shadow: 0 0 0 4px rgb(255 179 71 / 0.12), 0 0 14px var(--glow-amber);
+    box-shadow:
+      0 0 0 4px rgb(255 179 71 / 0.12),
+      0 0 14px var(--glow-amber);
     border-radius: 2px;
   }
 }

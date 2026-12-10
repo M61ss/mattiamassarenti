@@ -10,9 +10,7 @@ interface Props {
 
 const { width = 120, height = 40, flip = false, class: className } = Astro.props;
 const elbow = Math.round(width * 0.35);
-const d = flip
-  ? `M${width} ${height} L${width - elbow} 0 L0 0`
-  : `M0 ${height} L${elbow} 0 L${width} 0`;
+const d = flip ? `M${width} ${height} L${width - elbow} 0 L0 0` : `M0 ${height} L${elbow} 0 L${width} 0`;
 const [sx, sy] = flip ? [width, height] : [0, height];
 const [ex, ey] = flip ? [0, 0] : [width, 0];
 ---

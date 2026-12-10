@@ -16,8 +16,12 @@ const { lines, rows = 6, speed = 28, class: className } = Astro.props;
   aria-hidden="true"
 >
   <ul class="ticker-track">
-    {lines.map((line) => <li>{line}</li>)}
-    {lines.map((line) => <li>{line}</li>)}
+    {lines.map((line) => (
+      <li>{line}</li>
+    ))}
+    {lines.map((line) => (
+      <li>{line}</li>
+    ))}
   </ul>
 </div>
 

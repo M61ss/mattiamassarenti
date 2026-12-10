@@ -76,7 +76,10 @@ const projects = defineCollection({
     context: localized,
     team: z.array(z.string()).default([]),
     stack: z.array(z.string()).min(1),
-    highlights: z.array(z.object({ value: z.string(), label: localized })).max(4).default([]),
+    highlights: z
+      .array(z.object({ value: z.string(), label: localized }))
+      .max(4)
+      .default([]),
     links: z.array(link).default([]),
     /** Original schematic illustration drawn for the project. */
     schematic: z.enum(["rag-pipeline", "gpu-grid", "eye-scan"]),

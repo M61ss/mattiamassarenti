@@ -11,31 +11,29 @@ const pathname = Astro.url.pathname;
 ---
 
 <div class="lang-toggle" role="group" aria-label={t.lang.label}>
-  {
-    locales.map((target, index) => (
-      <>
-        {index > 0 && (
-          <span class="lang-sep" aria-hidden="true">
-            |
-          </span>
-        )}
-        <a
-          href={switchLocalePath(pathname, target)}
-          hreflang={target}
-          lang={target}
-          data-set-locale={target}
-          aria-current={target === locale ? "true" : undefined}
-          aria-label={
-            target === locale
-              ? format(t.lang.current, { name: localeNames[target] })
-              : format(t.lang.switchTo, { name: localeNames[target] })
-          }
-        >
-          {target.toUpperCase()}
-        </a>
-      </>
-    ))
-  }
+  {locales.map((target, index) => (
+    <>
+      {index > 0 && (
+        <span class="lang-sep" aria-hidden="true">
+          |
+        </span>
+      )}
+      <a
+        href={switchLocalePath(pathname, target)}
+        hreflang={target}
+        lang={target}
+        data-set-locale={target}
+        aria-current={target === locale ? "true" : undefined}
+        aria-label={
+          target === locale
+            ? format(t.lang.current, { name: localeNames[target] })
+            : format(t.lang.switchTo, { name: localeNames[target] })
+        }
+      >
+        {target.toUpperCase()}
+      </a>
+    </>
+  ))}
 </div>
 
 <script>
@@ -66,7 +64,9 @@ const pathname = Astro.url.pathname;
     text-align: center;
     color: var(--ice);
     text-decoration: none;
-    transition: color var(--t-fast), background-color var(--t-fast);
+    transition:
+      color var(--t-fast),
+      background-color var(--t-fast);
   }
   .lang-toggle a:hover {
     color: var(--core);

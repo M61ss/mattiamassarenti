@@ -13,7 +13,11 @@ const s = size;
 const path = `M${s / 2} 0H${s * 1.5}L${s * 2} ${h / 2}L${s * 1.5} ${h}H${s / 2}L0 ${h / 2}Z M${s * 2} ${h / 2}H${s * 3}`;
 ---
 
-<svg class:list={["pointer-events-none absolute inset-0 h-full w-full", className]} aria-hidden="true" focusable="false">
+<svg
+  class:list={["pointer-events-none absolute inset-0 h-full w-full", className]}
+  aria-hidden="true"
+  focusable="false"
+>
   <defs>
     <pattern id={id} width={s * 3} height={h} patternUnits="userSpaceOnUse">
       <path d={path} fill="none" stroke="var(--cyan-dim)" stroke-width="0.6"></path>

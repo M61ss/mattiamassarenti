@@ -1,0 +1,7 @@
+dist/
+.astro/
+.netlify/
+node_modules/
+package-lock.json
+public/
+netlify/functions/assistant/knowledge.generated.json

@@ -33,7 +33,9 @@ const log = [
     <header>
       <p class="micro">dev / hud</p>
       <h1 class="glow-text text-4xl font-semibold uppercase">HUD widget library</h1>
-      <p class="mt-2 max-w-prose">Every reusable hologram widget, in one place. Tokens live in <code class="readout">src/styles/tokens.css</code>.</p>
+      <p class="mt-2 max-w-prose">
+        Every reusable hologram widget, in one place. Tokens live in <code class="readout">src/styles/tokens.css</code>.
+      </p>
     </header>
 
     <div class="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
@@ -45,14 +47,14 @@ const log = [
       <div class="grid content-start gap-8">
         <Panel label="Palette" code="T-01">
           <ul class="grid grid-cols-4 gap-3">
-            {
-              ["void", "deep", "haze", "grid", "cyan-dim", "cyan", "ice", "core", "amber", "orange", "alert"].map((name) => (
+            {["void", "deep", "haze", "grid", "cyan-dim", "cyan", "ice", "core", "amber", "orange", "alert"].map(
+              (name) => (
                 <li class="flex flex-col gap-1">
                   <span class="block h-10 border border-cyan-dim/40" style={`background:var(--${name})`} />
                   <span class="micro">{name}</span>
                 </li>
-              ))
-            }
+              ),
+            )}
           </ul>
         </Panel>
         <Panel label="Typography" code="T-02">
@@ -60,7 +62,9 @@ const log = [
           <p class="label">Rajdhani label</p>
           <p>Exo 2 body copy. Readable first, glowing second.</p>
           <p class="readout">JetBrains Mono 0123456789 · 44.6471°N 10.9252°E</p>
-          <p class="micro" aria-hidden="true">micro-text greeble · id 7f-3a · sector 04</p>
+          <p class="micro" aria-hidden="true">
+            micro-text greeble · id 7f-3a · sector 04
+          </p>
         </Panel>
       </div>
     </div>

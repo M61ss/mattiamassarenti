@@ -23,39 +23,42 @@ const projects = await getProjects();
     </header>
 
     <ol class="cards">
-      {
-        projects.map((project, index) => {
-          const data = project.data;
-          const href = localizePath(`/projects/${project.id}`, locale);
-          return (
-            <li class="materialize" style={`--delay:${150 + index * 110}ms`}>
-              <Panel as="article" class="card" code={`FILE ${String(index + 1).padStart(2, "0")}`} tone={data.status === "in-progress" ? "amber" : "cyan"}>
-                <div class="card-schematic" transition:name={`schematic-${project.id}`}>
-                  <Schematic kind={data.schematic} />
-                </div>
-                <div class="card-meta">
-                  <span class:list={["status", data.status === "in-progress" && "status-live"]}>
-                    {data.status === "completed" ? t.projects.statusCompleted : t.projects.statusInProgress}
-                  </span>
-                  <span class="readout">{data.year}</span>
-                </div>
-                <h2 class="card-title" transition:name={`title-${project.id}`}>
-                  <a href={href}>{pick(data.title, locale)}</a>
-                </h2>
-                <p class="card-summary">{pick(data.summary, locale)}</p>
-                <ul class="stack" aria-label={t.projects.stack}>
-                  {data.stack.slice(0, 4).map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-                <span class="open label" aria-hidden="true">
-                  {t.projects.open} →
+      {projects.map((project, index) => {
+        const data = project.data;
+        const href = localizePath(`/projects/${project.id}`, locale);
+        return (
+          <li class="materialize" style={`--delay:${150 + index * 110}ms`}>
+            <Panel
+              as="article"
+              class="card"
+              code={`FILE ${String(index + 1).padStart(2, "0")}`}
+              tone={data.status === "in-progress" ? "amber" : "cyan"}
+            >
+              <div class="card-schematic" transition:name={`schematic-${project.id}`}>
+                <Schematic kind={data.schematic} />
+              </div>
+              <div class="card-meta">
+                <span class:list={["status", data.status === "in-progress" && "status-live"]}>
+                  {data.status === "completed" ? t.projects.statusCompleted : t.projects.statusInProgress}
                 </span>
-              </Panel>
-            </li>
-          );
-        })
-      }
+                <span class="readout">{data.year}</span>
+              </div>
+              <h2 class="card-title" transition:name={`title-${project.id}`}>
+                <a href={href}>{pick(data.title, locale)}</a>
+              </h2>
+              <p class="card-summary">{pick(data.summary, locale)}</p>
+              <ul class="stack" aria-label={t.projects.stack}>
+                {data.stack.slice(0, 4).map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+              <span class="open label" aria-hidden="true">
+                {t.projects.open} →
+              </span>
+            </Panel>
+          </li>
+        );
+      })}
     </ol>
   </div>
 </SiteLayout>
@@ -91,12 +94,16 @@ const projects = await getProjects();
     flex-direction: column;
     gap: 0.8rem;
     width: 100%;
-    transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base);
+    transition:
+      transform var(--t-base) var(--ease-out),
+      box-shadow var(--t-base);
   }
   :global(.card):hover,
   :global(.card):focus-within {
     transform: translateY(-4px);
-    box-shadow: inset 0 0 0 1px var(--cyan), 0 12px 40px -18px rgb(79 210 255 / 0.5);
+    box-shadow:
+      inset 0 0 0 1px var(--cyan),
+      0 12px 40px -18px rgb(79 210 255 / 0.5);
   }
   .card-schematic {
     padding: 0.5rem;

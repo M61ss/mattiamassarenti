@@ -16,7 +16,8 @@ const links = [
   { path: "/about", label: t.nav.about },
   { path: "/projects", label: t.nav.projects },
 ];
-const isActive = (path: string) => (path === "/" ? current === "/" : current === path || current.startsWith(`${path}/`));
+const isActive = (path: string) =>
+  path === "/" ? current === "/" : current === path || current.startsWith(`${path}/`);
 ---
 
 <header class="site-header">
@@ -25,24 +26,24 @@ const isActive = (path: string) => (path === "/" ? current === "/" : current ===
       <BrandMark />
       <span class="brand-text">
         <span class="brand-name">Mattia Massarenti</span>
-        <span class="micro" aria-hidden="true">AI · Modena · 44.65N 10.93E</span>
+        <span class="micro" aria-hidden="true">
+          AI · Modena · 44.65N 10.93E
+        </span>
       </span>
     </a>
 
     <nav class="main-nav" aria-label={t.nav.label}>
       <ol>
-        {
-          links.map((link, index) => (
-            <li>
-              <a href={localizePath(link.path, locale)} aria-current={isActive(link.path) ? "page" : undefined}>
-                <span class="nav-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
+        {links.map((link, index) => (
+          <li>
+            <a href={localizePath(link.path, locale)} aria-current={isActive(link.path) ? "page" : undefined}>
+              <span class="nav-index" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              {link.label}
+            </a>
+          </li>
+        ))}
       </ol>
     </nav>
 
@@ -125,7 +126,10 @@ const isActive = (path: string) => (path === "/" ? current === "/" : current ===
     text-decoration: none;
     color: var(--ice);
     box-shadow: inset 0 0 0 1px rgb(79 210 255 / 0.12);
-    transition: color var(--t-fast), box-shadow var(--t-fast), background-color var(--t-fast);
+    transition:
+      color var(--t-fast),
+      box-shadow var(--t-fast),
+      background-color var(--t-fast);
   }
   .main-nav a::before,
   .main-nav a::after {
@@ -136,7 +140,9 @@ const isActive = (path: string) => (path === "/" ? current === "/" : current ===
     width: 6px;
     border: 1px solid var(--cyan);
     opacity: 0.55;
-    transition: opacity var(--t-fast), width var(--t-fast) var(--ease-out);
+    transition:
+      opacity var(--t-fast),
+      width var(--t-fast) var(--ease-out);
   }
   .main-nav a::before {
     left: 0;

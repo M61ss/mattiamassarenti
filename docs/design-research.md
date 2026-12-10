@@ -18,52 +18,52 @@ None of the sources states hex colours, typefaces, stroke widths in pixels or an
 
 ### Studios and artists
 
-| # | Reference | What it shows |
-| --- | --- | --- |
-| 1 | [Territory Studio: Marvel's Avengers: Age of Ultron](https://territorystudio.com/project/marvels-avengers-age-of-ultron) **[read]** | Studio case study: over 200 screens across 11 sets, Stark's lab "dozens of screens" covering engineering, robotics, AI, avionics and architecture; Stark's style "evolved" to a "darker, yet very human" mood. |
-| 2 | [Cantina Creative: Avengers: Age of Ultron](https://cantinacreative.com/film/avengers-age-ultron) **[indexed]** | Studio page and showreel for the Mark 43–45 HUDs. |
-| 3 | [Pushing Pixels: conversation with Jayse Hansen](https://www.pushing-pixels.org/?p=7447) **[read]** | Hansen on the Avengers Mark VII HUD: HUD placed at the actor's cheeks, "small micro text" tied to the story, a pattern-reading Circos-style diagnostic, glass screens with "lots of black" negative space. |
-| 4 | [Pushing Pixels: interview with Alan Torres](https://www.pushing-pixels.org/2015/11/19/the-art-and-craft-of-screen-graphics-interview-with-alan-torres.html) **[read]** | Stark's UI is "flashy, sleek and rock n' roll"; "it's all about the layering of transparencies"; Mark 44/45 HUD stills. |
-| 5 | [Pushing Pixels: interview with Venti Hristova](https://www.pushing-pixels.org/?p=12302) **[read]** | The Marvel look as "sleek-blue/cyan transparent graphics"; a UI language and colour scheme set first and shared across hero and background screens. |
-| 6 | [Pushing Pixels: interview with John Koltai](https://www.pushing-pixels.org/2014/02/12/the-craft-of-screen-graphics-and-movie-user-interfaces-interview-with-john-koltai.html) **[indexed]** | Screen-graphics designer on the craft of film UI in the Marvel era. |
-| 7 | [Jayse Hansen: Creating the Iron Man HUD for The Avengers (Vimeo)](https://vimeo.com/44134435) **[indexed]** | Breakdown video of the Mark VII HUD build. |
-| 8 | [The Next Web: Jayse Hansen on creating tools the Avengers use](https://thenextweb.com/news/jayse-hansen-on-creating-tools-the-avengers-use-to-fight-evil-touch-interfaces-and-project-glass) **[indexed]** | Hansen on breaking usability rules "to make it dynamic enough"; the HUD Bible of every earlier suit HUD. |
-| 9 | [The Creators Project: meet the man behind the technology in The Avengers](https://thecreatorsproject.vice.com/blog/meet-the-man-behind-the-fantastical-technology-in-ithe-avengersi-irise-of-the-planet-of-the-apesi-i2012i-and-more-qa) **[indexed]** | Q&A with Hansen on The Avengers screens. |
+| #   | Reference                                                                                                                                                                                                                                               | What it shows                                                                                                                                                                                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | [Territory Studio: Marvel's Avengers: Age of Ultron](https://territorystudio.com/project/marvels-avengers-age-of-ultron) **[read]**                                                                                                                     | Studio case study: over 200 screens across 11 sets, Stark's lab "dozens of screens" covering engineering, robotics, AI, avionics and architecture; Stark's style "evolved" to a "darker, yet very human" mood. |
+| 2   | [Cantina Creative: Avengers: Age of Ultron](https://cantinacreative.com/film/avengers-age-ultron) **[indexed]**                                                                                                                                         | Studio page and showreel for the Mark 43–45 HUDs.                                                                                                                                                              |
+| 3   | [Pushing Pixels: conversation with Jayse Hansen](https://www.pushing-pixels.org/?p=7447) **[read]**                                                                                                                                                     | Hansen on the Avengers Mark VII HUD: HUD placed at the actor's cheeks, "small micro text" tied to the story, a pattern-reading Circos-style diagnostic, glass screens with "lots of black" negative space.     |
+| 4   | [Pushing Pixels: interview with Alan Torres](https://www.pushing-pixels.org/2015/11/19/the-art-and-craft-of-screen-graphics-interview-with-alan-torres.html) **[read]**                                                                                 | Stark's UI is "flashy, sleek and rock n' roll"; "it's all about the layering of transparencies"; Mark 44/45 HUD stills.                                                                                        |
+| 5   | [Pushing Pixels: interview with Venti Hristova](https://www.pushing-pixels.org/?p=12302) **[read]**                                                                                                                                                     | The Marvel look as "sleek-blue/cyan transparent graphics"; a UI language and colour scheme set first and shared across hero and background screens.                                                            |
+| 6   | [Pushing Pixels: interview with John Koltai](https://www.pushing-pixels.org/2014/02/12/the-craft-of-screen-graphics-and-movie-user-interfaces-interview-with-john-koltai.html) **[indexed]**                                                            | Screen-graphics designer on the craft of film UI in the Marvel era.                                                                                                                                            |
+| 7   | [Jayse Hansen: Creating the Iron Man HUD for The Avengers (Vimeo)](https://vimeo.com/44134435) **[indexed]**                                                                                                                                            | Breakdown video of the Mark VII HUD build.                                                                                                                                                                     |
+| 8   | [The Next Web: Jayse Hansen on creating tools the Avengers use](https://thenextweb.com/news/jayse-hansen-on-creating-tools-the-avengers-use-to-fight-evil-touch-interfaces-and-project-glass) **[indexed]**                                             | Hansen on breaking usability rules "to make it dynamic enough"; the HUD Bible of every earlier suit HUD.                                                                                                       |
+| 9   | [The Creators Project: meet the man behind the technology in The Avengers](https://thecreatorsproject.vice.com/blog/meet-the-man-behind-the-fantastical-technology-in-ithe-avengersi-irise-of-the-planet-of-the-apesi-i2012i-and-more-qa) **[indexed]** | Q&A with Hansen on The Avengers screens.                                                                                                                                                                       |
 
 ### Production write-ups
 
-| # | Reference | What it shows |
-| --- | --- | --- |
-| 10 | [ProVideo Coalition: Upping the HUD ante with After Effects](https://www.provideocoalition.com/upping-the-hud-ante-with-adobe-after-effects/) **[read]** | Iron Man 3: 2D elements turned into "a physical presence like a hologram"; widgets "glow in a glassy way"; light streaks; two laser lights projecting holograms. |
-| 11 | [ProVideo Coalition: The Avengers, taking the HUD to new heights](https://www.provideocoalition.com/marvels_the_avengers_taking_the_hud_to_new_heights/amp/) **[read]** | Mark VII Diagnostic, Battle and Flight modes; a 2D radar map that unfolds into a 3D environment; the whole HUD spinning 180° into battle mode; "tiny micro-text". |
-| 12 | [CGW: Cantina Creative gives Iron Man 3 a "Heads Up"](https://www.cgw.com/Press-Center/Web-Exclusives/2013/Cantina-Creative-Gives-Iron-Man-3-a-Heads-Up-.aspx) **[read]** | Volumetric light beams from optical flares; reflections of the environment on widgets; Sketch and Toon rendering to "vary line weights in space"; the Mark 42 boot-up with a holographic helmet and miniature suit. |
-| 13 | [ProVideo Coalition: Cantina Creative on designing HUDs for movies and real life](https://www.provideocoalition.com/cantina-creative-on-designing-huds-for-movies-and-real-life/) **[indexed]** | Cantina's design principles; "every single HUD needs to tell a story". |
-| 14 | [School of Motion: Stephen Lawes of Cantina Creative](https://schoolofmotion.com/blog/designing-the-ui-of-tomorrow-stephen-lawes-of-cantina-creative) **[indexed]** | Cantina's creative director on designing film UI. |
-| 15 | [Creative Bloq: The Cinema 4D secrets of Iron Man's interface](https://www.creativebloq.com/3d/cinema-4d-secrets-iron-mans-interface-61515419) **[partial]** | Territory on bringing Iron Man's holographic display to life in Age of Ultron. |
-| 16 | [Maxon: Behind the screens of feature films](https://www.maxon.net/en/article/behind-the-screens-of-feature-films) **[indexed]** | Cinema 4D in Cantina's and Territory's Marvel screen work. |
-| 17 | [Maxon: Cinema 4D on Avengers: Age of Ultron](https://www.maxon.net/en/article/maxon-cinema-4d-inspires-vfx-and-animation-artistry-on-avengers-age-of-ultron) **[indexed]** | Mark 42–45 HUD assets generated and rendered in Cinema 4D. |
-| 18 | [AWN: Keeping it user friendly, graphic UIs for Age of Ultron](https://www.awn.com/vfxworld/keeping-it-user-friendly-graphic-uis-avengers-age-ultron) **[indexed]** | Making on-set screens read as holograms with correct depth. |
-| 19 | [AWN: Animal Logic gets graphic on Age of Ultron](https://www.awn.com/vfxworld/animal-logic-gets-graphic-avengers-age-ultron) **[indexed]** | About 80 graphics shots, including the hologram of the AI and a 3D cyberspace view. |
-| 20 | [CGW: Creating visual realism for Age of Ultron](https://www.cgw.com/Press-Center/Web-Exclusives/2015/Creating-Visual-Realism-for-Age-of-Ultron.aspx) **[indexed]** | Cantina pushing the "photographic quality" of the HUDs further. |
-| 21 | [CGW: Stark Realities](https://cgw.com/Publications/CGW/2013/Volume-36-Issue-4-May-June-2013-/Stark-Realities.aspx) **[indexed]** | Iron Man 3 feature: 17 vendors, Mark 42 self-assembly. |
-| 22 | [fxguide: Iron Man 3, more suits to play with](https://www.fxguide.com/?p=42731) **[indexed]** | Vendor breakdown; suit designs shared between houses. |
-| 23 | [Vice: an exclusive look inside Iron Man's suit (Age of Ultron)](https://www.vice.com/en/article/take-an-exclusive-look-inside-iron-mans-suit-from-marvels-avengers-age-of-ultron) **[read]** | Territory's lab diagnostics: suit parts "exploded out" to check for metal fatigue; screens "showing constant activity"; Iron Legion check-ups. |
-| 24 | [Gizmodo: meet the team who designed the technology in Age of Ultron](https://gizmodo.com/meet-the-crack-team-who-designed-the-technology-in-age-1702594899) **[indexed]** | Interfaces kept dark and dense to match the film's mood. |
-| 25 | [Gizmodo: a close look at the interfaces from the Avengers](https://gizmodo.com/a-close-look-at-the-crazy-interfaces-from-the-avengers-1705430190) **[indexed]** | Gallery of Age of Ultron screens. |
-| 26 | [Gizmodo: the visual effects behind Iron Man's HUD in Iron Man 3](https://gizmodo.com/the-visual-effects-behind-iron-mans-hud-in-iron-man-3-510227528) **[indexed]** | Iron Man 3 HUD breakdown reel. |
-| 27 | [Gizmodo: the making of Tony Stark's interfaces (Iron Man 2)](https://gizmodo.com/the-making-of-tony-starks-incredible-interfaces-5578966) **[read]** | Prologue's earlier work that set up the holographic table. |
+| #   | Reference                                                                                                                                                                                       | What it shows                                                                                                                                                                                                       |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 10  | [ProVideo Coalition: Upping the HUD ante with After Effects](https://www.provideocoalition.com/upping-the-hud-ante-with-adobe-after-effects/) **[read]**                                        | Iron Man 3: 2D elements turned into "a physical presence like a hologram"; widgets "glow in a glassy way"; light streaks; two laser lights projecting holograms.                                                    |
+| 11  | [ProVideo Coalition: The Avengers, taking the HUD to new heights](https://www.provideocoalition.com/marvels_the_avengers_taking_the_hud_to_new_heights/amp/) **[read]**                         | Mark VII Diagnostic, Battle and Flight modes; a 2D radar map that unfolds into a 3D environment; the whole HUD spinning 180° into battle mode; "tiny micro-text".                                                   |
+| 12  | [CGW: Cantina Creative gives Iron Man 3 a "Heads Up"](https://www.cgw.com/Press-Center/Web-Exclusives/2013/Cantina-Creative-Gives-Iron-Man-3-a-Heads-Up-.aspx) **[read]**                       | Volumetric light beams from optical flares; reflections of the environment on widgets; Sketch and Toon rendering to "vary line weights in space"; the Mark 42 boot-up with a holographic helmet and miniature suit. |
+| 13  | [ProVideo Coalition: Cantina Creative on designing HUDs for movies and real life](https://www.provideocoalition.com/cantina-creative-on-designing-huds-for-movies-and-real-life/) **[indexed]** | Cantina's design principles; "every single HUD needs to tell a story".                                                                                                                                              |
+| 14  | [School of Motion: Stephen Lawes of Cantina Creative](https://schoolofmotion.com/blog/designing-the-ui-of-tomorrow-stephen-lawes-of-cantina-creative) **[indexed]**                             | Cantina's creative director on designing film UI.                                                                                                                                                                   |
+| 15  | [Creative Bloq: The Cinema 4D secrets of Iron Man's interface](https://www.creativebloq.com/3d/cinema-4d-secrets-iron-mans-interface-61515419) **[partial]**                                    | Territory on bringing Iron Man's holographic display to life in Age of Ultron.                                                                                                                                      |
+| 16  | [Maxon: Behind the screens of feature films](https://www.maxon.net/en/article/behind-the-screens-of-feature-films) **[indexed]**                                                                | Cinema 4D in Cantina's and Territory's Marvel screen work.                                                                                                                                                          |
+| 17  | [Maxon: Cinema 4D on Avengers: Age of Ultron](https://www.maxon.net/en/article/maxon-cinema-4d-inspires-vfx-and-animation-artistry-on-avengers-age-of-ultron) **[indexed]**                     | Mark 42–45 HUD assets generated and rendered in Cinema 4D.                                                                                                                                                          |
+| 18  | [AWN: Keeping it user friendly, graphic UIs for Age of Ultron](https://www.awn.com/vfxworld/keeping-it-user-friendly-graphic-uis-avengers-age-ultron) **[indexed]**                             | Making on-set screens read as holograms with correct depth.                                                                                                                                                         |
+| 19  | [AWN: Animal Logic gets graphic on Age of Ultron](https://www.awn.com/vfxworld/animal-logic-gets-graphic-avengers-age-ultron) **[indexed]**                                                     | About 80 graphics shots, including the hologram of the AI and a 3D cyberspace view.                                                                                                                                 |
+| 20  | [CGW: Creating visual realism for Age of Ultron](https://www.cgw.com/Press-Center/Web-Exclusives/2015/Creating-Visual-Realism-for-Age-of-Ultron.aspx) **[indexed]**                             | Cantina pushing the "photographic quality" of the HUDs further.                                                                                                                                                     |
+| 21  | [CGW: Stark Realities](https://cgw.com/Publications/CGW/2013/Volume-36-Issue-4-May-June-2013-/Stark-Realities.aspx) **[indexed]**                                                               | Iron Man 3 feature: 17 vendors, Mark 42 self-assembly.                                                                                                                                                              |
+| 22  | [fxguide: Iron Man 3, more suits to play with](https://www.fxguide.com/?p=42731) **[indexed]**                                                                                                  | Vendor breakdown; suit designs shared between houses.                                                                                                                                                               |
+| 23  | [Vice: an exclusive look inside Iron Man's suit (Age of Ultron)](https://www.vice.com/en/article/take-an-exclusive-look-inside-iron-mans-suit-from-marvels-avengers-age-of-ultron) **[read]**   | Territory's lab diagnostics: suit parts "exploded out" to check for metal fatigue; screens "showing constant activity"; Iron Legion check-ups.                                                                      |
+| 24  | [Gizmodo: meet the team who designed the technology in Age of Ultron](https://gizmodo.com/meet-the-crack-team-who-designed-the-technology-in-age-1702594899) **[indexed]**                      | Interfaces kept dark and dense to match the film's mood.                                                                                                                                                            |
+| 25  | [Gizmodo: a close look at the interfaces from the Avengers](https://gizmodo.com/a-close-look-at-the-crazy-interfaces-from-the-avengers-1705430190) **[indexed]**                                | Gallery of Age of Ultron screens.                                                                                                                                                                                   |
+| 26  | [Gizmodo: the visual effects behind Iron Man's HUD in Iron Man 3](https://gizmodo.com/the-visual-effects-behind-iron-mans-hud-in-iron-man-3-510227528) **[indexed]**                            | Iron Man 3 HUD breakdown reel.                                                                                                                                                                                      |
+| 27  | [Gizmodo: the making of Tony Stark's interfaces (Iron Man 2)](https://gizmodo.com/the-making-of-tony-starks-incredible-interfaces-5578966) **[read]**                                           | Prologue's earlier work that set up the holographic table.                                                                                                                                                          |
 
 ### Analysis and fan breakdowns
 
-| # | Reference | What it shows |
-| --- | --- | --- |
-| 28 | [HUDs+GUIs: Design of The Avengers](https://www.hudsandguis.com/2013/05/15/the-avengers/) **[read]** | Stark "flicks the screen interface to display exploded content on holographic screens around him"; transparent screens read from both sides; reticles that "come in from different depths". |
-| 29 | [HUDs+GUIs: Iron Man 3 HUD + GFX process reel](https://www.hudsandguis.com/2013/05/28/iron-man-3-hud-gfx-process-reel/) **[read]** | A "shelf device" that anchors other HUD graphics; curved lines; true 3D depth. |
-| 30 | [HUDs+GUIs: Iron Man HUD part 1](https://www.hudsandguis.com/2011/01/23/ironman-hud-part-1) **[read]** | The holographic prototype table; "all elements created by Tony Stark share a distinct design style". |
-| 31 | [Sci-fi Interfaces: Iron Man HUD, a breakdown](https://scifiinterfaces.com/2015/07/01/iron-man-hud-a-breakdown/) **[read]** | Five persistent icons along the bottom edge; head-tracked reticles while other elements stay locked; "complex layering and translucency". |
-| 32 | [Hypebeast: the UI designs for Age of Ultron](https://hypebeast.com/2015/5/take-another-look-at-the-intricate-ui-designs-for-avengers-age-of-ultron) **[indexed]** | Gallery of Territory's screens. |
-| 33 | [SolidSmack: the CAD interface design in Age of Ultron](https://www.solidsmack.com/cad/a-closer-look-at-the-cad-user-interface-design-in-the-new-avengers-age-of-ultron-movie/) **[indexed]** | Engineering-drawing and CAD conventions in Stark's lab screens. |
-| 34 | [Before & Afters: oral history of Iron Man's original HUD](https://beforesandafters.com/2019/03/18/heads-up-the-oral-history-of-iron-mans-original-hud) **[indexed]** | Where the language started, in the first film. |
+| #   | Reference                                                                                                                                                                                     | What it shows                                                                                                                                                                               |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 28  | [HUDs+GUIs: Design of The Avengers](https://www.hudsandguis.com/2013/05/15/the-avengers/) **[read]**                                                                                          | Stark "flicks the screen interface to display exploded content on holographic screens around him"; transparent screens read from both sides; reticles that "come in from different depths". |
+| 29  | [HUDs+GUIs: Iron Man 3 HUD + GFX process reel](https://www.hudsandguis.com/2013/05/28/iron-man-3-hud-gfx-process-reel/) **[read]**                                                            | A "shelf device" that anchors other HUD graphics; curved lines; true 3D depth.                                                                                                              |
+| 30  | [HUDs+GUIs: Iron Man HUD part 1](https://www.hudsandguis.com/2011/01/23/ironman-hud-part-1) **[read]**                                                                                        | The holographic prototype table; "all elements created by Tony Stark share a distinct design style".                                                                                        |
+| 31  | [Sci-fi Interfaces: Iron Man HUD, a breakdown](https://scifiinterfaces.com/2015/07/01/iron-man-hud-a-breakdown/) **[read]**                                                                   | Five persistent icons along the bottom edge; head-tracked reticles while other elements stay locked; "complex layering and translucency".                                                   |
+| 32  | [Hypebeast: the UI designs for Age of Ultron](https://hypebeast.com/2015/5/take-another-look-at-the-intricate-ui-designs-for-avengers-age-of-ultron) **[indexed]**                            | Gallery of Territory's screens.                                                                                                                                                             |
+| 33  | [SolidSmack: the CAD interface design in Age of Ultron](https://www.solidsmack.com/cad/a-closer-look-at-the-cad-user-interface-design-in-the-new-avengers-age-of-ultron-movie/) **[indexed]** | Engineering-drawing and CAD conventions in Stark's lab screens.                                                                                                                             |
+| 34  | [Before & Afters: oral history of Iron Man's original HUD](https://beforesandafters.com/2019/03/18/heads-up-the-oral-history-of-iron-mans-original-hud) **[indexed]**                         | Where the language started, in the first film.                                                                                                                                              |
 
 ## 2. The visual language
 
@@ -76,19 +76,19 @@ None of the sources states hex colours, typefaces, stroke widths in pixels or an
 
 ### 2.2 Colour palette (derived)
 
-| Token | Hex | Role |
-| --- | --- | --- |
-| `--void` | `#02070d` | Page background, the dark room |
-| `--deep` | `#06121c` | Raised areas, panel fill base |
-| `--haze` | `#0b2233` | Volumetric haze, radial background glow |
-| `--grid` | `#0f3347` | Faint grid and inactive strokes |
-| `--cyan-dim` | `#2e94bd` | Secondary strokes, inactive segments |
-| `--cyan` | `#4fd2ff` | Primary hologram stroke and accent |
-| `--ice` | `#9be7ff` | Readable data text, highlights |
-| `--core` | `#e8fbff` | Hot white core of glowing lines and headings |
-| `--amber` | `#ffb347` | Warm highlight, selection, focus of attention |
-| `--orange` | `#ff8a2a` | Strong warm accent (rare) |
-| `--alert` | `#ff4d5e` | Warnings and errors only |
+| Token        | Hex       | Role                                          |
+| ------------ | --------- | --------------------------------------------- |
+| `--void`     | `#02070d` | Page background, the dark room                |
+| `--deep`     | `#06121c` | Raised areas, panel fill base                 |
+| `--haze`     | `#0b2233` | Volumetric haze, radial background glow       |
+| `--grid`     | `#0f3347` | Faint grid and inactive strokes               |
+| `--cyan-dim` | `#2e94bd` | Secondary strokes, inactive segments          |
+| `--cyan`     | `#4fd2ff` | Primary hologram stroke and accent            |
+| `--ice`      | `#9be7ff` | Readable data text, highlights                |
+| `--core`     | `#e8fbff` | Hot white core of glowing lines and headings  |
+| `--amber`    | `#ffb347` | Warm highlight, selection, focus of attention |
+| `--orange`   | `#ff8a2a` | Strong warm accent (rare)                     |
+| `--alert`    | `#ff4d5e` | Warnings and errors only                      |
 
 Glass panels use `--deep` at 35–55 % opacity with a backdrop blur, and a 1px inner stroke of `--cyan` at about 25 %.
 
@@ -127,21 +127,21 @@ Micro-text ("greebles") is small (9–11px), uppercase, `--cyan-dim` or `--cyan`
 
 ### 2.7 Recurring widgets
 
-| Widget | Description |
-| --- | --- |
-| Segmented rings | Concentric circles broken into arcs of different lengths, rotating at different speeds and directions |
-| Reticles | Circle plus four short inward ticks and a centre dot; brackets that close in on a target |
-| Tick rulers | Straight or circular scales with minor and major ticks and tiny numbers |
-| Radial gauges | Partial arcs (e.g. 270°) with a filled value arc and a numeric readout |
-| Scanning lines | A bright line that sweeps a panel, leaving a fading trail |
-| Hex and triangle meshes | Faint fill pattern inside shapes and behind the wireframe model |
-| Wireframe models | Line-only 3D objects that rotate slowly; exploded views with parts offset along their axes |
-| Orbital rings | Tilted ellipses circling an object, with small nodes travelling along them |
-| Bracket frames | Corner L-shapes instead of borders, sometimes with a notch or a label tab |
-| Micro-text greebles | Tiny labels, IDs, coordinates and status words |
-| Data tickers | Rolling numbers, scrolling log lines, bar sparklines |
-| Coordinate readouts | Latitude and longitude, X/Y/Z values, timestamps |
-| Network diagram | Hansen's Circos-style diagnostic: nodes on a circle linked by curves, readable as a pattern |
+| Widget                  | Description                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| Segmented rings         | Concentric circles broken into arcs of different lengths, rotating at different speeds and directions |
+| Reticles                | Circle plus four short inward ticks and a centre dot; brackets that close in on a target              |
+| Tick rulers             | Straight or circular scales with minor and major ticks and tiny numbers                               |
+| Radial gauges           | Partial arcs (e.g. 270°) with a filled value arc and a numeric readout                                |
+| Scanning lines          | A bright line that sweeps a panel, leaving a fading trail                                             |
+| Hex and triangle meshes | Faint fill pattern inside shapes and behind the wireframe model                                       |
+| Wireframe models        | Line-only 3D objects that rotate slowly; exploded views with parts offset along their axes            |
+| Orbital rings           | Tilted ellipses circling an object, with small nodes travelling along them                            |
+| Bracket frames          | Corner L-shapes instead of borders, sometimes with a notch or a label tab                             |
+| Micro-text greebles     | Tiny labels, IDs, coordinates and status words                                                        |
+| Data tickers            | Rolling numbers, scrolling log lines, bar sparklines                                                  |
+| Coordinate readouts     | Latitude and longitude, X/Y/Z values, timestamps                                                      |
+| Network diagram         | Hansen's Circos-style diagnostic: nodes on a circle linked by curves, readable as a pattern           |
 
 ### 2.8 Depth and layering
 
@@ -160,25 +160,25 @@ Micro-text ("greebles") is small (9–11px), uppercase, `--cyan-dim` or `--cyan`
 
 ## 3. What we will reproduce and how
 
-| Film element | Web implementation |
-| --- | --- |
-| Dark workshop with volumetric haze | CSS radial gradients on `--void`, a faint SVG noise layer, one conic-gradient "projector beam" |
-| Faint floor/wall grid | CSS `background-image` linear gradients with a radial `mask-image` |
-| Glassy glow on lines and text | Stacked `drop-shadow` / `text-shadow` from glow tokens; `mix-blend-mode: screen` |
-| Segmented rotating rings | Inline SVG circles with `stroke-dasharray`, rotated by CSS keyframes |
-| Reticles and target brackets | Inline SVG component with props for size, ticks and state |
-| Tick rulers and radial gauges | SVG generated at build time in Astro components (ticks computed in the frontmatter) |
-| Glass panels with corner brackets | A `Panel` component: translucent fill, `backdrop-filter`, brackets drawn with CSS pseudo-elements or SVG |
-| Micro-text greebles and readouts | Monospaced spans, `aria-hidden`, fed by real data (time, uptime, page metadata) |
-| Scanning line | CSS gradient bar animated with `transform: translateY` |
-| Hex mesh fill | SVG `<pattern>` |
-| Wireframe hologram (Mark 42 / suit assembly mood, but an original object) | One lazy-loaded Three.js scene on Home: a wireframe object of my own design (e.g. an exploded processor or neural-network core), with an SVG fallback |
-| Orbital rings with travelling nodes | SVG ellipses with `offset-path` or SMIL-free CSS rotation of a group |
-| Exploded project view (tower flick) | View Transitions API (`transition:name`) from card to detail panel, with parts animated outwards in CSS |
-| Boot-up sequence (Mark 42 boot) | Small inline script and CSS: text lines spooling, rings drawing on, panels materialising; skipped under reduced motion and after the first visit in a session |
-| Network diagnostic (Circos-style) | SVG generated at build time from the skills collection: skills as nodes on a circle, linked by category |
-| Parallax of hologram layers | `pointermove` handler setting CSS variables, `transform: translate3d` per plane, disabled for reduced motion |
-| Persistent bottom HUD strip | Fixed status bar component: local time in Modena, uptime, locale, assistant launcher |
+| Film element                                                              | Web implementation                                                                                                                                            |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dark workshop with volumetric haze                                        | CSS radial gradients on `--void`, a faint SVG noise layer, one conic-gradient "projector beam"                                                                |
+| Faint floor/wall grid                                                     | CSS `background-image` linear gradients with a radial `mask-image`                                                                                            |
+| Glassy glow on lines and text                                             | Stacked `drop-shadow` / `text-shadow` from glow tokens; `mix-blend-mode: screen`                                                                              |
+| Segmented rotating rings                                                  | Inline SVG circles with `stroke-dasharray`, rotated by CSS keyframes                                                                                          |
+| Reticles and target brackets                                              | Inline SVG component with props for size, ticks and state                                                                                                     |
+| Tick rulers and radial gauges                                             | SVG generated at build time in Astro components (ticks computed in the frontmatter)                                                                           |
+| Glass panels with corner brackets                                         | A `Panel` component: translucent fill, `backdrop-filter`, brackets drawn with CSS pseudo-elements or SVG                                                      |
+| Micro-text greebles and readouts                                          | Monospaced spans, `aria-hidden`, fed by real data (time, uptime, page metadata)                                                                               |
+| Scanning line                                                             | CSS gradient bar animated with `transform: translateY`                                                                                                        |
+| Hex mesh fill                                                             | SVG `<pattern>`                                                                                                                                               |
+| Wireframe hologram (Mark 42 / suit assembly mood, but an original object) | One lazy-loaded Three.js scene on Home: a wireframe object of my own design (e.g. an exploded processor or neural-network core), with an SVG fallback         |
+| Orbital rings with travelling nodes                                       | SVG ellipses with `offset-path` or SMIL-free CSS rotation of a group                                                                                          |
+| Exploded project view (tower flick)                                       | View Transitions API (`transition:name`) from card to detail panel, with parts animated outwards in CSS                                                       |
+| Boot-up sequence (Mark 42 boot)                                           | Small inline script and CSS: text lines spooling, rings drawing on, panels materialising; skipped under reduced motion and after the first visit in a session |
+| Network diagnostic (Circos-style)                                         | SVG generated at build time from the skills collection: skills as nodes on a circle, linked by category                                                       |
+| Parallax of hologram layers                                               | `pointermove` handler setting CSS variables, `transform: translate3d` per plane, disabled for reduced motion                                                  |
+| Persistent bottom HUD strip                                               | Fixed status bar component: local time in Modena, uptime, locale, assistant launcher                                                                          |
 
 ## 4. What we will not do
 

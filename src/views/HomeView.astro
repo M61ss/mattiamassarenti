@@ -4,7 +4,6 @@ import Bars from "../components/hud/Bars.astro";
 import Gauge from "../components/hud/Gauge.astro";
 import LeaderLine from "../components/hud/LeaderLine.astro";
 import Panel from "../components/hud/Panel.astro";
-import Readout from "../components/hud/Readout.astro";
 import ScanLine from "../components/hud/ScanLine.astro";
 import Ticker from "../components/hud/Ticker.astro";
 import TickRuler from "../components/hud/TickRuler.astro";
@@ -42,28 +41,53 @@ const log = [
 const nameParts = profile.name.split(" ");
 ---
 
-<SiteLayout locale={locale} title={t.meta.homeTitle} fullTitle description={t.meta.homeDescription} path="/" ogType="profile">
+<SiteLayout
+  locale={locale}
+  title={t.meta.homeTitle}
+  fullTitle
+  description={t.meta.homeDescription}
+  path="/"
+  ogType="profile"
+>
   <div class="home" data-parallax>
     <section class="identity" aria-labelledby="home-title">
       <p class="eyebrow label materialize" style="--delay:100ms">
-        <span class="dot" aria-hidden="true"></span>{t.home.eyebrow}
+        <span class="dot" aria-hidden="true"></span>
+        {t.home.eyebrow}
       </p>
-      <p class="greeting materialize" style="--delay:180ms">{t.home.greeting}</p>
+      <p class="greeting materialize" style="--delay:180ms">
+        {t.home.greeting}
+      </p>
       <h1 id="home-title" class="name glow-text materialize" style="--delay:240ms">
-        {nameParts.map((part) => <span>{part}</span>)}
+        {nameParts.map((part) => (
+          <span>{part}</span>
+        ))}
       </h1>
-      <p class="role label materialize" style="--delay:320ms">{pick(profile.role, locale)}</p>
-      <p class="tagline materialize" style="--delay:380ms">{pick(profile.tagline, locale)}</p>
+      <p class="role label materialize" style="--delay:320ms">
+        {pick(profile.role, locale)}
+      </p>
+      <p class="tagline materialize" style="--delay:380ms">
+        {pick(profile.tagline, locale)}
+      </p>
 
       <nav class="actions materialize" style="--delay:460ms" aria-label={t.home.explore}>
         <a class="action" href={localizePath("/about", locale)}>
-          <span class="action-index" aria-hidden="true">01</span>{t.home.aboutCta}
+          <span class="action-index" aria-hidden="true">
+            01
+          </span>
+          {t.home.aboutCta}
         </a>
         <a class="action" href={localizePath("/projects", locale)}>
-          <span class="action-index" aria-hidden="true">02</span>{t.home.projectsCta}
+          <span class="action-index" aria-hidden="true">
+            02
+          </span>
+          {t.home.projectsCta}
         </a>
         <button class="action action-amber js-only" type="button" data-open-assistant>
-          <span class="action-index" aria-hidden="true">03</span>{t.home.assistantCta}
+          <span class="action-index" aria-hidden="true">
+            03
+          </span>
+          {t.home.assistantCta}
         </button>
       </nav>
       <p class="hint micro js-only">{format(t.home.assistantHint, { key: "` / Ctrl+K" })}</p>
@@ -78,7 +102,14 @@ const nameParts = profile.name.split(" ");
       <div class="callout callout-br" aria-hidden="true">
         <LeaderLine width={110} height={46} flip />
         <span class="micro">
-          Inspect <b class="readout text-amber" data-readout="panel">P-01</b> · stress <b class="readout" data-readout="stress">0.08</b>
+          Inspect{" "}
+          <b class="readout text-amber" data-readout="panel">
+            P-01
+          </b>{" "}
+          · stress{" "}
+          <b class="readout" data-readout="stress">
+            0.08
+          </b>
         </span>
       </div>
     </div>
@@ -86,7 +117,13 @@ const nameParts = profile.name.split(" ");
     <aside class="diagnostics" aria-label={t.home.diagnostics}>
       <Panel label={t.home.diagnostics} code="DX-07" class="relative overflow-hidden" materialize delay={520}>
         <div class="gauges">
-          <Gauge value={gradeScore / gradeMax} display={String(gradeScore)} label={`${t.about.grade} /${gradeMax}`} size={104} tone="amber" />
+          <Gauge
+            value={gradeScore / gradeMax}
+            display={String(gradeScore)}
+            label={`${t.about.grade} /${gradeMax}`}
+            size={104}
+            tone="amber"
+          />
           <Gauge
             value={completed / Math.max(projects.length, 1)}
             display={`${completed}/${projects.length}`}
@@ -100,11 +137,32 @@ const nameParts = profile.name.split(" ");
 
       <Panel label={t.home.readouts} code="RD-02" materialize delay={620}>
         <dl class="readouts">
-          <div><dt class="micro">{t.status.localTime} · {t.status.location}</dt><dd class="readout" data-readout="clock">--:--:--</dd></div>
-          <div><dt class="micro">{t.status.uptime}</dt><dd class="readout" data-readout="uptime">00:00:00</dd></div>
-          <div><dt class="micro">{t.home.coordinates}</dt><dd class="readout">{coordinates}</dd></div>
-          <div><dt class="micro">{t.home.degree}</dt><dd class="readout">{t.home.degreeValue}</dd></div>
-          <div class="wide"><dt class="micro">{t.home.focus}</dt><dd class="readout text-amber">{t.home.focusValue}</dd></div>
+          <div>
+            <dt class="micro">
+              {t.status.localTime} · {t.status.location}
+            </dt>
+            <dd class="readout" data-readout="clock">
+              --:--:--
+            </dd>
+          </div>
+          <div>
+            <dt class="micro">{t.status.uptime}</dt>
+            <dd class="readout" data-readout="uptime">
+              00:00:00
+            </dd>
+          </div>
+          <div>
+            <dt class="micro">{t.home.coordinates}</dt>
+            <dd class="readout">{coordinates}</dd>
+          </div>
+          <div>
+            <dt class="micro">{t.home.degree}</dt>
+            <dd class="readout">{t.home.degreeValue}</dd>
+          </div>
+          <div class="wide">
+            <dt class="micro">{t.home.focus}</dt>
+            <dd class="readout text-amber">{t.home.focusValue}</dd>
+          </div>
         </dl>
         <Ticker lines={log} rows={5} class="mt-4" />
       </Panel>
@@ -216,11 +274,16 @@ const nameParts = profile.name.split(" ");
     box-shadow: inset 0 0 0 1px rgb(79 210 255 / 0.45);
     cursor: pointer;
     clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
-    transition: background-color var(--t-fast), box-shadow var(--t-fast), color var(--t-fast);
+    transition:
+      background-color var(--t-fast),
+      box-shadow var(--t-fast),
+      color var(--t-fast);
   }
   .action:hover {
     background: rgb(79 210 255 / 0.18);
-    box-shadow: inset 0 0 0 1px var(--cyan), inset 0 0 18px rgb(79 210 255 / 0.25);
+    box-shadow:
+      inset 0 0 0 1px var(--cyan),
+      inset 0 0 18px rgb(79 210 255 / 0.25);
     text-shadow: none;
   }
   .action-amber {
@@ -230,7 +293,9 @@ const nameParts = profile.name.split(" ");
   }
   .action-amber:hover {
     background: rgb(255 179 71 / 0.16);
-    box-shadow: inset 0 0 0 1px var(--amber), inset 0 0 18px rgb(255 179 71 / 0.25);
+    box-shadow:
+      inset 0 0 0 1px var(--amber),
+      inset 0 0 18px rgb(255 179 71 / 0.25);
   }
   .action-index {
     font-family: var(--font-mono);

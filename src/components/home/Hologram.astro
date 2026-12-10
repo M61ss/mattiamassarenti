@@ -19,8 +19,19 @@ const { label } = Astro.props;
   </div>
   <canvas class="layer core" data-depth="0.9" aria-hidden="true"></canvas>
   <svg class="layer fallback-core" viewBox="-60 -60 120 120" aria-hidden="true" focusable="false">
-    <polygon points="0,-40 34.6,-20 34.6,20 0,40 -34.6,20 -34.6,-20" fill="none" stroke="var(--cyan)" stroke-width="1" vector-effect="non-scaling-stroke"></polygon>
-    <path d="M0 -40V40M-34.6 -20L34.6 20M34.6 -20L-34.6 20" stroke="var(--cyan-dim)" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+    <polygon
+      points="0,-40 34.6,-20 34.6,20 0,40 -34.6,20 -34.6,-20"
+      fill="none"
+      stroke="var(--cyan)"
+      stroke-width="1"
+      vector-effect="non-scaling-stroke"
+    ></polygon>
+    <path
+      d="M0 -40V40M-34.6 -20L34.6 20M34.6 -20L-34.6 20"
+      stroke="var(--cyan-dim)"
+      stroke-width="1"
+      vector-effect="non-scaling-stroke"
+    ></path>
     <circle r="4" fill="var(--core)"></circle>
   </svg>
   <p class="sr-only">{label}</p>
@@ -102,7 +113,9 @@ const { label } = Astro.props;
     height: 72%;
     opacity: 0;
     mix-blend-mode: screen;
-    transition: opacity 1.2s var(--ease-out), transform 0.6s var(--ease-out);
+    transition:
+      opacity 1.2s var(--ease-out),
+      transform 0.6s var(--ease-out);
   }
   .has-webgl .core {
     opacity: 1;
@@ -125,7 +138,13 @@ const { label } = Astro.props;
     width: 70%;
     height: 60%;
     transform: translateX(-50%);
-    background: conic-gradient(from -20deg at 50% 100%, transparent 0deg, rgb(79 210 255 / 0.09) 20deg, rgb(79 210 255 / 0.02) 40deg, transparent 40deg);
+    background: conic-gradient(
+      from -20deg at 50% 100%,
+      transparent 0deg,
+      rgb(79 210 255 / 0.09) 20deg,
+      rgb(79 210 255 / 0.02) 40deg,
+      transparent 40deg
+    );
     filter: blur(6px);
     pointer-events: none;
   }

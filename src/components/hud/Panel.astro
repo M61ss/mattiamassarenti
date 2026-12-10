@@ -33,22 +33,26 @@ const {
 ---
 
 <Tag
-  class:list={["panel brackets relative", solid && "panel-solid", tone === "amber" && "panel-amber", materialize && "materialize", className]}
+  class:list={[
+    "panel brackets relative",
+    solid && "panel-solid",
+    tone === "amber" && "panel-amber",
+    materialize && "materialize",
+    className,
+  ]}
   style={materialize ? `--delay:${delay}ms` : undefined}
   {...rest}
 >
-  {
-    (label || code) && (
-      <header class="panel-head flex items-center justify-between gap-4">
-        {label && <span class="label">{label}</span>}
-        {code && (
-          <span class="micro" aria-hidden="true">
-            {code}
-          </span>
-        )}
-      </header>
-    )
-  }
+  {(label || code) && (
+    <header class="panel-head flex items-center justify-between gap-4">
+      {label && <span class="label">{label}</span>}
+      {code && (
+        <span class="micro" aria-hidden="true">
+          {code}
+        </span>
+      )}
+    </header>
+  )}
   <slot />
 </Tag>
 
@@ -59,7 +63,9 @@ const {
     background-color: var(--glass-fill);
     backdrop-filter: blur(var(--glass-blur));
     -webkit-backdrop-filter: blur(var(--glass-blur));
-    box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 0 40px rgb(79 210 255 / 0.04);
+    box-shadow:
+      inset 0 0 0 1px var(--glass-edge),
+      inset 0 0 40px rgb(79 210 255 / 0.04);
   }
   .panel-solid {
     background-color: var(--glass-fill-strong);

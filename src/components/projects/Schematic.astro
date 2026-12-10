@@ -29,7 +29,15 @@ const kernelTimes = [
 
 // Eye scan: a gaze trace across frames
 const gaze = [
-  [250, 120], [262, 112], [280, 118], [291, 131], [284, 146], [268, 150], [256, 141], [262, 128], [276, 126],
+  [250, 120],
+  [262, 112],
+  [280, 118],
+  [291, 131],
+  [284, 146],
+  [268, 150],
+  [256, 141],
+  [262, 128],
+  [276, 126],
 ];
 ---
 
@@ -47,145 +55,154 @@ const gaze = [
   <!-- Blueprint frame -->
   <path class="frame" d="M4 18V4H18M382 4H396V18M396 242V256H382M18 256H4V242"></path>
   <g class="grid-lines">
-    {Array.from({ length: 9 }, (_, i) => <path d={`M${40 + i * 40} 8V252`} />)}
-    {Array.from({ length: 6 }, (_, i) => <path d={`M8 ${30 + i * 40}H392`} />)}
+    {Array.from({ length: 9 }, (_, i) => (
+      <path d={`M${40 + i * 40} 8V252`} />
+    ))}
+    {Array.from({ length: 6 }, (_, i) => (
+      <path d={`M8 ${30 + i * 40}H392`} />
+    ))}
   </g>
 
-  {
-    kind === "gpu-grid" && (
-      <g>
-        <text class="t-label" x="20" y="30">
-          BLOCKS 32×16 · N=1000
-        </text>
-        {blocks.map((block) => (
+  {kind === "gpu-grid" && (
+    <g>
+      <text class="t-label" x="20" y="30">
+        BLOCKS 32×16 · N=1000
+      </text>
+      {blocks.map((block) => (
+        <rect
+          class:list={["block", block.computed ? "block-on" : "block-mirror"]}
+          x={block.x}
+          y={block.y}
+          width="12"
+          height="12"
+          style={`--d:${(block.x + block.y) * 4}ms`}
+        />
+      ))}
+      <path class="diagonal" d="M20 40L170 190" />
+      <text class="t-small" x="96" y="206">
+        lower triangle + diagonal
+      </text>
+      <text class="t-label" x="226" y="30">
+        KERNEL TIME · ms
+      </text>
+      {kernelTimes.map((bar, index) => (
+        <g>
           <rect
-            class:list={["block", block.computed ? "block-on" : "block-mirror"]}
-            x={block.x}
-            y={block.y}
-            width="12"
-            height="12"
-            style={`--d:${(block.x + block.y) * 4}ms`}
+            class:list={["bar", index === 3 && "bar-best"]}
+            x={215 + index * 42}
+            y={210 - bar.ms * 0.62}
+            width="26"
+            height={bar.ms * 0.62}
           />
-        ))}
-        <path class="diagonal" d="M20 40L170 190" />
-        <text class="t-small" x="96" y="206">
-          lower triangle + diagonal
-        </text>
-        <text class="t-label" x="226" y="30">
-          KERNEL TIME · ms
-        </text>
-        {kernelTimes.map((bar, index) => (
-          <g>
-            <rect class:list={["bar", index === 3 && "bar-best"]} x={215 + index * 42} y={210 - bar.ms * 0.62} width="26" height={bar.ms * 0.62} />
-            <text class="t-small" x={228 + index * 42} y={203 - bar.ms * 0.62} text-anchor="middle">
-              {bar.ms}
-            </text>
-            <text class="t-label" x={228 + index * 42} y="226" text-anchor="middle">
-              {bar.label}
-            </text>
-          </g>
-        ))}
-        <path class="axis" d="M210 210H385" />
-        <text class="t-big" x="385" y="248" text-anchor="end">
-          49.8× vs CPU
-        </text>
-      </g>
-    )
-  }
-
-  {
-    kind === "rag-pipeline" && (
-      <g>
-        <text class="t-label" x="20" y="30">
-          ONLINE RAG · LOCAL LLM
-        </text>
-        <rect class="node" x="18" y="104" width="62" height="40" />
-        <text class="t-small" x="49" y="128" text-anchor="middle">
-          prompt
-        </text>
-        <path class="flow" d="M80 124H112" />
-        <g class="keywords">
-          <rect class="node node-amber" x="112" y="92" width="74" height="64" />
-          <text class="t-small t-amber" x="149" y="110" text-anchor="middle">
-            KeyBERT
+          <text class="t-small" x={228 + index * 42} y={203 - bar.ms * 0.62} text-anchor="middle">
+            {bar.ms}
           </text>
-          <circle cx="128" cy="126" r="3" class="dot" />
-          <circle cx="146" cy="138" r="3" class="dot" />
-          <circle cx="164" cy="124" r="3" class="dot" />
-          <circle cx="174" cy="142" r="3" class="dot" />
-          <path class="thin" d="M128 126L146 138L164 124L174 142" />
-        </g>
-        <path class="flow" d="M186 124H214" />
-        <g class="globe">
-          <circle cx="246" cy="124" r="32" class="node-c" />
-          <ellipse cx="246" cy="124" rx="14" ry="32" class="thin" />
-          <ellipse cx="246" cy="124" rx="32" ry="11" class="thin" />
-          <path class="thin" d="M214 124H278M246 92V156" />
-          <text class="t-small" x="246" y="174" text-anchor="middle">
-            web search
+          <text class="t-label" x={228 + index * 42} y="226" text-anchor="middle">
+            {bar.label}
           </text>
         </g>
-        <path class="flow" d="M278 124H300" />
-        <g class="docs">
-          <rect class="node" x="300" y="98" width="34" height="44" />
-          <rect class="node" x="305" y="103" width="34" height="44" />
-          <rect class="node" x="310" y="108" width="34" height="44" />
-          <path class="thin" d="M316 118H338M316 126H338M316 134H332" />
-        </g>
-        <path class="flow" d="M327 152V196H246" />
-        <path class="flow" d="M49 144V196H214" />
-        <g class="llm">
-          <polygon class="node-c" points="230,180 246,171 262,180 262,198 246,207 230,198" />
-          <text class="t-small" x="246" y="225" text-anchor="middle">
-            Ollama · HPC
-          </text>
-        </g>
-        <text class="t-big" x="385" y="248" text-anchor="end">
-          context + question
+      ))}
+      <path class="axis" d="M210 210H385" />
+      <text class="t-big" x="385" y="248" text-anchor="end">
+        49.8× vs CPU
+      </text>
+    </g>
+  )}
+
+  {kind === "rag-pipeline" && (
+    <g>
+      <text class="t-label" x="20" y="30">
+        ONLINE RAG · LOCAL LLM
+      </text>
+      <rect class="node" x="18" y="104" width="62" height="40" />
+      <text class="t-small" x="49" y="128" text-anchor="middle">
+        prompt
+      </text>
+      <path class="flow" d="M80 124H112" />
+      <g class="keywords">
+        <rect class="node node-amber" x="112" y="92" width="74" height="64" />
+        <text class="t-small t-amber" x="149" y="110" text-anchor="middle">
+          KeyBERT
+        </text>
+        <circle cx="128" cy="126" r="3" class="dot" />
+        <circle cx="146" cy="138" r="3" class="dot" />
+        <circle cx="164" cy="124" r="3" class="dot" />
+        <circle cx="174" cy="142" r="3" class="dot" />
+        <path class="thin" d="M128 126L146 138L164 124L174 142" />
+      </g>
+      <path class="flow" d="M186 124H214" />
+      <g class="globe">
+        <circle cx="246" cy="124" r="32" class="node-c" />
+        <ellipse cx="246" cy="124" rx="14" ry="32" class="thin" />
+        <ellipse cx="246" cy="124" rx="32" ry="11" class="thin" />
+        <path class="thin" d="M214 124H278M246 92V156" />
+        <text class="t-small" x="246" y="174" text-anchor="middle">
+          web search
         </text>
       </g>
-    )
-  }
-
-  {
-    kind === "eye-scan" && (
-      <g>
-        <text class="t-label" x="20" y="30">
-          SEGMENTATION · U-NET
-        </text>
-        <path class="node-c" d="M24 128 Q 110 52 196 128 Q 110 204 24 128 Z" />
-        <path class="sclera" d="M24 128 Q 110 52 196 128 Q 110 204 24 128 Z" fill={`url(#hatch-${kind})`} />
-        <circle cx="110" cy="128" r="38" class="iris" />
-        <circle cx="110" cy="128" r="16" class="pupil" />
-        <circle cx="122" cy="116" r="4" class="glint" />
-        <path class="thin" d="M110 80V176M62 128H158" />
-        <text class="t-small" x="110" y="214" text-anchor="middle">
-          sclera · iris · pupil
-        </text>
-
-        <text class="t-label" x="226" y="30">
-          GAZE SEQUENCE · MIL
-        </text>
-        <rect class="node" x="226" y="90" width="90" height="80" />
-        <polyline class="trace" points={gaze.map(([x, y]) => `${x},${y}`).join(" ")} />
-        {gaze.map(([x, y], index) => (
-          <circle cx={x} cy={y} r={index === gaze.length - 1 ? 4 : 2} class={index === gaze.length - 1 ? "dot-amber" : "dot"} />
-        ))}
-        {[0, 1, 2, 3, 4].map((i) => (
-          <g>
-            <rect class:list={["cell", i === 2 && "cell-attn"]} x={226 + i * 32} y="196" width="24" height="18" />
-            {i < 4 && <path class="thin" d={`M${250 + i * 32} 205H${258 + i * 32}`} />}
-          </g>
-        ))}
-        <text class="t-small" x="226" y="230">
-          LSTM · attention pooling
-        </text>
-        <text class="t-big" x="385" y="248" text-anchor="end">
-          4 datasets
+      <path class="flow" d="M278 124H300" />
+      <g class="docs">
+        <rect class="node" x="300" y="98" width="34" height="44" />
+        <rect class="node" x="305" y="103" width="34" height="44" />
+        <rect class="node" x="310" y="108" width="34" height="44" />
+        <path class="thin" d="M316 118H338M316 126H338M316 134H332" />
+      </g>
+      <path class="flow" d="M327 152V196H246" />
+      <path class="flow" d="M49 144V196H214" />
+      <g class="llm">
+        <polygon class="node-c" points="230,180 246,171 262,180 262,198 246,207 230,198" />
+        <text class="t-small" x="246" y="225" text-anchor="middle">
+          Ollama · HPC
         </text>
       </g>
-    )
-  }
+      <text class="t-big" x="385" y="248" text-anchor="end">
+        context + question
+      </text>
+    </g>
+  )}
+
+  {kind === "eye-scan" && (
+    <g>
+      <text class="t-label" x="20" y="30">
+        SEGMENTATION · U-NET
+      </text>
+      <path class="node-c" d="M24 128 Q 110 52 196 128 Q 110 204 24 128 Z" />
+      <path class="sclera" d="M24 128 Q 110 52 196 128 Q 110 204 24 128 Z" fill={`url(#hatch-${kind})`} />
+      <circle cx="110" cy="128" r="38" class="iris" />
+      <circle cx="110" cy="128" r="16" class="pupil" />
+      <circle cx="122" cy="116" r="4" class="glint" />
+      <path class="thin" d="M110 80V176M62 128H158" />
+      <text class="t-small" x="110" y="214" text-anchor="middle">
+        sclera · iris · pupil
+      </text>
+
+      <text class="t-label" x="226" y="30">
+        GAZE SEQUENCE · MIL
+      </text>
+      <rect class="node" x="226" y="90" width="90" height="80" />
+      <polyline class="trace" points={gaze.map(([x, y]) => `${x},${y}`).join(" ")} />
+      {gaze.map(([x, y], index) => (
+        <circle
+          cx={x}
+          cy={y}
+          r={index === gaze.length - 1 ? 4 : 2}
+          class={index === gaze.length - 1 ? "dot-amber" : "dot"}
+        />
+      ))}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g>
+          <rect class:list={["cell", i === 2 && "cell-attn"]} x={226 + i * 32} y="196" width="24" height="18" />
+          {i < 4 && <path class="thin" d={`M${250 + i * 32} 205H${258 + i * 32}`} />}
+        </g>
+      ))}
+      <text class="t-small" x="226" y="230">
+        LSTM · attention pooling
+      </text>
+      <text class="t-big" x="385" y="248" text-anchor="end">
+        4 datasets
+      </text>
+    </g>
+  )}
 </svg>
 
 <style>

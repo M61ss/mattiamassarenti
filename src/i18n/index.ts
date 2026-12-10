@@ -38,7 +38,8 @@ export function localizePath(path: string, locale: Locale): string {
 }
 
 /** The same page in another language. */
-export const switchLocalePath = (pathname: string, target: Locale): string => localizePath(stripLocale(pathname), target);
+export const switchLocalePath = (pathname: string, target: Locale): string =>
+  localizePath(stripLocale(pathname), target);
 
 export const alternates = (path: string) => locales.map((locale) => ({ locale, href: localizePath(path, locale) }));
 
@@ -46,4 +47,7 @@ export const formatNumber = (value: number, locale: Locale, options?: Intl.Numbe
   new Intl.NumberFormat(localeTags[locale].intl, options).format(value);
 
 export const formatList = (items: string[], locale: Locale): string =>
-  new Intl.ListFormat(localeTags[locale].intl, { style: "long", type: "conjunction" }).format(items);
+  new Intl.ListFormat(localeTags[locale].intl, {
+    style: "long",
+    type: "conjunction",
+  }).format(items);

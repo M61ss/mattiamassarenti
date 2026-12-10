@@ -21,7 +21,13 @@ const allSkills = groups.flatMap((group) => group.data.items);
 const coordinates = `${formatNumber(profile.location.latitude, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}°N ${formatNumber(profile.location.longitude, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}°E`;
 ---
 
-<SiteLayout locale={locale} title={t.meta.aboutTitle} description={t.meta.aboutDescription} path="/about" ogType="profile">
+<SiteLayout
+  locale={locale}
+  title={t.meta.aboutTitle}
+  description={t.meta.aboutDescription}
+  path="/about"
+  ogType="profile"
+>
   <div class="page">
     <header class="page-head">
       <p class="label eyebrow">{t.about.eyebrow}</p>
@@ -29,25 +35,27 @@ const coordinates = `${formatNumber(profile.location.latitude, locale, { minimum
     </header>
 
     <section class="intro" aria-label={t.about.title}>
-      {
-        profile.portrait.show && (
-          <Panel as="div" code="IMG-01" class="portrait-panel" materialize>
-            <HoloPortrait
-              src={profile.portrait.src}
-              alt={pick(profile.portrait.alt, locale)}
-              label={t.about.portraitLabel}
-              coordinates={coordinates}
-            />
-          </Panel>
-        )
-      }
+      {profile.portrait.show && (
+        <Panel as="div" code="IMG-01" class="portrait-panel" materialize>
+          <HoloPortrait
+            src={profile.portrait.src}
+            alt={pick(profile.portrait.alt, locale)}
+            label={t.about.portraitLabel}
+            coordinates={coordinates}
+          />
+        </Panel>
+      )}
       <Panel as="div" label={profile.name} code="BIO-01" solid materialize delay={120} class="bio">
         <p class="role label">{pick(profile.role, locale)}</p>
-        {paragraphs(pick(profile.bio, locale)).map((paragraph) => <p>{paragraph}</p>)}
+        {paragraphs(pick(profile.bio, locale)).map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
         <dl class="facts">
           <div>
             <dt class="micro">{t.home.coordinates}</dt>
-            <dd class="readout">{profile.location.city}, {pick(profile.location.country, locale)}</dd>
+            <dd class="readout">
+              {profile.location.city}, {pick(profile.location.country, locale)}
+            </dd>
           </div>
           <div>
             <dt class="micro">{t.home.degree}</dt>
@@ -62,38 +70,53 @@ const coordinates = `${formatNumber(profile.location.latitude, locale, { minimum
     </section>
 
     <section class="block" aria-labelledby="career-title">
-      <h2 id="career-title" class="section-title"><span class="micro" aria-hidden="true">01</span>{t.about.career}</h2>
+      <h2 id="career-title" class="section-title">
+        <span class="micro" aria-hidden="true">
+          01
+        </span>
+        {t.about.career}
+      </h2>
       <Timeline entries={career} locale={locale} />
     </section>
 
     <section class="block" aria-labelledby="skills-title">
-      <h2 id="skills-title" class="section-title"><span class="micro" aria-hidden="true">02</span>{t.about.skills}</h2>
+      <h2 id="skills-title" class="section-title">
+        <span class="micro" aria-hidden="true">
+          02
+        </span>
+        {t.about.skills}
+      </h2>
       <div class="skills">
         <div class="skill-lists">
-          {
-            groups.map((group, index) => (
-              <Panel as="div" label={pick(group.data.title, locale)} code={`SK-0${index + 1}`}>
-                <ul class="chips">
-                  {group.data.items.map((item) => (
-                    <li class="chip">
-                      {item.name}
-                      <span class="chip-area micro">{t.about.areas[item.area]}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
-            ))
-          }
+          {groups.map((group, index) => (
+            <Panel as="div" label={pick(group.data.title, locale)} code={`SK-0${index + 1}`}>
+              <ul class="chips">
+                {group.data.items.map((item) => (
+                  <li class="chip">
+                    {item.name}
+                    <span class="chip-area micro">{t.about.areas[item.area]}</span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          ))}
         </div>
         <figure class="network-figure">
           <SkillNetwork skills={allSkills} areaLabels={t.about.areas} />
-          <figcaption class="micro">{t.about.network} · {t.about.networkCaption}</figcaption>
+          <figcaption class="micro">
+            {t.about.network} · {t.about.networkCaption}
+          </figcaption>
         </figure>
       </div>
     </section>
 
     <section class="block" aria-labelledby="contacts-title">
-      <h2 id="contacts-title" class="section-title"><span class="micro" aria-hidden="true">03</span>{t.about.contacts}</h2>
+      <h2 id="contacts-title" class="section-title">
+        <span class="micro" aria-hidden="true">
+          03
+        </span>
+        {t.about.contacts}
+      </h2>
       <Panel as="div" code="COM-01" class="contacts" tone="amber">
         <p>{t.about.contactsIntro}</p>
         <ul class="contact-list">
@@ -106,19 +129,17 @@ const coordinates = `${formatNumber(profile.location.latitude, locale, { minimum
               </span>
             </a>
           </li>
-          {
-            profile.socials.map((social) => (
-              <li>
-                <a class="contact" href={social.href} rel="me">
-                  <SocialIcon name={social.id} />
-                  <span>
-                    <span class="micro">{social.label}</span>
-                    <span class="contact-value">{social.handle}</span>
-                  </span>
-                </a>
-              </li>
-            ))
-          }
+          {profile.socials.map((social) => (
+            <li>
+              <a class="contact" href={social.href} rel="me">
+                <SocialIcon name={social.id} />
+                <span>
+                  <span class="micro">{social.label}</span>
+                  <span class="contact-value">{social.handle}</span>
+                </span>
+              </a>
+            </li>
+          ))}
         </ul>
       </Panel>
     </section>
@@ -230,7 +251,9 @@ const coordinates = `${formatNumber(profile.location.latitude, locale, { minimum
     text-decoration: none;
     color: var(--cyan);
     box-shadow: inset 0 0 0 1px rgb(79 210 255 / 0.2);
-    transition: background-color var(--t-fast), box-shadow var(--t-fast);
+    transition:
+      background-color var(--t-fast),
+      box-shadow var(--t-fast);
   }
   .contact > span {
     display: flex;

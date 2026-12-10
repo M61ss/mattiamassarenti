@@ -38,8 +38,12 @@ const valueEnd = start + (end - start) * clamped;
       y="6"
       text-anchor="middle"
       fill="var(--core)"
-      style="font-family:var(--font-mono);font-size:17px;font-variant-numeric:tabular-nums">{display ?? `${Math.round(clamped * 100)}%`}</text
+      style="font-family:var(--font-mono);font-size:17px;font-variant-numeric:tabular-nums"
     >
+      {display ?? `${Math.round(clamped * 100)}%`}
+    </text>
   </svg>
-  <figcaption class="micro text-center" style="color:var(--cyan)">{label}</figcaption>
+  <figcaption class="micro text-center" style="color:var(--cyan)">
+    {label}
+  </figcaption>
 </figure>

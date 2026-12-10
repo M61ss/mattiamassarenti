@@ -12,44 +12,46 @@ const t = useTranslations(locale);
 ---
 
 <ol class="timeline">
-  {
-    entries.map((entry, index) => {
-      const data = entry.data;
-      return (
-        <li class="entry materialize" style={`--delay:${200 + index * 120}ms`}>
-          <span class="node" aria-hidden="true" />
-          <div class="entry-head">
-            <span class="period readout">{pick(data.period, locale)}</span>
-            {data.grade && (
-              <span class="grade micro">
-                {t.about.grade} <b class="readout">{data.grade}</b>
-              </span>
-            )}
-          </div>
-          <h3 class="entry-title">{pick(data.title, locale)}</h3>
-          <p class="institution">
-            {data.institutionUrl ? <a href={data.institutionUrl}>{pick(data.institution, locale)}</a> : pick(data.institution, locale)}
-            <span class="place"> · {data.place}</span>
-          </p>
-          <p class="description">{pick(data.description, locale)}</p>
-          {data.links.length > 0 && (
-            <ul class="links">
-              {data.links.map((link) => (
-                <li>
-                  <a class="file-link" href={link.href} type={link.kind === "pdf" ? "application/pdf" : undefined}>
-                    <span class="micro" aria-hidden="true">
-                      {link.kind === "pdf" ? "PDF" : "LINK"}
-                    </span>
-                    {pick(link.label, locale)}
-                  </a>
-                </li>
-              ))}
-            </ul>
+  {entries.map((entry, index) => {
+    const data = entry.data;
+    return (
+      <li class="entry materialize" style={`--delay:${200 + index * 120}ms`}>
+        <span class="node" aria-hidden="true" />
+        <div class="entry-head">
+          <span class="period readout">{pick(data.period, locale)}</span>
+          {data.grade && (
+            <span class="grade micro">
+              {t.about.grade} <b class="readout">{data.grade}</b>
+            </span>
           )}
-        </li>
-      );
-    })
-  }
+        </div>
+        <h3 class="entry-title">{pick(data.title, locale)}</h3>
+        <p class="institution">
+          {data.institutionUrl ? (
+            <a href={data.institutionUrl}>{pick(data.institution, locale)}</a>
+          ) : (
+            pick(data.institution, locale)
+          )}
+          <span class="place"> · {data.place}</span>
+        </p>
+        <p class="description">{pick(data.description, locale)}</p>
+        {data.links.length > 0 && (
+          <ul class="links">
+            {data.links.map((link) => (
+              <li>
+                <a class="file-link" href={link.href} type={link.kind === "pdf" ? "application/pdf" : undefined}>
+                  <span class="micro" aria-hidden="true">
+                    {link.kind === "pdf" ? "PDF" : "LINK"}
+                  </span>
+                  {pick(link.label, locale)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    );
+  })}
 </ol>
 
 <style>
