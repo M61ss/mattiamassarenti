@@ -190,12 +190,21 @@ test("the dock comes up only when the windows need it", async ({ page, isMobile 
   const settings = win(page, "settings");
   await settled(page, "settings");
   await expect(dock).toBeHidden();
+  const icon = page.locator('.desk-icons [data-app="trash"]');
+  await expect(icon).toBeVisible();
   await settings.getByRole("button", { name: "Maximize" }).click();
   await expect(dock).toBeVisible();
-  // J.A.R.V.I.S. is the small "Ask" bar in it.
-  await expect(dock.locator(".dock-ask")).toBeVisible();
+  // The desktop icons step back while the dock has them all.
+  await expect(icon).toBeHidden();
+  // J.A.R.V.I.S. is a small "Ask" bar beside the dock, to its left, not in it.
+  const ask = dock.locator(".dock-ask");
+  await expect(ask).toBeVisible();
+  await expect(dock.locator(".dock-list .dock-ask")).toHaveCount(0);
+  const [askBox, listBox] = [(await ask.boundingBox())!, (await dock.locator(".dock-list").boundingBox())!];
+  expect(askBox.x + askBox.width).toBeLessThanOrEqual(listBox.x);
   await settings.getByRole("button", { name: "Restore" }).click();
   await expect(dock).toBeHidden();
+  await expect(icon).toBeVisible();
   // Half the screen under windows brings it up too.
   await page.locator('.desk-icons [data-open="about"]').click();
   await expect(win(page, "about")).toBeVisible();
@@ -233,18 +242,24 @@ test("J.A.R.V.I.S. slides up from the bar, comes off as a window, and stays one 
   await page.goto("/");
   const jarvis = win(page, "jarvis");
   const ask = page.locator(".desk-ask");
-  // The first visit opens the drawer; Escape puts it away.
+  // The first visit opens the drawer; Escape puts it away, back into the bar.
   await expect(jarvis).toHaveClass(/is-drawer/);
   await page.keyboard.press("Escape");
   await expect(jarvis).toBeHidden();
+  await expect(ask).not.toHaveClass(/is-away/);
 
   await ask.click();
   await expect(jarvis).toHaveClass(/is-drawer/);
   await expect(ask).toHaveAttribute("aria-expanded", "true");
+  // The bar grows into the terminal: while the drawer is open it is the terminal.
+  await expect(ask).toHaveClass(/is-away/);
   await settled(page, "jarvis");
   const drawer = (await jarvis.boundingBox())!;
   const bar = (await ask.boundingBox())!;
-  expect(drawer.y + drawer.height).toBeLessThanOrEqual(bar.y);
+  // It covers the bar it grew from: the two share their bottom edge, and the drawer is wider.
+  expect(Math.abs(drawer.y + drawer.height - (bar.y + bar.height))).toBeLessThanOrEqual(2);
+  expect(drawer.x).toBeLessThanOrEqual(bar.x);
+  expect(drawer.x + drawer.width).toBeGreaterThanOrEqual(bar.x + bar.width);
 
   // Pulled by its title bar, it becomes a window that follows the pointer.
   await jarvis.locator("[data-win-bar]").hover({ position: { x: 120, y: 15 } });
@@ -252,6 +267,8 @@ test("J.A.R.V.I.S. slides up from the bar, comes off as a window, and stays one 
   await page.mouse.move(drawer.x + 120 - 200, drawer.y + 15 - 60, { steps: 8 });
   await page.mouse.up();
   await expect(jarvis).not.toHaveClass(/is-drawer/);
+  // Pulled off, the terminal leaves the bar behind, back as it was.
+  await expect(ask).not.toHaveClass(/is-away/);
   const detached = (await jarvis.boundingBox())!;
   expect(Math.round(detached.x)).toBe(Math.round(drawer.x - 200));
   await expect(jarvis.getByRole("button", { name: "Maximize" })).toBeVisible();
@@ -313,7 +330,10 @@ test("on phones apps fill the screen and the home bar goes back", async ({ page,
   await expect(page.getByRole("button", { name: "Home" })).toBeHidden();
 });
 
-test("the apps stand round J.A.R.V.I.S.'s core, the same distance away, each with its name", async ({ page }) => {
+test("the apps stand round J.A.R.V.I.S.'s core, the same distance away, each with its name", async ({
+  page,
+  isMobile,
+}) => {
   await page.goto("/");
   await page.keyboard.press("Escape");
   const core = (await page.locator(".wall-core").boundingBox())!;
@@ -332,6 +352,13 @@ test("the apps stand round J.A.R.V.I.S.'s core, the same distance away, each wit
   expect(angles).toEqual([-120, -60, 0, 60, 120]);
   for (const name of ["About me", "Projects", "Résumé", "Settings", "Recycle bin"]) {
     await expect(icons.getByText(name, { exact: true })).toBeVisible();
+  }
+  // On phones the ring sits below the name card, not far from it.
+  if (isMobile) {
+    const card = (await page.locator(".identity").boundingBox())!;
+    const top = (await icons.locator('[data-app="resume"]').boundingBox())!;
+    expect(top.y).toBeGreaterThan(card.y + card.height);
+    expect(top.y - (card.y + card.height)).toBeLessThan(120);
   }
   // The terminal has no icon: the "Ask J.A.R.V.I.S." bar is under the core.
   await expect(page.locator('.desk-icons [data-open="jarvis"]')).toHaveCount(0);
