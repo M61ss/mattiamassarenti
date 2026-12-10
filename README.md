@@ -62,7 +62,7 @@ Copy [`.env.example`](.env.example) to `.env` for local work. On Netlify, set th
 
 | Variable               | Required | Default                        | Purpose                                                      |
 | ---------------------- | -------- | ------------------------------ | ------------------------------------------------------------ |
-| `ANTHROPIC_API_KEY`    | yes\*    | none                           | Key for the assistant function. Read only on the server.     |
+| `ANTHROPIC_API_KEY`    | no\*     | none                           | Key for the assistant function. Read only on the server.     |
 | `ASSISTANT_MODEL`      | no       | `claude-haiku-5-5`             | Claude model for free-form answers                           |
 | `ASSISTANT_RATE_LIMIT` | no       | `8`                            | Questions per visitor IP per minute, per function instance   |
 | `SITE_URL`             | no       | `https://mattiamassarenti.com` | Canonical URLs, sitemap, and the origin the function accepts |
@@ -132,11 +132,33 @@ visitor types a line
 ## Deploying to Netlify
 
 1. Push the repository to GitHub, then in Netlify choose **Add new project → Import an existing project** and pick it. The settings come from [`netlify.toml`](netlify.toml): build command `npm run build`, publish directory `dist`, functions in `netlify/functions`, Node 22.
-2. Under **Site configuration → Environment variables**, add `ANTHROPIC_API_KEY` (scope: Functions). Optionally add `ASSISTANT_MODEL` and `ASSISTANT_RATE_LIMIT` (Functions), and `SITE_URL=https://mattiamassarenti.com` (Builds and Functions, because the build uses it for canonical URLs).
+2. Under **Site configuration → Environment variables**, optionally add `ANTHROPIC_API_KEY` (see [Turning on AI answers](#turning-on-ai-answers); the site works without it). Optionally add `ASSISTANT_MODEL` and `ASSISTANT_RATE_LIMIT` (Functions), and `SITE_URL=https://mattiamassarenti.com` (Builds and Functions, because the build uses it for canonical URLs).
 3. Deploy. Check that `https://<site>/api/assistant` answers a `POST` (for example by asking the terminal a question), and that `robots.txt` and `sitemap-index.xml` are there.
 4. Under **Domain management**, add `mattiamassarenti.com` and follow Netlify's DNS instructions. HTTPS is provisioned automatically.
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type check, lint, formatting check, unit tests and Playwright smoke tests on every push and pull request.
+
+## Turning on AI answers
+
+The site ships without an API key: every page works, the terminal's commands work, and free-form questions get the "offline" reply. To let J.A.R.V.I.S. answer questions:
+
+1. **Get an Anthropic API key.**
+   1. Sign in at [console.anthropic.com](https://console.anthropic.com).
+   2. Under **Billing**, buy a small amount of prepaid credit. This is pay-as-you-go, not a subscription: credit only goes down as questions are asked (about $0.0005 each, see [How the assistant works](#how-the-assistant-works)).
+   3. Under **Limits**, set a monthly spend limit.
+   4. Under **API keys**, create a key and copy it. It is shown only once.
+2. **Add it to Netlify.**
+   1. Open **Site configuration → Environment variables → Add a variable → Add a single variable**.
+   2. Key: `ANTHROPIC_API_KEY`. Value: the key. Same value for all deploy contexts.
+   3. If your plan offers **Specific scopes**, tick only **Functions**; otherwise leave **All scopes**. Either is safe: only the function reads it, and Astro exposes to the browser only variables prefixed with `PUBLIC_`.
+   4. Tick **Contains secret values** if available.
+
+   With the [Netlify CLI](https://docs.netlify.com/cli/get-started/) instead: `npx netlify env:set ANTHROPIC_API_KEY "<key>" --scope functions --secret`.
+
+3. **Redeploy:** **Deploys → Trigger deploy → Deploy site**. Environment variables apply only to new deploys.
+4. **Check:** open the terminal on the live site and ask a question, for example "What did Mattia write his thesis about?". If you still get the offline reply, look at **Logs → Functions → assistant**. A line saying `authentication failed: check ANTHROPIC_API_KEY` means the key is wrong.
+
+To switch the answers off again, delete the variable and redeploy. When the credit runs out the site behaves as if there were no key.
 
 ## Design credits
 
