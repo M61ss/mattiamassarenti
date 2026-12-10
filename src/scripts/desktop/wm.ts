@@ -53,6 +53,10 @@ interface HistoryState {
   desktop: true;
   /** Route windows open at this point in history, back to front. */
   open: WindowId[];
+  /** How many entries this site added on top of the one it started from (or last came home to). */
+  depth?: number;
+  /** On phones: J.A.R.V.I.S.'s dialog is open in this entry, so the back button closes it. */
+  jarvis?: boolean;
 }
 
 export interface OpenOptions {
@@ -275,16 +279,47 @@ export function createWindowManager() {
 
   const samePath = (a: string, b: string) => a.replace(/\/$/, "") === b.replace(/\/$/, "");
 
+  const currentState = () => history.state as HistoryState | null;
+  /** A step back through history is under way: wait for its popstate. */
+  let travelling = false;
+  const phoneDialogOpen = () => wins.has("jarvis") && isPhoneDialog("jarvis");
+
   /** The address bar shows the frontmost window that is a page, or the desktop. */
   function syncAddress(push: boolean) {
     const front = frontRoute();
     const href = front?.el.dataset.route ?? homeHref;
     document.title = front ? `${front.el.dataset.title} · ${siteName}` : homeTitle;
-    if (samePath(location.pathname, href)) {
-      history.replaceState(historyState(), "", location.href);
+    if (travelling) return;
+    const state = currentState();
+    const depth = state?.depth ?? 0;
+    const dialog = phoneDialogOpen();
+    // On a phone J.A.R.V.I.S.'s dialog has an entry of its own: the back button
+    // closes it, and closing it goes back past it.
+    if (dialog && !state?.jarvis) {
+      history.pushState({ ...historyState(), depth: depth + 1, jarvis: true }, "", location.href);
       return;
     }
-    history[push ? "pushState" : "replaceState"](historyState(), "", href);
+    if (state?.jarvis && !dialog) {
+      travelling = true;
+      history.back();
+      return;
+    }
+    // On a phone, home is the entry the apps were opened from: go back to it
+    // instead of writing home over the app's entry, so that the back button
+    // always goes somewhere, and from home leaves the site.
+    if (!push && !front && depth > 0 && phoneQuery.matches) {
+      travelling = true;
+      history.go(-depth);
+      return;
+    }
+    // Replacing keeps what the entry already says (its depth, J.A.R.V.I.S.'s dialog).
+    const replaced = { ...currentState(), ...historyState() };
+    if (samePath(location.pathname, href)) {
+      history.replaceState(replaced, "", location.href);
+      return;
+    }
+    if (push) history.pushState({ ...historyState(), depth: depth + 1, jarvis: dialog || undefined }, "", href);
+    else history.replaceState(replaced, "", href);
     // The language links keep pointing at the same page in the other language.
     document.querySelectorAll<HTMLAnchorElement>("a[data-set-locale]").forEach((link) => {
       const target = link.dataset.setLocale;
@@ -724,13 +759,18 @@ export function createWindowManager() {
   /* ---------- history ---------- */
 
   window.addEventListener("popstate", (event) => {
+    travelling = false;
     const state = event.state as HistoryState | null;
+    // Back past J.A.R.V.I.S.'s dialog closes it; forward does not bring it back.
+    if (!state?.jarvis && phoneDialogOpen()) close("jarvis", { sync: false });
+    else if (state?.jarvis && !phoneDialogOpen()) history.replaceState({ ...state, jarvis: undefined }, "");
     const wanted = state?.desktop
       ? state.open
       : ([windowForPath(stripLocale(location.pathname))].filter(Boolean) as WindowId[]);
-    // Close the pages opened after this entry, reopen the ones it had.
+    // Close the pages opened after this entry, reopen the ones it had. Minimized
+    // ones are already out of sight: they stay where they wait.
     for (const win of [...wins.values()]) {
-      if (isRoute(win) && !wanted.includes(win.id)) close(win.id, { sync: false });
+      if (isRoute(win) && !win.minimized && !wanted.includes(win.id)) close(win.id, { sync: false });
     }
     for (const id of wanted) open(id, { push: false, focus: false });
     const front = frontRoute();
@@ -778,7 +818,7 @@ export function createWindowManager() {
       const state = saved?.find((each) => each.id === initialId);
       open(initialId, { push: false, focus: false, animate: !state, state });
     }
-    history.replaceState(historyState(), "", location.href);
+    history.replaceState({ ...historyState(), depth: 0 }, "", location.href);
     return saved === null;
   }
 
