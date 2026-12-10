@@ -1,0 +1,153 @@
+---
+/**
+ * The portrait as a holographic field scan: cyan duotone, scanlines, a
+ * triangulated mesh over the terrain and lock-on brackets on the subject.
+ * Toggle it with `portrait.show` in src/content/profile.yaml.
+ */
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import ScanLine from "../hud/ScanLine.astro";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  label: string;
+  coordinates: string;
+}
+
+const { src, alt, label, coordinates } = Astro.props;
+
+// Triangulated mesh over the upper part of the frame (terrain)
+const cell = 11;
+const rowHeight = 8;
+const mesh: string[] = [];
+for (let row = 0; row < 5; row += 1) {
+  const y = 6 + row * rowHeight;
+  const offset = row % 2 ? cell / 2 : 0;
+  for (let x = offset - cell; x <= 100 + cell; x += cell) {
+    mesh.push(`M${x} ${y}h${cell}`);
+    mesh.push(`M${x} ${y}l${-cell / 2} ${rowHeight}M${x} ${y}l${cell / 2} ${rowHeight}`);
+  }
+}
+---
+
+<figure class="portrait">
+  <div class="frame">
+    <Image src={src} alt={alt} widths={[360, 540, 720]} sizes="(min-width: 1024px) 360px, 90vw" class="photo" loading="lazy" />
+    <div class="tint" aria-hidden="true"></div>
+    <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="mesh" d={mesh.join("")}></path>
+      <!-- Lock-on brackets around the subject -->
+      <path class="lock" d="M39 43h4M39 43v4M57 43h-4M57 43v4M39 80h4M39 80v-4M57 80h-4M57 80v-4"></path>
+      <path class="lead" d="M57 52 L68 46 H86"></path>
+      <circle class="peak" cx="55" cy="6" r="1.2"></circle>
+      <path class="lead" d="M55 6 L46 13 H24"></path>
+    </svg>
+    <span class="tag tag-subject micro" aria-hidden="true">Subject · M.M.</span>
+    <span class="tag tag-peak micro" aria-hidden="true">Peak · lock</span>
+    <ScanLine period={6} />
+  </div>
+  <figcaption class="caption">
+    <span class="label">{label}</span>
+    <span class="micro">{coordinates}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .portrait {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .frame {
+    --scan-distance: 100%;
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--cyan);
+    box-shadow: inset 0 0 0 1px var(--glass-edge);
+  }
+  .frame :global(.scanline) {
+    --scan-distance: 40rem;
+  }
+  .photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.25) brightness(0.95);
+    mix-blend-mode: multiply;
+  }
+  /* Lift the highlights towards ice-white and add scanlines */
+  .tint {
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(to bottom, rgb(2 7 13 / 0.35) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at 50% 40%, transparent 40%, rgb(2 7 13 / 0.75) 100%),
+      linear-gradient(to bottom, rgb(155 231 255 / 0.15), rgb(2 7 13 / 0.35));
+    mix-blend-mode: normal;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .overlay path,
+  .overlay circle {
+    vector-effect: non-scaling-stroke;
+    fill: none;
+  }
+  .mesh {
+    stroke: var(--core);
+    stroke-width: 0.6;
+    opacity: 0.22;
+  }
+  .lock {
+    stroke: var(--amber);
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 3px var(--glow-amber));
+    animation: lock 3.2s var(--ease-out) infinite;
+  }
+  .lead {
+    stroke: var(--core);
+    stroke-width: 1;
+    opacity: 0.8;
+  }
+  .peak {
+    stroke: var(--core);
+    stroke-width: 1;
+  }
+  @keyframes lock {
+    0%,
+    70%,
+    100% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 0.2;
+    }
+    85% {
+      opacity: 1;
+    }
+  }
+  .tag {
+    position: absolute;
+    color: var(--core);
+    background: rgb(2 7 13 / 0.65);
+    padding: 0.15rem 0.35rem;
+  }
+  .tag-subject {
+    top: 41%;
+    right: 3%;
+  }
+  .tag-peak {
+    top: 9.5%;
+    left: 3%;
+  }
+  .caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+</style>

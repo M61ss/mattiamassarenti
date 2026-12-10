@@ -1,0 +1,119 @@
+---
+/**
+ * Circos-style skill network: every skill sits on a circle grouped by area,
+ * chords link skills from the same area, arcs and labels mark each area.
+ * Purely decorative: the same skills are listed as text next to it.
+ */
+import { arcPath, polar } from "../../lib/svg";
+
+type Area = "systems" | "gpu" | "ai" | "data" | "web" | "jvm" | "tooling" | "os" | "embedded";
+
+interface Props {
+  skills: Array<{ name: string; area: Area }>;
+  areaLabels: Record<Area, string>;
+}
+
+const { skills, areaLabels } = Astro.props;
+const areaOrder: Area[] = ["ai", "data", "gpu", "systems", "embedded", "os", "tooling", "jvm", "web"];
+const sorted = [...skills].sort((a, b) => areaOrder.indexOf(a.area) - areaOrder.indexOf(b.area));
+
+const gapDeg = 6;
+const areasPresent = areaOrder.filter((area) => sorted.some((skill) => skill.area === area));
+const step = (360 - gapDeg * areasPresent.length) / sorted.length;
+const R = 150;
+
+let cursor = gapDeg / 2;
+const nodes: Array<{ name: string; area: Area; angle: number }> = [];
+const arcs: Array<{ area: Area; start: number; end: number }> = [];
+for (const area of areasPresent) {
+  const start = cursor;
+  for (const skill of sorted.filter((s) => s.area === area)) {
+    nodes.push({ ...skill, angle: cursor + step / 2 });
+    cursor += step;
+  }
+  arcs.push({ area, start, end: cursor });
+  cursor += gapDeg;
+}
+
+const chords: string[] = [];
+for (let i = 0; i < nodes.length; i += 1) {
+  for (let j = i + 1; j < nodes.length; j += 1) {
+    if (nodes[i]!.area !== nodes[j]!.area) continue;
+    const [x1, y1] = polar(R - 6, nodes[i]!.angle);
+    const [x2, y2] = polar(R - 6, nodes[j]!.angle);
+    chords.push(`M${x1} ${y1}Q0 0 ${x2} ${y2}`);
+  }
+}
+// A few cross-area bridges that reflect how the skills are actually used together
+const bridges: Array<[string, string]> = [
+  ["CUDA", "C++"],
+  ["PyTorch", "CUDA"],
+  ["NumPy", "Python"],
+  ["Pandas", "Jupyter Notebook"],
+  ["Bash", "tmux"],
+  ["Kotlin", "Android Studio"],
+];
+const find = (name: string) => nodes.find((node) => node.name === name);
+const bridgePaths = bridges.flatMap(([a, b]) => {
+  const from = find(a);
+  const to = find(b);
+  if (!from || !to) return [];
+  const [x1, y1] = polar(R - 6, from.angle);
+  const [x2, y2] = polar(R - 6, to.angle);
+  return [`M${x1} ${y1}Q0 0 ${x2} ${y2}`];
+});
+---
+
+<svg class="network" viewBox="-250 -250 500 500" aria-hidden="true" focusable="false">
+  <circle r={R + 22} fill="none" stroke="var(--grid)" stroke-width="1"></circle>
+  <path d={chords.join("")} fill="none" stroke="var(--cyan)" stroke-width="1" opacity="0.28"></path>
+  <path class="bridges" d={bridgePaths.join("")} fill="none" stroke="var(--amber)" stroke-width="1.2" opacity="0.75"></path>
+  {
+    arcs.map(({ area, start, end }) => {
+      const middle = (start + end) / 2;
+      const [lx, ly] = polar(R + 40, middle);
+      const flip = middle > 180;
+      return (
+        <g>
+          <path d={arcPath(R + 14, start, end)} fill="none" stroke="var(--cyan)" stroke-width="5" opacity="0.85" />
+          <text
+            x={lx}
+            y={ly}
+            text-anchor={flip ? "end" : "start"}
+            dominant-baseline="middle"
+            fill="var(--ice)"
+            style="font-family:var(--font-display);font-weight:600;font-size:12px;letter-spacing:0.12em;text-transform:uppercase"
+          >
+            {areaLabels[area]}
+          </text>
+        </g>
+      );
+    })
+  }
+  {
+    nodes.map((node) => {
+      const [x, y] = polar(R - 6, node.angle);
+      return <circle cx={x} cy={y} r="3" fill="var(--core)" />;
+    })
+  }
+  <circle r="4" fill="var(--amber)"></circle>
+</svg>
+
+<style>
+  .network {
+    width: 100%;
+    max-width: 30rem;
+    margin-inline: auto;
+    filter: var(--glow-filter);
+    overflow: visible;
+  }
+  .bridges {
+    stroke-dasharray: 4 4;
+    animation: flow 3s linear infinite;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -16;
+    }
+  }
+</style>

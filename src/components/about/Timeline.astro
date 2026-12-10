@@ -1,0 +1,143 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { pick, useTranslations, type Locale } from "../../i18n";
+
+interface Props {
+  entries: CollectionEntry<"career">[];
+  locale: Locale;
+}
+
+const { entries, locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<ol class="timeline">
+  {
+    entries.map((entry, index) => {
+      const data = entry.data;
+      return (
+        <li class="entry materialize" style={`--delay:${200 + index * 120}ms`}>
+          <span class="node" aria-hidden="true" />
+          <div class="entry-head">
+            <span class="period readout">{pick(data.period, locale)}</span>
+            {data.grade && (
+              <span class="grade micro">
+                {t.about.grade} <b class="readout">{data.grade}</b>
+              </span>
+            )}
+          </div>
+          <h3 class="entry-title">{pick(data.title, locale)}</h3>
+          <p class="institution">
+            {data.institutionUrl ? <a href={data.institutionUrl}>{pick(data.institution, locale)}</a> : pick(data.institution, locale)}
+            <span class="place"> · {data.place}</span>
+          </p>
+          <p class="description">{pick(data.description, locale)}</p>
+          {data.links.length > 0 && (
+            <ul class="links">
+              {data.links.map((link) => (
+                <li>
+                  <a class="file-link" href={link.href} type={link.kind === "pdf" ? "application/pdf" : undefined}>
+                    <span class="micro" aria-hidden="true">
+                      {link.kind === "pdf" ? "PDF" : "LINK"}
+                    </span>
+                    {pick(link.label, locale)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .timeline {
+    position: relative;
+    display: grid;
+    gap: 1.75rem;
+    padding-left: 2rem;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 0.45rem;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    width: 1px;
+    background: linear-gradient(var(--cyan), var(--cyan-dim) 70%, transparent);
+    box-shadow: var(--glow-1);
+  }
+  .entry {
+    position: relative;
+  }
+  .node {
+    position: absolute;
+    left: -2rem;
+    top: 0.3rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    border: 1px solid var(--cyan);
+    transform: rotate(45deg);
+    background: var(--void);
+    box-shadow: var(--glow-1);
+  }
+  .entry:first-child .node {
+    border-color: var(--amber);
+    background: rgb(255 179 71 / 0.35);
+    box-shadow: 0 0 12px var(--glow-amber);
+  }
+  .entry-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .period {
+    color: var(--amber);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .grade b {
+    color: var(--core);
+    font-weight: 500;
+  }
+  .entry-title {
+    margin-top: 0.2rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+  .institution {
+    margin-top: 0.2rem;
+    font-size: 0.95rem;
+  }
+  .place {
+    color: var(--ice);
+  }
+  .description {
+    margin-top: 0.5rem;
+    max-width: 62ch;
+  }
+  .links {
+    margin-top: 0.75rem;
+  }
+  .file-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    text-decoration: none;
+    color: var(--core);
+    box-shadow: inset 0 0 0 1px rgb(255 179 71 / 0.5);
+    background: rgb(255 179 71 / 0.07);
+  }
+  .file-link .micro {
+    color: var(--amber);
+  }
+  .file-link:hover {
+    background: rgb(255 179 71 / 0.15);
+    text-shadow: none;
+  }
+</style>
