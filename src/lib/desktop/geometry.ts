@@ -91,3 +91,158 @@ export const maximized = (area: WorkArea): Rect => ({
   width: area.width,
   height: area.bottom - area.top,
 });
+
+/** The part of `a` inside `b`, or null when they do not overlap. */
+export function intersection(a: Rect, b: Rect): Rect | null {
+  const x = Math.max(a.x, b.x);
+  const y = Math.max(a.y, b.y);
+  const right = Math.min(a.x + a.width, b.x + b.width);
+  const bottom = Math.min(a.y + a.height, b.y + b.height);
+  return right > x && bottom > y ? { x, y, width: right - x, height: bottom - y } : null;
+}
+
+/** How much of `bounds` the rectangles cover together, from 0 to 1; overlaps count once. */
+export function coverage(rects: readonly Rect[], bounds: Rect): number {
+  if (bounds.width <= 0 || bounds.height <= 0) return 0;
+  const parts = rects.map((rect) => intersection(rect, bounds)).filter((rect): rect is Rect => rect !== null);
+  // Sweep the vertical strips between window edges, adding the covered height of each.
+  const xs = [...new Set(parts.flatMap((rect) => [rect.x, rect.x + rect.width]))].sort((a, b) => a - b);
+  let area = 0;
+  for (let i = 0; i < xs.length - 1; i++) {
+    const [left, right] = [xs[i]!, xs[i + 1]!];
+    const spans = parts
+      .filter((rect) => rect.x <= left && rect.x + rect.width >= right)
+      .map((rect) => [rect.y, rect.y + rect.height] as const)
+      .sort((a, b) => a[0] - b[0]);
+    let covered = 0;
+    let end = -Infinity;
+    for (const [top, bottom] of spans) {
+      if (bottom <= end) continue;
+      covered += bottom - Math.max(top, end);
+      end = bottom;
+    }
+    area += covered * (right - left);
+  }
+  return area / (bounds.width * bounds.height);
+}
+
+export type PushDirection = "left" | "right" | "up" | "down";
+
+export interface Pushed {
+  x: number;
+  y: number;
+  /** Which way the box was pushed: pass it back next time so it keeps going the same way. */
+  direction: PushDirection | null;
+}
+
+const directions: readonly PushDirection[] = ["left", "right", "up", "down"];
+
+/** How far `box` must travel in `direction` to clear `obstacle` by `gap`. */
+function exitDistance(box: Rect, obstacle: Rect, direction: PushDirection, gap: number): number {
+  switch (direction) {
+    case "left":
+      return box.x + box.width - (obstacle.x - gap);
+    case "right":
+      return obstacle.x + obstacle.width + gap - box.x;
+    case "up":
+      return box.y + box.height - (obstacle.y - gap);
+    case "down":
+      return obstacle.y + obstacle.height + gap - box.y;
+  }
+}
+
+function moved(box: Rect, direction: PushDirection, distance: number): Rect {
+  const dx = direction === "left" ? -distance : direction === "right" ? distance : 0;
+  const dy = direction === "up" ? -distance : direction === "down" ? distance : 0;
+  return { ...box, x: box.x + dx, y: box.y + dy };
+}
+
+const within = (box: Rect, bounds: Rect) =>
+  box.x >= bounds.x &&
+  box.y >= bounds.y &&
+  box.x + box.width <= bounds.x + bounds.width &&
+  box.y + box.height <= bounds.y + bounds.height;
+
+const overlapping = (a: Rect, b: Rect, gap: number) =>
+  intersection({ x: a.x - gap, y: a.y - gap, width: a.width + gap * 2, height: a.height + gap * 2 }, b) !== null;
+
+/** What a landing place costs, in pixels of travel (see `pushAway`). */
+const penalty = { window: 100_000, turn: 1_000, text: 600, box: 160 };
+
+/**
+ * Shove boxes (the desktop icons) out from under obstacles (the windows), as
+ * if the windows pushed them aside. A box under a window leaves it by one of
+ * the four ways that stay inside `bounds`, the cheapest by distance plus
+ * penalties: landing under a window rules a way out, turning from the way it
+ * was pushed last time costs more than anything else (so it is carried along
+ * with the window rather than jumping to its other side), and landing on the
+ * `avoid` areas (text on the wallpaper) or on another box costs extra. Two
+ * boxes that end up on top of each other are parted by moving whichever is
+ * cheaper to move. A box with nowhere to go stays where it ends up. Returns
+ * each box's offset from its home position.
+ */
+export function pushAway(
+  homes: readonly Rect[],
+  obstacles: readonly Rect[],
+  bounds: Rect,
+  previous: readonly (PushDirection | null)[] = [],
+  gap = 12,
+  avoid: readonly Rect[] = [],
+): Pushed[] {
+  const boxes = homes.map((home) => ({ ...home }));
+  const ways: (PushDirection | null)[] = homes.map(() => null);
+
+  /** The cheapest way for box `i` out of `obstacle`, or null if none stays in bounds. */
+  const bestWay = (i: number, obstacle: Rect, spacing: number, skip = -1) => {
+    const box = boxes[i]!;
+    const preferred = ways[i] ?? previous[i] ?? null;
+    let best: { direction: PushDirection; rect: Rect; cost: number } | null = null;
+    for (const direction of directions) {
+      const distance = exitDistance(box, obstacle, direction, spacing);
+      const rect = moved(box, direction, distance);
+      if (!within(rect, bounds)) continue;
+      const cost =
+        distance +
+        (obstacles.some((each) => overlapping(rect, each, gap)) ? penalty.window : 0) +
+        (avoid.some((area) => overlapping(rect, area, 0)) ? penalty.text : 0) +
+        (boxes.some((each, j) => j !== i && j !== skip && overlapping(rect, each, 0)) ? penalty.box : 0) +
+        (preferred && direction !== preferred ? penalty.turn : 0);
+      if (!best || cost < best.cost) best = { direction, rect, cost };
+    }
+    return best;
+  };
+
+  const apply = (i: number, way: { direction: PushDirection; rect: Rect }) => {
+    boxes[i] = way.rect;
+    ways[i] = way.direction;
+  };
+
+  for (let round = 0; round < 10; round++) {
+    let changed = false;
+    boxes.forEach((_, i) => {
+      for (const obstacle of obstacles) {
+        if (!overlapping(boxes[i]!, obstacle, gap)) continue;
+        const way = bestWay(i, obstacle, gap);
+        if (way) {
+          apply(i, way);
+          changed = true;
+        }
+      }
+    });
+    // Boxes on top of each other: move whichever of the two is cheaper to move.
+    boxes.forEach((_, i) => {
+      boxes.forEach((_, j) => {
+        if (i >= j || !overlapping(boxes[i]!, boxes[j]!, 0)) return;
+        const moveJ = bestWay(j, boxes[i]!, gap / 2, i);
+        const moveI = bestWay(i, boxes[j]!, gap / 2, j);
+        if (moveJ && (!moveI || moveJ.cost <= moveI.cost)) apply(j, moveJ);
+        else if (moveI) apply(i, moveI);
+        else return;
+        changed = true;
+      });
+    });
+    if (!changed) break;
+  }
+
+  return boxes.map((box, i) => ({ x: box.x - homes[i]!.x, y: box.y - homes[i]!.y, direction: ways[i]! }));
+}
