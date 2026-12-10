@@ -495,19 +495,22 @@ export function createShell(root: HTMLElement): Shell {
 
   const dockSlot = () => document.querySelector<HTMLElement>("[data-assistant-dock]");
 
-  /** Wait for the boot overlay, if any, so the entrance is not wasted behind it. */
-  function afterBoot(run: () => void) {
-    const html = document.documentElement;
-    if (!html.classList.contains("booting")) return run();
-    const observer = new MutationObserver(() => {
-      if (html.classList.contains("booting")) return;
-      observer.disconnect();
-      run();
+  /** Resolves once the boot overlay, if any, is gone, so the entrance is not wasted behind it. */
+  function bootDone() {
+    return new Promise<void>((resolve) => {
+      const html = document.documentElement;
+      if (!html.classList.contains("booting")) return resolve();
+      const observer = new MutationObserver(() => {
+        if (html.classList.contains("booting")) return;
+        observer.disconnect();
+        resolve();
+      });
+      observer.observe(html, { attributes: true, attributeFilter: ["class"] });
     });
-    observer.observe(html, { attributes: true, attributeFilter: ["class"] });
   }
 
-  function dock(slot: HTMLElement, entrance: boolean) {
+  /** Move the panel into the dock; with `entrance`, play the opening once it resolves. */
+  function dock(slot: HTMLElement, entrance?: Promise<unknown>) {
     hideNudge();
     docked = true;
     slot.append(panel);
@@ -527,7 +530,8 @@ export function createShell(root: HTMLElement): Shell {
       return;
     }
     panel.style.opacity = "0";
-    afterBoot(() => {
+    void entrance.then(() => {
+      if (!docked) return; // left the home page again in the meantime
       panel.style.removeProperty("opacity");
       animateOpen();
       greet();
@@ -574,10 +578,17 @@ export function createShell(root: HTMLElement): Shell {
   nudge.addEventListener("click", () => open());
 
   let refocus = false;
+  let cameFromDock = false;
+  let transitionDone: Promise<unknown> = Promise.resolve();
   document.addEventListener("astro:before-swap", (event: TransitionBeforeSwapEvent) => {
     // The old page is already captured for the transition at this point, and
     // the panel must leave it now or it would be thrown away with it.
     refocus = document.activeElement === input;
+    cameFromDock = docked;
+    transitionDone = event.viewTransition.finished.then(
+      () => undefined,
+      () => undefined,
+    );
     if (!docked) return;
     // A navigation started from the terminal itself (goto, a link in its
     // output) keeps it open; any other one sends it to the corner.
@@ -590,7 +601,17 @@ export function createShell(root: HTMLElement): Shell {
   document.addEventListener("astro:after-swap", () => {
     applyLabels();
     const slot = dockSlot();
-    if (slot) dock(slot, false);
+    if (slot && cameFromDock) {
+      // Home to home (the other language): the terminal just stays put.
+      dock(slot);
+    } else if (slot) {
+      // Arriving on the home page: no morph from the corner. Without a shared
+      // name the launcher (or floating terminal) sinks and fades on its own,
+      // then the docked terminal opens as it does on a fresh load.
+      panel.classList.add("is-entering");
+      void transitionDone.then(() => panel.classList.remove("is-entering"));
+      dock(slot, transitionDone);
+    }
     if (refocus && !panel.hidden) input.focus({ preventScroll: true });
     refocus = false;
   });
@@ -598,7 +619,7 @@ export function createShell(root: HTMLElement): Shell {
   applyLabels();
   restoreTranscript();
   const slot = dockSlot();
-  if (slot) dock(slot, true);
+  if (slot) dock(slot, bootDone());
   else if (state.open) open(false, false);
 
   return {

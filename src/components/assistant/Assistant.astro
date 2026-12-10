@@ -578,6 +578,9 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
   .assistant:not(.is-open, .is-docked) [data-launcher] {
     view-transition-name: jarvis;
   }
+  #assistant-panel.is-docked.is-entering {
+    view-transition-name: none;
+  }
   ::view-transition-group(jarvis) {
     animation-duration: 680ms;
     animation-timing-function: cubic-bezier(0.55, 0, 0.2, 1);
@@ -595,6 +598,16 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
   }
   ::view-transition-new(jarvis) {
     animation: jarvis-in 680ms linear both;
+  }
+  /* Only the old side exists on the way to the home page: it sinks and fades. */
+  ::view-transition-old(jarvis):only-child {
+    animation: jarvis-sink 340ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  @keyframes jarvis-sink {
+    to {
+      opacity: 0;
+      transform: translateY(24px);
+    }
   }
   @keyframes jarvis-out {
     0%,
@@ -618,6 +631,7 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(jarvis),
     ::view-transition-old(jarvis),
+    ::view-transition-old(jarvis):only-child,
     ::view-transition-new(jarvis) {
       animation: none;
     }
