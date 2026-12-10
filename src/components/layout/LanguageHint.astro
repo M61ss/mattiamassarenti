@@ -46,8 +46,9 @@ const target: Locale = locale === "en" ? "it" : "en";
     position: fixed;
     /* Bottom left, over the readouts widget: the corner windows need least. */
     left: 1rem;
-    bottom: calc(var(--dock-size) + 1.75rem);
+    bottom: 1rem;
     z-index: 1500;
+    transition: bottom 0.4s var(--ease-out);
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -63,6 +64,10 @@ const target: Locale = locale === "en" ? "it" : "en";
   }
   .lang-hint[hidden] {
     display: none;
+  }
+  /* Above the dock while it shows. */
+  :global(html.dock-shown) .lang-hint {
+    bottom: calc(var(--dock-size) + 1.75rem);
   }
   @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
     /* A notification from the top, as on Android; the bottom belongs to the favourites. */

@@ -8,7 +8,9 @@ import { localeFromPath, localizePath, stripLocale } from "../../i18n/paths";
 import { isAppId, type WindowId } from "../../lib/desktop/apps";
 import { hiddenBottom, keyboardThreshold } from "../../lib/assistant/viewport";
 import type { Shell } from "../assistant/shell";
-import { getSetting, setSetting, settingValues, type SettingName } from "./settings";
+import { createDrawer } from "./drawer";
+import { makeWayForWindows } from "./icons";
+import { getSetting, reducedMotion, setSetting, settingValues, type SettingName } from "./settings";
 import { createWindowManager, isPhoneDialog, phoneQuery } from "./wm";
 
 const html = document.documentElement;
@@ -67,6 +69,59 @@ wm.on("open", (id) => {
   if (id === "settings") syncSettings();
 });
 
+const drawer = createDrawer(wm, () => void loadShell().then((s) => s?.activate(true)));
+makeWayForWindows(wm);
+
+/** The "Ask J.A.R.V.I.S." bar on screen: in the dock while it shows, else under the core. */
+const visibleAsk = () =>
+  [...document.querySelectorAll<HTMLElement>("[data-ask]")].find((el) => el.getClientRects().length > 0) ?? null;
+
+/**
+ * Ask J.A.R.V.I.S. There is one terminal, wherever it is: on a phone it is a
+ * dialog; on a wider screen it slides up from the "Ask" bar, unless it has
+ * been pulled off into a window, which then comes forward instead.
+ */
+function askJarvis(source?: HTMLElement | null, toggle = true) {
+  if (phoneQuery.matches || !drawer) {
+    if (toggle && !source && wm.isActive("jarvis")) wm.minimize("jarvis");
+    else wm.open("jarvis", { from: source });
+    return;
+  }
+  if (wm.has("jarvis")) {
+    if (toggle && wm.isActive("jarvis") && !source) wm.minimize("jarvis");
+    else {
+      const wasOpen = wm.isOpen("jarvis");
+      wm.open("jarvis", { from: source });
+      if (wasOpen) flash(document.querySelector<HTMLElement>('section[data-window="jarvis"]'));
+    }
+    return;
+  }
+  if (drawer.isOpen) {
+    if (toggle) drawer.close({ restoreFocus: true });
+    return;
+  }
+  const anchor = source?.closest<HTMLElement>("[data-ask]") ?? visibleAsk();
+  if (anchor) drawer.open(anchor);
+  else wm.open("jarvis", { from: source });
+}
+
+/** A brief glow, to show where the window already open is. */
+function flash(el: HTMLElement | null) {
+  if (!el || reducedMotion()) return;
+  el.animate(
+    [
+      {
+        boxShadow:
+          "inset 0 0 0 1px rgb(79 210 255 / 0.9), 0 0 0 4px rgb(79 210 255 / 0.25), 0 0 48px rgb(79 210 255 / 0.35)",
+      },
+      { boxShadow: getComputedStyle(el).boxShadow },
+    ],
+    { duration: 700, easing: "ease-out" },
+  );
+}
+
+phoneQuery.addEventListener("change", () => drawer?.close({ animate: false }));
+
 /* ---------- commands ---------- */
 
 function run(command: string, source?: HTMLElement | null) {
@@ -76,6 +131,9 @@ function run(command: string, source?: HTMLElement | null) {
     return;
   }
   switch (command) {
+    case "ask":
+      askJarvis(source);
+      break;
     case "arrange":
       wm.arrange();
       break;
@@ -330,15 +388,14 @@ function bootDone(): Promise<void> {
 }
 
 function greetWithJarvis() {
-  // On touch screens a window that opens by itself only gets in the way: he says hello instead.
-  if (phoneQuery.matches || window.matchMedia("(pointer: coarse)").matches) {
+  // On touch screens something that opens by itself only gets in the way, and
+  // over a page's own window so would his drawer: he says hello instead.
+  if (phoneQuery.matches || window.matchMedia("(pointer: coarse)").matches || wm.active || !drawer) {
     toast(body.dataset.standby ?? "");
     return;
   }
-  // J.A.R.V.I.S. comes up beside the page's own window, which stays in front.
-  const page = wm.active;
-  wm.open("jarvis", { push: false, focus: !page });
-  if (page) wm.open(page, { push: false, animate: false });
+  const anchor = visibleAsk();
+  if (anchor) drawer.open(anchor);
 }
 
 function restart() {
@@ -376,10 +433,10 @@ document.addEventListener("keydown", (event) => {
   const toggle = (event.key === "k" && (event.ctrlKey || event.metaKey)) || (event.key === "`" && !typing);
   if (toggle) {
     event.preventDefault();
-    if (wm.isActive("jarvis")) wm.minimize("jarvis");
-    else wm.open("jarvis");
+    askJarvis();
   } else if (event.key === "Escape") {
     if (html.classList.contains("jarvis-dialog")) wm.close("jarvis");
+    else if (drawer?.isOpen) drawer.close({ restoreFocus: true });
     else closeMenus();
   }
 });
@@ -483,7 +540,7 @@ function syncPhoneJarvis() {
 wm.onChange(syncPhoneJarvis);
 phoneQuery.addEventListener("change", syncPhoneJarvis);
 backdrop?.addEventListener("click", () => wm.close("jarvis"));
-nudge?.addEventListener("click", () => wm.open("jarvis", { from: askBar }));
+nudge?.addEventListener("click", () => askJarvis(askBar, false));
 
 /* ---------- start ---------- */
 

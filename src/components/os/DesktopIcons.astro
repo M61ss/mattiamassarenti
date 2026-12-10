@@ -1,6 +1,7 @@
 ---
 import { useTranslations, type Locale } from "../../i18n";
 import { launchers } from "../../lib/desktop/launchers";
+import AppIcon from "./AppIcon.astro";
 import Launcher from "./Launcher.astro";
 
 interface Props {
@@ -9,8 +10,14 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
-const items = launchers(locale, ["about", "projects", "jarvis", "resume", "settings", "trash"]);
+// In the order they go round the core, from its lower left.
+const items = launchers(locale, ["about", "projects", "resume", "settings", "trash"]);
 ---
+
+<!--
+  The icons stand round J.A.R.V.I.S.'s core, with a gap under it for the bar
+  that asks him. Windows push them aside (src/scripts/desktop/icons.ts).
+-->
 
 <nav class="desk-icons" aria-label={t.os.icons}>
   <ul>
@@ -21,3 +28,14 @@ const items = launchers(locale, ["about", "projects", "jarvis", "resume", "setti
     ))}
   </ul>
 </nav>
+<button
+  type="button"
+  class="desk-ask js-only"
+  data-command="ask"
+  data-ask
+  aria-controls="win-jarvis"
+  aria-expanded="false"
+>
+  <AppIcon name="jarvis" size={22} bare />
+  <span class="desk-ask-label">{t.os.ask}</span>
+</button>

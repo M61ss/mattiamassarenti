@@ -10,13 +10,36 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
-const pinned = launchers(locale, ["about", "projects", "jarvis", "resume", "settings"]);
+const before = launchers(locale, ["about", "projects"]);
+const after = launchers(locale, ["resume", "settings"]);
 const [trash] = launchers(locale, ["trash"]);
 ---
 
 <nav class="dock" aria-label={t.os.dock}>
   <ul class="dock-list" data-dock>
-    {pinned.map((item) => (
+    {before.map((item) => (
+      <li data-app={item.id}>
+        <Launcher item={item} variant="dock" />
+      </li>
+    ))}
+    <!-- J.A.R.V.I.S. is a small "Ask" bar here too; his terminal slides up from it. -->
+    <li class="js-only" data-app="jarvis">
+      <button
+        type="button"
+        class="dock-ask"
+        data-command="ask"
+        data-ask
+        aria-label={t.os.ask}
+        aria-controls="win-jarvis"
+        aria-expanded="false"
+      >
+        <AppIcon name="jarvis" size={18} bare />
+        <span class="dock-ask-label" aria-hidden="true">
+          {t.os.ask}
+        </span>
+      </button>
+    </li>
+    {after.map((item) => (
       <li data-app={item.id}>
         <Launcher item={item} variant="dock" />
       </li>
@@ -33,7 +56,7 @@ const [trash] = launchers(locale, ["trash"]);
     app it shrinks into a round button in the corner, and the bubble above it
     says for a few seconds that he is still there.
   -->
-  <button type="button" class="dock-search js-only" data-open="jarvis" aria-label={t.os.ask}>
+  <button type="button" class="dock-search js-only" data-command="ask" data-ask aria-label={t.os.ask}>
     <AppIcon name="jarvis" size={24} bare />
     <span class="dock-search-label" aria-hidden="true">
       {t.os.ask}

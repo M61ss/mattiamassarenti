@@ -213,6 +213,7 @@ export const it: Dictionary = {
     },
     hint: "Apri un'icona per iniziare.",
     ask: "Chiedi a J.A.R.V.I.S.",
+    detach: "Trascina per staccare",
     home: "Home",
     standby: "Resto qui, nel caso avesse bisogno di me.",
     shutdown:

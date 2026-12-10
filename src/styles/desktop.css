@@ -160,6 +160,16 @@ html.js .desktop {
   position: fixed;
   inset: 0;
   outline: none;
+  /*
+   * J.A.R.V.I.S.'s core, and the ring of icons round it. The ring leaves room
+   * on the left for the name and keeps clear of the right edge.
+   */
+  --core-size: min(44rem, 62vh, 48vw);
+  --ring-r: calc(var(--core-size) / 2 + 1.25rem);
+  /* Half the ring's width, with half an icon and a margin. */
+  --ring-w: calc(var(--ring-r) * 0.866 + 3.5rem);
+  --core-x: min(calc(100vw - var(--ring-w) - 1rem), max(54vw, calc(clamp(1.5rem, 4vw, 4rem) + 21rem + var(--ring-w))));
+  --core-y: calc(var(--topbar-h) + (100vh - var(--topbar-h)) / 2);
 }
 
 .wallpaper {
@@ -174,10 +184,10 @@ html.js .desktop {
 }
 .wall-core {
   position: absolute;
-  top: 50%;
-  left: 54%;
-  width: min(44rem, 62vh, 48vw);
-  transform: translate(-50%, -52%);
+  top: calc(var(--core-y) - var(--topbar-h));
+  left: var(--core-x);
+  width: var(--core-size);
+  transform: translate(-50%, -50%);
   opacity: 0.92;
   transition: opacity 0.6s;
   /* Its own layer: the rings turn on every frame, and what sits on top of them
@@ -235,7 +245,7 @@ html[data-wallpaper="minimal"] .wall-core {
 .widget {
   position: absolute;
   left: clamp(1.5rem, 4vw, 4rem);
-  bottom: calc(var(--dock-size) + 2.5rem);
+  bottom: clamp(1.25rem, 4vh, 2.5rem);
   width: 17rem;
   padding: 0.9rem 1rem 1rem;
   border-radius: var(--radius-lg);
@@ -266,6 +276,16 @@ html[data-wallpaper="minimal"] .wall-core {
 .widget-clock {
   font-size: 1.15rem !important;
   color: var(--core);
+}
+
+/* Narrower screens: a shorter introduction, clear of the ring. */
+@media (max-width: 1100px) {
+  .identity {
+    max-width: 17rem;
+  }
+  .identity-tagline {
+    display: none;
+  }
 }
 
 /* ---------- desktop icons ---------- */
@@ -314,6 +334,124 @@ html[data-wallpaper="minimal"] .wall-core {
 }
 .launcher-desk .app-icon {
   filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.5));
+}
+
+/*
+ * Round the core: five icons 60° apart, clockwise from its lower left, which
+ * leaves the gap under it for the "Ask J.A.R.V.I.S." bar. Each icon's centre
+ * is on the ring; windows push them aside (src/scripts/desktop/icons.ts) and
+ * they glide back.
+ */
+html.js .desk-icons {
+  inset: 0;
+  pointer-events: none;
+}
+html.js .desk-icons ul {
+  display: block;
+  height: auto;
+}
+html.js .desk-icons li {
+  --a: 0deg;
+  position: absolute;
+  top: calc(var(--core-y) - cos(var(--a)) * var(--ring-r));
+  left: calc(var(--core-x) + sin(var(--a)) * var(--ring-r));
+  margin: calc(-0.45rem - 26px) 0 0 -2.875rem;
+  pointer-events: auto;
+  transition: transform 0.5s var(--ease-out);
+}
+html.js .desk-icons li:nth-child(1) {
+  --a: -120deg;
+}
+html.js .desk-icons li:nth-child(2) {
+  --a: -60deg;
+}
+html.js .desk-icons li:nth-child(4) {
+  --a: 60deg;
+}
+html.js .desk-icons li:nth-child(5) {
+  --a: 120deg;
+}
+/* Open, in front or minimized: a small mark under the name. */
+.launcher-desk {
+  position: relative;
+}
+.launcher-desk::after {
+  content: "";
+  position: absolute;
+  bottom: 0.15rem;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 6px var(--glow-color);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition:
+    opacity var(--t-fast),
+    width var(--t-fast);
+}
+.launcher-desk[data-state]::after {
+  opacity: 0.85;
+}
+.launcher-desk[data-state="active"]::after {
+  width: 12px;
+  border-radius: 2px;
+  opacity: 1;
+}
+.launcher-desk[data-state="minimized"]::after {
+  background: var(--amber);
+  box-shadow: 0 0 6px var(--glow-amber);
+}
+
+/* "Ask J.A.R.V.I.S.": the bar in the gap under the core. */
+.desk-ask {
+  display: none;
+}
+html.js .desk-ask {
+  position: absolute;
+  top: calc(var(--core-y) + var(--ring-r));
+  left: var(--core-x);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 15rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -7.5rem;
+  padding: 0 1.1rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  color: var(--ice);
+  border-radius: 999px;
+  background: rgb(5 16 25 / 0.82);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-strong),
+    0 10px 24px -10px rgb(0 0 0 / 0.85);
+  cursor: text;
+  transition:
+    transform 0.5s var(--ease-out),
+    box-shadow var(--t-fast),
+    color var(--t-fast);
+}
+html.js .desk-ask:hover,
+html.js .desk-ask[aria-expanded="true"] {
+  color: var(--core);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-active),
+    0 0 28px -8px var(--glow-color-soft),
+    0 10px 24px -10px rgb(0 0 0 / 0.85);
+}
+/* While the dock shows it has its own "Ask" bar: one is enough. */
+html.js.dock-shown .desk-ask {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.desk-ask .app-icon {
+  flex: none;
+  color: var(--cyan);
 }
 .launcher-label {
   max-width: 100%;
@@ -472,6 +610,51 @@ html.js .win-bar {
   overflow: hidden;
 }
 
+/* J.A.R.V.I.S.'s drawer: slid up from an "Ask" bar, pulled off by its title bar. */
+.window.is-drawer {
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 1px var(--edge-strong),
+    0 30px 80px -24px rgb(0 0 0 / 0.95),
+    0 0 44px -14px var(--glow-color-soft);
+}
+.is-drawer .win-btn-min,
+.is-drawer .win-btn-max,
+.is-drawer .win-handles {
+  display: none;
+}
+.is-drawer .win-bar {
+  border-radius: 14px 14px 0 0;
+  cursor: grab;
+}
+.is-drawer .win-bar::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 2.25rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--edge-strong);
+  transform: translateX(-50%);
+}
+.is-drawer .win-bar::after {
+  content: attr(data-hint);
+  order: 1;
+  margin-right: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--cyan-dim);
+  white-space: nowrap;
+}
+.is-drawer .win-controls {
+  order: 2;
+}
+.window.is-dragging .win-bar {
+  cursor: grabbing;
+}
+
 .win-handles {
   position: absolute;
   inset: 0;
@@ -562,6 +745,25 @@ html.js .win-bar {
   z-index: 1000;
   transform: translateX(-50%);
   max-width: calc(100vw - 1rem);
+}
+/* Out of sight until the windows need it: one maximized, or half the screen covered. */
+html.js .dock {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, calc(100% + 1rem));
+  transition:
+    transform 0.4s var(--ease-out),
+    opacity 0.3s,
+    visibility 0s 0.4s;
+}
+html.js.dock-shown .dock {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%);
+  transition:
+    transform 0.4s var(--ease-out),
+    opacity 0.3s,
+    visibility 0s;
 }
 .dock-list {
   display: flex;
@@ -657,6 +859,36 @@ html.js .win-bar {
 }
 .dock-file {
   animation: dock-in 0.3s var(--ease-out);
+}
+/* J.A.R.V.I.S. in the dock: a smaller "Ask" bar. */
+.dock-ask {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  margin: 0 0.2rem;
+  padding: 0 0.85rem 0 0.7rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  color: var(--ice);
+  border-radius: 999px;
+  background: rgb(5 16 25 / 0.7);
+  box-shadow: inset 0 0 0 1px var(--edge-strong);
+  cursor: text;
+  transition:
+    box-shadow var(--t-fast),
+    color var(--t-fast);
+}
+.dock-ask:hover,
+.dock-ask[aria-expanded="true"] {
+  color: var(--core);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-active),
+    0 0 20px -6px var(--glow-color-soft);
+}
+.dock-ask .app-icon {
+  flex: none;
+  color: var(--cyan);
 }
 @keyframes dock-in {
   from {
@@ -892,11 +1124,7 @@ html.js .win-bar {
     display: none;
   }
   .wall-core {
-    top: 55%;
-    left: 50%;
-    width: min(28rem, 115vw);
-    transform: translate(-50%, -50%);
-    opacity: 0.45;
+    opacity: 0.6;
   }
 
   /* Round icons with one-line labels, as an Android launcher draws them. */
@@ -930,31 +1158,27 @@ html.js .win-bar {
     direction: ltr;
   }
   /*
-   * Five apps, each with its name, in a pyramid: About and Projects above,
-   * Résumé, Settings and the recycle bin below. Both rows split the width into
-   * sixths: the three below are centred on 1/6, 3/6 and 5/6, the two above on
-   * 2/6 and 4/6, between them.
+   * The same ring round the core as on a wider screen, sized to the phone:
+   * the gap under the core opens onto the "Ask J.A.R.V.I.S." bar, and the two
+   * lower icons, with their names, stay clear of it.
    */
-  html.js .desk-icons ul {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  html.js .desktop {
+    --core-x: 50vw;
+    /* As wide as the screen allows, and on short screens no higher than the
+       room between the name card (about 20rem from the top, with the bar
+       below) and the bar: the ring is 1.5 radii plus an icon and its name tall. */
+    --ring-r: min(calc((50vw - 3rem) / 0.866), 12rem, calc((100dvh - 19.75rem - 78px) / 1.5));
+    --core-size: calc(var(--ring-r) * 2 - 2.5rem);
+    --core-y: calc(
+      100dvh - var(--search-bottom) - var(--search-h) -
+        max(var(--ring-r) - var(--search-h) / 2, var(--ring-r) / 2 + 3.9rem)
+    );
   }
-  html.js .desk-icons [data-app="about"] {
-    grid-area: 1 / 2 / auto / span 2;
+  html.js .desk-icons li {
+    width: 5rem;
+    margin: calc(-0.25rem - var(--app-icon) / 2) 0 0 -2.5rem;
   }
-  html.js .desk-icons [data-app="projects"] {
-    grid-area: 1 / 4 / auto / span 2;
-  }
-  html.js .desk-icons [data-app="resume"] {
-    grid-area: 2 / 1 / auto / span 2;
-  }
-  html.js .desk-icons [data-app="settings"] {
-    grid-area: 2 / 3 / auto / span 2;
-  }
-  html.js .desk-icons [data-app="trash"] {
-    grid-area: 2 / 5 / auto / span 2;
-  }
-  /* J.A.R.V.I.S. is the bar under the icons instead. */
-  html.js .desk-icons [data-app="jarvis"] {
+  html.js .desk-ask {
     display: none;
   }
   .launcher-desk {
@@ -977,8 +1201,11 @@ html.js .win-bar {
 
   /* No dock on the home screen: every app is an icon above. It keeps only the
      "Ask J.A.R.V.I.S." bar and its bubble, which are fixed in place. */
-  .dock {
+  html.js .dock {
+    opacity: 1;
+    visibility: visible;
     transform: none; /* the bar and the bubble are placed against the screen, not the dock */
+    transition: none;
   }
   .dock-list {
     display: none;
@@ -1237,6 +1464,11 @@ html.js .win-bar {
 @media (max-height: 500px) and (pointer: coarse) {
   :root {
     --search-h: 0px;
+  }
+  /* The ring fits the height, centred: the button in the corner asks J.A.R.V.I.S. */
+  html.js .desktop {
+    --ring-r: min(12rem, calc((100dvh - var(--topbar-h) - 6.5rem) / 1.5));
+    --core-y: calc(var(--topbar-h) + 2.25rem + var(--ring-r));
   }
   .identity {
     display: none !important;
