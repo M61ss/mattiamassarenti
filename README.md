@@ -12,10 +12,10 @@ English at `/`, Italian under `/it/`.
 
 ## What's inside
 
-- **Home:** a boot sequence on the first visit of a session, then the workbench: a hand-written WebGL wireframe core inside animated SVG rings, live readouts (time in Modena, uptime, diagnostics) and the way into the assistant.
+- **Home:** a boot sequence on the first visit of a session, then the workbench: a hand-written WebGL wireframe core inside animated SVG rings, live readouts (time in Modena, uptime, degree) and the assistant itself, docked in the right column.
 - **About:** a holographic portrait, career timeline, skills with a network diagram, and contacts.
 - **Projects:** cards that morph into an "exploded" detail page. Each project has its own original blueprint schematic.
-- **The assistant:** a glass terminal on every page. It opens with `` ` `` or `Ctrl+K`, closes with `Esc`, and keeps its state while you move between pages. Scripted commands answer instantly; anything else goes to Claude through a Netlify Function.
+- **The assistant:** a glass terminal on every page. On the home page it is always open, docked in the layout. Leave the home page and it morphs into the button in the bottom-right corner (a view transition) and says for five seconds that it is still there. Elsewhere it opens with `` ` `` or `Ctrl+K` and closes with `Esc`. A navigation started from the terminal itself (`goto`, a link in its output) keeps it open. It keeps its state while you move between pages. Scripted commands answer instantly; anything else goes to Claude through a Netlify Function.
 
 ## Stack
 
