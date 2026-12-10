@@ -916,12 +916,13 @@ html.js .win-bar {
     display: none;
   }
 
-  /* The home screen's own icons sit just above the favourites, four to a row. */
+  /* The home screen's own icons sit just above the favourites, on the same
+     width, so the two rows line up. */
   .desk-icons {
     top: auto;
-    right: 0.5rem;
+    right: 1rem;
     bottom: var(--icons-bottom);
-    left: 0.5rem;
+    left: 1rem;
   }
   .desk-icons ul {
     grid-auto-flow: row;
@@ -930,6 +931,20 @@ html.js .win-bar {
     justify-content: stretch;
     gap: 0.9rem 0;
     direction: ltr;
+  }
+  /*
+   * Five icons in a pyramid: two here, three in the favourites row below.
+   * Both rows split the same width into sixths; the three below are centred
+   * on 1/6, 3/6 and 5/6, the two above on 2/6 and 4/6, between them.
+   */
+  html.js .desk-icons ul {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  html.js .desk-icons [data-app="settings"] {
+    grid-column: 2 / span 2;
+  }
+  html.js .desk-icons [data-app="trash"] {
+    grid-column: 4 / span 2;
   }
   /* These four live in the favourites row instead (which needs JavaScript). */
   html.js .desk-icons [data-app="about"],
@@ -966,7 +981,10 @@ html.js .win-bar {
     transform: none;
   }
   .dock-list {
-    justify-content: space-around;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-items: center;
+    align-items: center;
     height: var(--hotseat-h);
     padding: 0;
     background: none;

@@ -202,6 +202,27 @@ test("on phones apps fill the screen and the home bar goes back", async ({ page,
   await expect(page.getByRole("button", { name: "Home" })).toBeHidden();
 });
 
+test("on phones the five app icons form a pyramid", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only");
+  await page.goto("/");
+  const centre = async (selector: string) => {
+    const box = (await page.locator(`${selector} .app-icon`).boundingBox())!;
+    return box.x + box.width / 2;
+  };
+  const [settings, trash] = [
+    await centre('.desk-icons [data-open="settings"]'),
+    await centre('.desk-icons [data-open="trash"]'),
+  ];
+  const [about, projects, resume] = [
+    await centre('.dock [data-open="about"]'),
+    await centre('.dock [data-open="projects"]'),
+    await centre('.dock [data-open="resume"]'),
+  ];
+  // The two above sit halfway between the three below.
+  expect(Math.abs(settings - (about + projects) / 2)).toBeLessThan(2);
+  expect(Math.abs(trash - (projects + resume) / 2)).toBeLessThan(2);
+});
+
 test("on phones the home screen comes first, whatever was open before", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phones only");
   // A session that had J.A.R.V.I.S. open, for example on a wider screen.
