@@ -4,7 +4,7 @@
  * tilted orbits with travelling nodes. Everything spins at different speeds
  * and directions; nothing loops in sync.
  */
-import { segmentsFromPattern } from "../../lib/svg";
+import { orbitFrames, segmentsFromPattern } from "../../lib/svg";
 import Ring from "./Ring.astro";
 import TickRing from "./TickRing.astro";
 
@@ -17,6 +17,24 @@ interface Props {
 
 const { size = "100%", bootAnimation = true, class: className } = Astro.props;
 const draw = bootAnimation;
+
+/** Radius of the WebGL core as seen on screen, in these units: the far side of an orbit goes behind it. */
+const core = 118;
+const coreEdge = 28;
+const orbits = [
+  { radius: 200, flatness: 0.34, rotate: -24, dur: "19s", begin: "0s", size: 3.5, fill: "var(--core)" },
+  { radius: 214, flatness: 0.22, rotate: 32, dur: "31s", begin: "-9s", size: 2.5, fill: "var(--amber)", reverse: true },
+].map((orbit) => {
+  const frames = orbitFrames({ ...orbit, core, edge: coreEdge });
+  return {
+    ...orbit,
+    ...frames,
+    r: frames.scale
+      .split(";")
+      .map((k) => Math.round(Number(k) * orbit.size * 100) / 100)
+      .join(";"),
+  };
+});
 ---
 
 <svg
@@ -117,46 +135,76 @@ const draw = bootAnimation;
     delay={500}
   />
 
-  <!-- Tilted orbits with travelling nodes -->
+  <!-- Tilted orbits with travelling nodes. Each orbit is seen from a little
+       above: its upper half is the far side, which passes behind the core. -->
+  <mask id="holo-behind-core" maskUnits="userSpaceOnUse" x="-230" y="-230" width="460" height="460">
+    <rect x="-230" y="-230" width="460" height="460" fill="#fff"></rect>
+    <circle r={core} fill="url(#holo-core-shadow)"></circle>
+  </mask>
+  <radialGradient id="holo-core-shadow" gradientUnits="userSpaceOnUse" r={core}>
+    <stop offset={(core - coreEdge) / core} stop-color="#000"></stop>
+    <stop offset="1" stop-color="#fff"></stop>
+  </radialGradient>
+  <g mask="url(#holo-behind-core)">
+    <g transform="rotate(-24) scale(1 0.34)" opacity="0.75">
+      <path
+        d="M-200 0A200 200 0 0 1 200 0"
+        fill="none"
+        stroke="var(--cyan)"
+        stroke-width="1"
+        vector-effect="non-scaling-stroke"
+        stroke-dasharray="3 7"
+      ></path>
+    </g>
+    <g transform="rotate(32) scale(1 0.22)" opacity="0.55">
+      <path
+        d="M-214 0A214 214 0 0 1 214 0"
+        fill="none"
+        stroke="var(--cyan-dim)"
+        stroke-width="1"
+        vector-effect="non-scaling-stroke"
+      ></path>
+    </g>
+  </g>
   <g transform="rotate(-24) scale(1 0.34)" opacity="0.75">
-    <ellipse
-      rx="200"
-      ry="200"
+    <path
+      d="M200 0A200 200 0 0 1 -200 0"
       fill="none"
       stroke="var(--cyan)"
       stroke-width="1"
       vector-effect="non-scaling-stroke"
       stroke-dasharray="3 7"
-    ></ellipse>
+    ></path>
   </g>
   <g transform="rotate(32) scale(1 0.22)" opacity="0.55">
-    <ellipse
-      rx="214"
-      ry="214"
+    <path
+      d="M214 0A214 214 0 0 1 -214 0"
       fill="none"
       stroke="var(--cyan-dim)"
       stroke-width="1"
       vector-effect="non-scaling-stroke"
-    ></ellipse>
+    ></path>
   </g>
   <g class="orbit-node">
-    <circle r="3.5" fill="var(--core)">
-      <animateMotion
-        dur="19s"
-        repeatCount="indefinite"
-        path="M182.7 -81.3 A200 68 -24 1 1 -182.7 81.3 A200 68 -24 1 1 182.7 -81.3"
-        rotate="0"
-      ></animateMotion>
-    </circle>
-    <circle r="2.5" fill="var(--amber)">
-      <animateMotion
-        dur="31s"
-        repeatCount="indefinite"
-        begin="-9s"
-        path="M181.5 113.4 A214 47 32 1 0 -181.5 -113.4 A214 47 32 1 0 181.5 113.4"
-        rotate="0"
-      ></animateMotion>
-    </circle>
+    {orbits.map((orbit) => (
+      <circle r={orbit.size} fill={orbit.fill}>
+        <animateMotion
+          dur={orbit.dur}
+          begin={orbit.begin}
+          repeatCount="indefinite"
+          calcMode="linear"
+          values={orbit.path}
+        />
+        <animate
+          attributeName="opacity"
+          dur={orbit.dur}
+          begin={orbit.begin}
+          repeatCount="indefinite"
+          values={orbit.opacity}
+        />
+        <animate attributeName="r" dur={orbit.dur} begin={orbit.begin} repeatCount="indefinite" values={orbit.r} />
+      </circle>
+    ))}
   </g>
 
   <!-- Crosshair -->

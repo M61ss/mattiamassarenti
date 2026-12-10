@@ -95,3 +95,69 @@ export function segmentsFromPattern(pattern: readonly number[], gap: number, off
   }
   return result;
 }
+
+export interface OrbitOptions {
+  /** Radius of the orbit, which is a circle seen at an angle. */
+  radius: number;
+  /** How flat it looks: the ellipse's minor axis over its major axis (cosine of the tilt). */
+  flatness: number;
+  /** Rotation of the ellipse on screen, in degrees (SVG convention, clockwise). */
+  rotate: number;
+  /** Radius of the core it passes behind; within it, the far side of the orbit is hidden. */
+  core: number;
+  /** Width of the soft edge round the core. */
+  edge?: number;
+  /** Travel the other way round. */
+  reverse?: boolean;
+  samples?: number;
+}
+
+export interface OrbitFrames {
+  /** `x,y;x,y;…` for `<animateMotion values>`, evenly spaced in time, first and last the same. */
+  path: string;
+  /** Matching `<animate>` values for the node's opacity. */
+  opacity: string;
+  /** Matching `<animate>` values for the node's scale (1 at the side, larger nearer the viewer). */
+  scale: string;
+}
+
+const smoothstep = (from: number, to: number, x: number): number => {
+  const t = Math.min(Math.max((x - from) / (to - from), 0), 1);
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * A node going round a tilted circular orbit at a steady speed. The far half of
+ * the orbit is the upper one on screen (the orbit is seen from a little above),
+ * so there the node is dimmer and smaller, and it disappears behind the core
+ * instead of being drawn over it; on the near half it passes in front.
+ */
+export function orbitFrames({
+  radius,
+  flatness,
+  rotate,
+  core,
+  edge = 24,
+  reverse = false,
+  samples = 120,
+}: OrbitOptions): OrbitFrames {
+  const angle = (rotate * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  const path: string[] = [];
+  const opacity: string[] = [];
+  const scale: string[] = [];
+  for (let i = 0; i <= samples; i++) {
+    const theta = ((reverse ? -1 : 1) * 2 * Math.PI * (i % samples)) / samples;
+    const lx = radius * Math.cos(theta);
+    const ly = radius * flatness * Math.sin(theta);
+    const x = lx * cos - ly * sin;
+    const y = lx * sin + ly * cos;
+    // +1 nearest the viewer (bottom of the ellipse), -1 farthest (top).
+    const depth = Math.sin(theta);
+    const hidden = depth < 0 ? 1 - smoothstep(core - edge, core, Math.hypot(x, y)) : 0;
+    path.push(`${round(x, 1)},${round(y, 1)}`);
+    opacity.push(String(round((0.6 + 0.4 * (depth + 1) * 0.5) * (1 - hidden))));
+    scale.push(String(round(1 + 0.25 * depth)));
+  }
+  return { path: path.join(";"), opacity: opacity.join(";"), scale: scale.join(";") };
+}
