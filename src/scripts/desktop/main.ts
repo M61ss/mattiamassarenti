@@ -233,15 +233,25 @@ const clockFormat = (seconds: boolean) =>
   });
 const longClock = clockFormat(true);
 const shortClock = clockFormat(false);
+const dateFormat = new Intl.DateTimeFormat(locale === "it" ? "it-IT" : "en-GB", {
+  timeZone,
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 function tick() {
   const now = new Date();
   const elapsed = Math.floor((Date.now() - started) / 1000);
   const uptime = `${pad(Math.floor(elapsed / 3600))}:${pad(Math.floor(elapsed / 60) % 60)}:${pad(elapsed % 60)}`;
   const set = (name: string, text: string) =>
-    document.querySelectorAll<HTMLElement>(`[data-readout="${name}"]`).forEach((el) => (el.textContent = text));
+    document.querySelectorAll<HTMLElement>(`[data-readout="${name}"]`).forEach((el) => {
+      if (el.textContent !== text) el.textContent = text;
+    });
   set("clock", longClock.format(now));
   set("clock-short", shortClock.format(now));
   set("uptime", uptime);
+  set("date", capitalize(dateFormat.format(now)));
 }
 tick();
 window.setInterval(tick, 1000);
@@ -320,7 +330,8 @@ function bootDone(): Promise<void> {
 }
 
 function greetWithJarvis() {
-  if (phoneQuery.matches) {
+  // On touch screens a window that opens by itself only gets in the way: he says hello instead.
+  if (phoneQuery.matches || window.matchMedia("(pointer: coarse)").matches) {
     toast(body.dataset.standby ?? "");
     return;
   }

@@ -66,7 +66,8 @@ const storageKey = "desktop:v1";
 const easeOut = "cubic-bezier(0.22, 1, 0.36, 1)";
 const easeIn = "cubic-bezier(0.4, 0, 1, 1)";
 
-export const phoneQuery = window.matchMedia("(max-width: 760px)");
+/** Phones, upright or sideways. Keep in step with the phone media queries in the CSS. */
+export const phoneQuery = window.matchMedia("(max-width: 760px), (max-height: 500px) and (pointer: coarse)");
 
 export function createWindowManager() {
   const layer = document.querySelector<HTMLElement>("[data-windows]")!;
@@ -653,7 +654,10 @@ export function createWindowManager() {
     const saved = load();
     for (const state of [...(saved ?? [])].sort((a, b) => a.z - b.z)) {
       if (state.id === initialId) continue;
-      open(state.id, { push: false, focus: false, animate: false, state });
+      // A phone starts on its home screen: anything else that was open (on a
+      // wider screen, or before a reload) waits in the background.
+      const restored = phoneQuery.matches ? { ...state, minimized: true } : state;
+      open(state.id, { push: false, focus: false, animate: false, state: restored });
     }
     if (initialId) {
       const state = saved?.find((each) => each.id === initialId);
