@@ -60,7 +60,7 @@ function findProject(query: string, data: ShellData) {
   return (
     data.projects.find((p) => p.id === q) ??
     data.projects.find((p) => p.id.startsWith(q)) ??
-    data.projects.find((p) => locales.some((l) => p.title[l].toLowerCase().includes(q)))
+    (q.length >= 3 ? data.projects.find((p) => locales.some((l) => p.title[l].toLowerCase().includes(q))) : undefined)
   );
 }
 

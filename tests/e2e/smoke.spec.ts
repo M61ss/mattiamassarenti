@@ -62,7 +62,7 @@ test("the assistant opens and help lists the commands", async ({ page }) => {
   await input.fill("help");
   await input.press("Enter");
   const log = page.locator("[data-log]");
-  await expect(log).toContainText("Available commands");
+  await expect(log).toContainText("At your disposal");
   await expect(log).toContainText("project <id>");
   await expect(log).toContainText("lang <en|it>");
   await page.keyboard.press("Escape");

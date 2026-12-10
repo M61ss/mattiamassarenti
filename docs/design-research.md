@@ -182,6 +182,7 @@ Micro-text ("greebles") is small (9–11px), uppercase, `--cyan-dim` or `--cyan`
 
 ## 4. What we will not do
 
-- No film stills, logos, the suit or helmet silhouette, the arc reactor used as a logo, or the names of the films' AIs.
+- No film stills, logos, the suit or helmet silhouette, or the arc reactor used as a logo.
+- One deliberate exception, chosen by the site owner: the assistant is called J.A.R.V.I.S. as a recognisable homage. Its lines are original and no film dialogue is quoted. The name lives only in `src/i18n/*.ts` and `src/lib/assistant/prompt.ts`, so it is a two-file change if it ever has to go.
 - No random "hacker" text: every readout means something.
 - No blur-based depth on readable content, no glow that hides the text, no motion that cannot be turned off.

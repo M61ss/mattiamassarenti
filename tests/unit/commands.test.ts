@@ -19,8 +19,8 @@ describe("commands", () => {
   });
 
   it("localises output", () => {
-    expect(textOf("projects")).toContain("Files on record");
-    expect(textOf("projects", { locale: "it" })).toContain("Fascicoli in archivio");
+    expect(textOf("projects")).toContain("Files currently on record");
+    expect(textOf("projects", { locale: "it" })).toContain("Fascicoli attualmente in archivio");
     expect(textOf("projects", { locale: "it" })).toContain("Correlazione su GPU");
   });
 
@@ -43,6 +43,7 @@ describe("commands", () => {
 
   it("project explains what exists when nothing matches, or the argument is missing", () => {
     expect(textOf("project nope")).toContain("gpu-correlation, eye-tracking");
+    expect(textOf("project x")).toContain("gpu-correlation, eye-tracking");
     expect(textOf("project")).toContain("project <id>");
   });
 
@@ -87,7 +88,7 @@ describe("commands", () => {
       value: "full",
     });
     expect(textOf("history", { history: ["help", "about"] })).toBe("1  help\n2  about");
-    expect(textOf("history")).toContain("clean slate");
+    expect(textOf("history")).toContain("The log is empty");
   });
 
   it("date shows the time in Modena", () => {
@@ -96,7 +97,7 @@ describe("commands", () => {
   });
 
   it("refuses sudo and unknown names in character", () => {
-    expect(textOf("sudo rm -rf /")).toContain("sudoers");
+    expect(textOf("sudo rm -rf /")).toContain("Administrative privileges");
     expect(run("not-a-command").lines[0][0].tone).toBe("alert");
   });
 

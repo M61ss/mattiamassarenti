@@ -90,7 +90,7 @@ describe("fallback", () => {
     expect(fallbackMessage("en", "offline")).toBe("The neural link appears to be offline, sir. Try help.");
     expect(fallbackMessage("it", "offline")).toMatch(/collegamento neurale/);
     expect(fallbackMessage("en", "too_long")).toContain(String(limits.maxInputChars));
-    expect(fallbackMessage("it", "rate_limited")).toMatch(/circuiti/);
+    expect(fallbackMessage("it", "rate_limited")).toMatch(/troppe richieste/);
   });
 
   it("maps HTTP statuses to reasons", () => {
