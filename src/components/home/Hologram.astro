@@ -1,0 +1,132 @@
+---
+/**
+ * The Home centrepiece. SVG rings are always there (and are the fallback);
+ * the WebGL neural core is lazy-loaded on top when the browser is idle.
+ */
+import HoloRings from "../hud/HoloRings.astro";
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="hologram" data-hologram>
+  <div class="beam" aria-hidden="true"></div>
+  <div class="layer layer-rings" data-depth="0.4">
+    <HoloRings />
+  </div>
+  <canvas class="layer core" data-depth="0.9" aria-hidden="true"></canvas>
+  <svg class="layer fallback-core" viewBox="-60 -60 120 120" aria-hidden="true" focusable="false">
+    <polygon points="0,-40 34.6,-20 34.6,20 0,40 -34.6,20 -34.6,-20" fill="none" stroke="var(--cyan)" stroke-width="1" vector-effect="non-scaling-stroke"></polygon>
+    <path d="M0 -40V40M-34.6 -20L34.6 20M34.6 -20L-34.6 20" stroke="var(--cyan-dim)" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+    <circle r="4" fill="var(--core)"></circle>
+  </svg>
+  <p class="sr-only">{label}</p>
+</div>
+
+<script>
+  import type { HologramHandle } from "../../scripts/hologram";
+
+  let handle: HologramHandle | null = null;
+  const pointer = { x: 0, y: 0 };
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function onPointer(event: PointerEvent) {
+    pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = (event.clientY / window.innerHeight) * 2 - 1;
+    document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((root) => {
+      root.style.setProperty("--px", pointer.x.toFixed(3));
+      root.style.setProperty("--py", pointer.y.toFixed(3));
+    });
+  }
+
+  async function mount() {
+    handle?.destroy();
+    handle = null;
+    const root = document.querySelector<HTMLElement>("[data-hologram]");
+    const canvas = root?.querySelector<HTMLCanvasElement>("canvas");
+    if (!root || !canvas) return;
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200));
+    idle(async () => {
+      const { startHologram } = await import("../../scripts/hologram");
+      handle = startHologram(canvas, {
+        pointer,
+        onInspect: (panel) => {
+          document.querySelectorAll<HTMLElement>('[data-readout="panel"]').forEach((el) => {
+            el.textContent = `P-${String(panel + 1).padStart(2, "0")}`;
+          });
+          document.querySelectorAll<HTMLElement>('[data-readout="stress"]').forEach((el) => {
+            el.textContent = (0.08 + ((panel * 37) % 23) / 100).toFixed(2);
+          });
+        },
+      });
+      if (handle) root.classList.add("has-webgl");
+    });
+  }
+
+  if (!reduced && window.matchMedia("(pointer: fine)").matches) {
+    window.addEventListener("pointermove", onPointer, { passive: true });
+  }
+  document.addEventListener("astro:page-load", mount);
+  document.addEventListener("astro:before-swap", () => {
+    handle?.destroy();
+    handle = null;
+  });
+</script>
+
+<style>
+  .hologram {
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: translate3d(calc(var(--px, 0) * var(--depth-px, 0px)), calc(var(--py, 0) * var(--depth-px, 0px)), 0);
+    transition: transform 0.6s var(--ease-out);
+  }
+  .layer-rings {
+    --depth-px: -10px;
+  }
+  .core {
+    --depth-px: 14px;
+    inset: 14%;
+    width: 72%;
+    height: 72%;
+    opacity: 0;
+    mix-blend-mode: screen;
+    transition: opacity 1.2s var(--ease-out), transform 0.6s var(--ease-out);
+  }
+  .has-webgl .core {
+    opacity: 1;
+  }
+  .fallback-core {
+    inset: 30%;
+    width: 40%;
+    height: 40%;
+    filter: var(--glow-filter);
+    transition: opacity 0.8s;
+  }
+  .has-webgl .fallback-core {
+    opacity: 0;
+  }
+  /* Volumetric projector beam under the hologram */
+  .beam {
+    position: absolute;
+    left: 50%;
+    bottom: -18%;
+    width: 70%;
+    height: 60%;
+    transform: translateX(-50%);
+    background: conic-gradient(from -20deg at 50% 100%, transparent 0deg, rgb(79 210 255 / 0.09) 20deg, rgb(79 210 255 / 0.02) 40deg, transparent 40deg);
+    filter: blur(6px);
+    pointer-events: none;
+  }
+</style>

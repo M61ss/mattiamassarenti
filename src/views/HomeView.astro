@@ -1,6 +1,16 @@
 ---
-import { useTranslations, type Locale } from "../i18n";
+import Hologram from "../components/home/Hologram.astro";
+import Bars from "../components/hud/Bars.astro";
+import Gauge from "../components/hud/Gauge.astro";
+import LeaderLine from "../components/hud/LeaderLine.astro";
+import Panel from "../components/hud/Panel.astro";
+import Readout from "../components/hud/Readout.astro";
+import ScanLine from "../components/hud/ScanLine.astro";
+import Ticker from "../components/hud/Ticker.astro";
+import TickRuler from "../components/hud/TickRuler.astro";
+import { format, formatNumber, localizePath, pick, useTranslations, type Locale } from "../i18n";
 import SiteLayout from "../layouts/SiteLayout.astro";
+import { getCareer, getProfile, getProjects, getSkillGroups } from "../lib/content";
 
 interface Props {
   locale: Locale;
@@ -8,8 +18,299 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
+const profile = await getProfile();
+const projects = await getProjects();
+const skills = (await getSkillGroups()).flatMap((group) => group.data.items);
+const bachelor = (await getCareer()).find((entry) => entry.data.grade);
+const gradeValue = bachelor?.data.grade ?? "96/110";
+const [gradeScore = 96, gradeMax = 110] = gradeValue.split("/").map(Number);
+const completed = projects.filter((project) => project.data.status === "completed").length;
+const coordinates = `${formatNumber(profile.location.latitude, locale, { minimumFractionDigits: 4 })}°N ${formatNumber(profile.location.longitude, locale, { minimumFractionDigits: 4 })}°E`;
+
+const log = [
+  `LOAD profile.yaml ......... OK`,
+  `INDEX skills .............. ${skills.length}`,
+  `INDEX projects ............ ${projects.length}`,
+  `INDEX career .............. 3`,
+  `LOCALE .................... ${locale.toUpperCase()}`,
+  `RENDER .................... STATIC`,
+  `HOLO.CORE ................. 21 NODES`,
+  `HOLO.SHELL ................ 20 PANELS`,
+  `ASSISTANT ................. STANDBY`,
+  `GLOW ...................... NOMINAL`,
+];
+const nameParts = profile.name.split(" ");
 ---
 
-<SiteLayout locale={locale} title={t.meta.homeTitle} fullTitle={true} description={t.meta.homeDescription} path="/">
-  <p class="p-10">Home</p>
+<SiteLayout locale={locale} title={t.meta.homeTitle} fullTitle description={t.meta.homeDescription} path="/" ogType="profile">
+  <div class="home" data-parallax>
+    <section class="identity" aria-labelledby="home-title">
+      <p class="eyebrow label materialize" style="--delay:100ms">
+        <span class="dot" aria-hidden="true"></span>{t.home.eyebrow}
+      </p>
+      <p class="greeting materialize" style="--delay:180ms">{t.home.greeting}</p>
+      <h1 id="home-title" class="name glow-text materialize" style="--delay:240ms">
+        {nameParts.map((part) => <span>{part}</span>)}
+      </h1>
+      <p class="role label materialize" style="--delay:320ms">{pick(profile.role, locale)}</p>
+      <p class="tagline materialize" style="--delay:380ms">{pick(profile.tagline, locale)}</p>
+
+      <nav class="actions materialize" style="--delay:460ms" aria-label={t.home.explore}>
+        <a class="action" href={localizePath("/about", locale)}>
+          <span class="action-index" aria-hidden="true">01</span>{t.home.aboutCta}
+        </a>
+        <a class="action" href={localizePath("/projects", locale)}>
+          <span class="action-index" aria-hidden="true">02</span>{t.home.projectsCta}
+        </a>
+        <button class="action action-amber js-only" type="button" data-open-assistant>
+          <span class="action-index" aria-hidden="true">03</span>{t.home.assistantCta}
+        </button>
+      </nav>
+      <p class="hint micro js-only">{format(t.home.assistantHint, { key: "` / Ctrl+K" })}</p>
+    </section>
+
+    <div class="stage">
+      <Hologram label={t.home.hologramLabel} />
+      <div class="callout callout-tl" aria-hidden="true">
+        <span class="micro">Core · 21 nodes</span>
+        <LeaderLine width={110} height={46} />
+      </div>
+      <div class="callout callout-br" aria-hidden="true">
+        <LeaderLine width={110} height={46} flip />
+        <span class="micro">
+          Inspect <b class="readout text-amber" data-readout="panel">P-01</b> · stress <b class="readout" data-readout="stress">0.08</b>
+        </span>
+      </div>
+    </div>
+
+    <aside class="diagnostics" aria-label={t.home.diagnostics}>
+      <Panel label={t.home.diagnostics} code="DX-07" class="relative overflow-hidden" materialize delay={520}>
+        <div class="gauges">
+          <Gauge value={gradeScore / gradeMax} display={String(gradeScore)} label={`${t.about.grade} /${gradeMax}`} size={104} tone="amber" />
+          <Gauge
+            value={completed / Math.max(projects.length, 1)}
+            display={`${completed}/${projects.length}`}
+            label={t.projects.statusCompleted}
+            size={104}
+          />
+        </div>
+        <Bars class="mt-4" seed={11} count={28} height={22} />
+        <ScanLine period={8} />
+      </Panel>
+
+      <Panel label={t.home.readouts} code="RD-02" materialize delay={620}>
+        <dl class="readouts">
+          <div><dt class="micro">{t.status.localTime} · {t.status.location}</dt><dd class="readout" data-readout="clock">--:--:--</dd></div>
+          <div><dt class="micro">{t.status.uptime}</dt><dd class="readout" data-readout="uptime">00:00:00</dd></div>
+          <div><dt class="micro">{t.home.coordinates}</dt><dd class="readout">{coordinates}</dd></div>
+          <div><dt class="micro">{t.home.degree}</dt><dd class="readout">{t.home.degreeValue}</dd></div>
+          <div class="wide"><dt class="micro">{t.home.focus}</dt><dd class="readout text-amber">{t.home.focusValue}</dd></div>
+        </dl>
+        <Ticker lines={log} rows={5} class="mt-4" />
+      </Panel>
+    </aside>
+
+    <div class="ruler" aria-hidden="true">
+      <TickRuler ticks={121} majorEvery={10} start={0} step={1} />
+    </div>
+  </div>
 </SiteLayout>
+
+<style>
+  .home {
+    display: grid;
+    gap: 2rem;
+    max-width: 88rem;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+    grid-template-areas: "identity" "stage" "diagnostics" "ruler";
+  }
+  .identity {
+    grid-area: identity;
+    align-self: center;
+  }
+  .stage {
+    grid-area: stage;
+    position: relative;
+  }
+  .diagnostics {
+    grid-area: diagnostics;
+    display: grid;
+    gap: 1.25rem;
+    align-content: center;
+  }
+  .ruler {
+    grid-area: ruler;
+    opacity: 0.7;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--amber);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    background: var(--amber);
+    box-shadow: 0 0 10px var(--glow-amber);
+    animation: blink 1.6s steps(2) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.2;
+    }
+  }
+  .greeting {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--ice);
+  }
+  .name {
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(2.75rem, 12vw, 4.5rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 0.92;
+  }
+  .name span:last-child {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--cyan);
+    text-shadow: none;
+    filter: drop-shadow(0 0 10px rgb(79 210 255 / 0.45));
+  }
+  .role {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+  }
+  .tagline {
+    margin-top: 0.75rem;
+    max-width: 34rem;
+    font-size: 1.05rem;
+    color: var(--ice);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .action {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--core);
+    background: rgb(79 210 255 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(79 210 255 / 0.45);
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: background-color var(--t-fast), box-shadow var(--t-fast), color var(--t-fast);
+  }
+  .action:hover {
+    background: rgb(79 210 255 / 0.18);
+    box-shadow: inset 0 0 0 1px var(--cyan), inset 0 0 18px rgb(79 210 255 / 0.25);
+    text-shadow: none;
+  }
+  .action-amber {
+    color: var(--amber);
+    background: rgb(255 179 71 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(255 179 71 / 0.5);
+  }
+  .action-amber:hover {
+    background: rgb(255 179 71 / 0.16);
+    box-shadow: inset 0 0 0 1px var(--amber), inset 0 0 18px rgb(255 179 71 / 0.25);
+  }
+  .action-index {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    opacity: 0.7;
+  }
+  .hint {
+    margin-top: 0.9rem;
+  }
+  @media (pointer: coarse) {
+    .hint {
+      display: none;
+    }
+  }
+  .gauges {
+    display: flex;
+    justify-content: space-around;
+    gap: 1rem;
+  }
+  .readouts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem 1rem;
+  }
+  .readouts .wide {
+    grid-column: 1 / -1;
+  }
+  .readouts dd {
+    font-size: 0.85rem;
+  }
+  .callout {
+    display: none;
+  }
+
+  @media (min-width: 1100px) {
+    .home {
+      grid-template-columns: minmax(22rem, 1fr) minmax(0, 1.25fr) minmax(17rem, 0.75fr);
+      grid-template-areas: "identity stage diagnostics" "ruler ruler ruler";
+      align-items: center;
+      min-height: calc(100dvh - var(--header-h) - var(--statusbar-h) - 1rem);
+      padding-top: 1rem;
+    }
+    .name {
+      font-size: clamp(3.25rem, 5.2vw, 5.25rem);
+    }
+    .callout {
+      position: absolute;
+      display: flex;
+      align-items: flex-end;
+      gap: 0.25rem;
+    }
+    .callout-tl {
+      top: 12%;
+      left: 0;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .callout-tl :global(svg) {
+      margin-left: 2.5rem;
+    }
+    .callout-br {
+      right: 2%;
+      bottom: 13%;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .callout-br :global(svg) {
+      margin-right: 2.5rem;
+    }
+    .callout b {
+      font-weight: 500;
+    }
+  }
+  @media (max-width: 640px) {
+    .ruler,
+    .diagnostics :global(.ticker) {
+      display: none;
+    }
+    .stage {
+      margin-inline: -0.5rem;
+    }
+  }
+</style>

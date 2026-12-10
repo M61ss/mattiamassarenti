@@ -64,6 +64,7 @@ const ogImage = new URL(`/og/${locale}.png`, site).href;
 
     <script is:inline>
       // Applied before first paint: no flash when the glow is dialled down.
+      document.documentElement.classList.add("js");
       try {
         if (localStorage.getItem("glow") === "low") document.documentElement.dataset.glow = "low";
       } catch {}

@@ -122,6 +122,11 @@
 }
 
 @layer utilities {
+  /* Controls that need JavaScript stay hidden when it is not available */
+  html:not(.js) .js-only {
+    display: none !important;
+  }
+
   .spin {
     animation: hud-spin var(--spin, var(--spin-mid)) linear infinite;
     transform-box: fill-box;
