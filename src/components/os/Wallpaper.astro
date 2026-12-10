@@ -26,6 +26,14 @@ const coordinates = `${formatNumber(profile.location.latitude, locale, { minimum
     <Hologram label={t.home.hologramLabel} />
   </div>
 
+  <!-- Phones only: the date, as the first widget of the home screen. -->
+  <div class="glance js-only">
+    <p class="glance-date" data-readout="date"></p>
+    <p class="glance-place micro">
+      {t.status.location} · {coordinates}
+    </p>
+  </div>
+
   <section class="identity" aria-label={profile.name}>
     <p class="identity-greeting">{t.home.greeting}</p>
     <Name class="identity-name">

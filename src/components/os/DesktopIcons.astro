@@ -15,7 +15,7 @@ const items = launchers(locale, ["about", "projects", "jarvis", "resume", "setti
 <nav class="desk-icons" aria-label={t.os.icons}>
   <ul>
     {items.map((item) => (
-      <li class:list={[!item.href && "js-only", item.id === "trash" && "desk-icon-trash"]}>
+      <li class:list={[!item.href && "js-only"]} data-app={item.id}>
         <Launcher item={item} variant="desk" />
       </li>
     ))}

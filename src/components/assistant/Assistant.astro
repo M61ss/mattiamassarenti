@@ -190,7 +190,7 @@ const json = JSON.stringify(data).replace(/</g, "\\u003c");
       display: none;
     }
   }
-  @media (max-width: 760px) {
+  @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
     .input {
       font-size: 16px; /* prevents zoom on focus in iOS Safari */
     }

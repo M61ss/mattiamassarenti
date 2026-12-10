@@ -64,10 +64,15 @@ const target: Locale = locale === "en" ? "it" : "en";
   .lang-hint[hidden] {
     display: none;
   }
-  @media (max-width: 760px) {
+  @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+    /* A notification from the top, as on Android; the bottom belongs to the favourites. */
     .lang-hint {
-      right: 1rem;
-      bottom: calc(2.25rem + env(safe-area-inset-bottom));
+      top: calc(var(--topbar-h) + env(safe-area-inset-top) + 0.5rem);
+      right: 0.75rem;
+      bottom: auto;
+      left: 0.75rem;
+      max-width: none;
+      border-radius: 18px;
     }
     /* Only on the home screen: over a full-screen app it would cover the content. */
     :global(html.has-app) .lang-hint {

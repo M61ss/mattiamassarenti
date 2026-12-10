@@ -2,7 +2,8 @@
  * The desktop: top bar, wallpaper, icons, windows, dock and menus.
  * With JavaScript everything is fixed to the screen; without it (html:not(.js))
  * the page is a plain document: the open window, then the icons as links.
- * At 760px and below the desktop becomes a phone home screen.
+ * On phones (760px wide and below, or a touch screen under 500px tall) the
+ * desktop becomes an Android-style home screen.
  */
 
 :root {
@@ -179,6 +180,9 @@ html.js .desktop {
   transform: translate(-50%, -52%);
   opacity: 0.92;
   transition: opacity 0.6s;
+  /* Its own layer: the rings turn on every frame, and what sits on top of them
+     (icons, windows, the dock) should not be redrawn with them. */
+  will-change: transform;
 }
 html[data-wallpaper="minimal"] .wall-core {
   opacity: 0.18;
@@ -788,70 +792,241 @@ html.js .win-bar {
   }
 }
 
-/* ---------- phones: a home screen and full-screen apps ---------- */
+/* ---------- phones: an Android-style home screen and full-screen apps ---------- */
 
-@media (max-width: 760px) {
+.glance,
+.dock-search {
+  display: none;
+}
+
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   :root {
-    --topbar-h: 2.5rem;
+    --topbar-h: 2rem;
+    --app-icon: 56px;
+    --search-h: 3rem;
+    --hotseat-h: 4.25rem;
+    /* From the bottom: search bar, favourites, then the home screen's own icons. */
+    --search-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    --hotseat-bottom: calc(var(--search-bottom) + var(--search-h) + 0.6rem);
+    --icons-bottom: calc(var(--hotseat-bottom) + var(--hotseat-h) + 0.75rem);
   }
-  .topbar-status,
-  .topbar-app {
+
+  /* Status bar: the time on the left, the rest on the right. */
+  .topbar {
+    gap: 0.5rem;
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(0.6rem, env(safe-area-inset-right));
+    background: rgb(2 9 16 / 0.94);
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .topbar-brand,
+  .topbar-app,
+  .topbar-status {
     display: none;
   }
-  .topbar-brand {
-    font-size: 0.75rem;
+  .topbar-right {
+    display: contents;
+  }
+  .topbar-clock {
+    order: -1;
+    min-width: 0;
+    margin-right: auto;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+  }
+  .topbar-menu {
+    order: 2;
   }
 
-  .wall-core {
-    top: auto;
-    bottom: -6%;
-    left: 50%;
-    width: min(30rem, 110vw);
-    transform: translateX(-50%);
-    opacity: 0.55;
+  /* Widgets at the top: the date, then who this is. */
+  .wallpaper {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem 1rem 0;
+  }
+  .glance {
+    display: block;
+    padding-inline: 0.35rem;
+  }
+  .glance-date {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--core);
+  }
+  .glance-place {
+    margin-top: 0.4rem;
   }
   .identity {
-    top: 1.5rem;
-    left: 1.25rem;
-    right: 1.25rem;
+    position: static;
+    max-width: none;
+    padding: 1rem 1.15rem 1.1rem;
+    border-radius: 24px;
+    background: rgb(4 13 21 / 0.72);
+    box-shadow: inset 0 0 0 1px var(--edge);
+  }
+  .identity-greeting {
+    font-size: 0.85rem;
   }
   .identity-name {
-    font-size: 2rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 0.45rem;
+    font-size: 1.5rem;
+  }
+  .identity-role {
+    margin-top: 0.55rem;
+    font-size: 0.7rem;
+    line-height: 1.5;
   }
   .identity-tagline,
   .identity-hint,
-  .widget,
-  .dock {
+  .widget {
+    display: none;
+  }
+  .wall-core {
+    top: 55%;
+    left: 50%;
+    width: min(28rem, 115vw);
+    transform: translate(-50%, -50%);
+    opacity: 0.45;
+  }
+
+  /* Round icons with one-line labels, as an Android launcher draws them. */
+  .launcher .app-icon {
+    width: var(--app-icon);
+    height: var(--app-icon);
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 25%, rgb(79 210 255 / 0.2), rgb(5 16 25 / 0.94) 72%);
+    box-shadow:
+      inset 0 0 0 1px rgb(155 231 255 / 0.22),
+      0 6px 14px rgb(0 0 0 / 0.45);
+    filter: none;
+  }
+  .launcher .app-icon-tile {
     display: none;
   }
 
+  /* The home screen's own icons sit just above the favourites, four to a row. */
   .desk-icons {
-    top: calc(var(--topbar-h) + 14rem);
-    left: 0.75rem;
-    right: 0.75rem;
-    bottom: auto;
+    top: auto;
+    right: 0.5rem;
+    bottom: var(--icons-bottom);
+    left: 0.5rem;
   }
   .desk-icons ul {
     grid-auto-flow: row;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: none;
     justify-content: stretch;
-    gap: 0.75rem 0.25rem;
+    gap: 0.9rem 0;
     direction: ltr;
+  }
+  /* These four live in the favourites row instead (which needs JavaScript). */
+  html.js .desk-icons [data-app="about"],
+  html.js .desk-icons [data-app="projects"],
+  html.js .desk-icons [data-app="jarvis"],
+  html.js .desk-icons [data-app="resume"] {
+    display: none;
   }
   .launcher-desk {
     width: 100%;
     height: auto;
-    padding: 0.4rem 0.1rem;
-  }
-  .launcher-desk .app-icon {
-    width: 58px;
-    height: 58px;
+    gap: 0.4rem;
+    padding: 0.25rem 0.15rem;
   }
   .launcher-desk:hover {
     background: none;
   }
+  .launcher-label {
+    overflow: hidden;
+    width: 100%;
+    padding: 0;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 
+  /* The dock becomes the favourites row, with the search bar under it. */
+  .dock {
+    right: 0;
+    bottom: var(--search-bottom);
+    left: 0;
+    display: grid;
+    gap: 0.6rem;
+    max-width: none;
+    padding-inline: 1rem;
+    transform: none;
+  }
+  .dock-list {
+    justify-content: space-around;
+    height: var(--hotseat-h);
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .dock [data-app="settings"],
+  .dock [data-app="trash"],
+  .dock-sep,
+  .dock-file,
+  .dock-tip,
+  .dock-dot {
+    display: none !important;
+  }
+  .launcher-dock {
+    width: var(--app-icon);
+    height: var(--app-icon);
+    border-radius: 50%;
+  }
+  .launcher-dock:hover {
+    background: none;
+    transform: none;
+  }
+  .dock-search {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: var(--search-h);
+    padding: 0 1.15rem;
+    font-size: 0.95rem;
+    color: var(--ice);
+    border-radius: 999px;
+    background: rgb(5 16 25 / 0.9);
+    box-shadow:
+      inset 0 0 0 1px var(--edge-strong),
+      0 8px 20px -8px rgb(0 0 0 / 0.8);
+    cursor: text;
+  }
+  .dock-search .app-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  /* J.A.R.V.I.S. speaks from the bottom, like a snackbar. */
+  .toast {
+    top: auto;
+    right: 1rem;
+    bottom: calc(var(--search-bottom) + var(--search-h) + 0.75rem);
+    left: 1rem;
+    max-width: none;
+    transform: translateY(8px);
+    /* Opaque: a blur over the animated wallpaper would be redrawn on every frame. */
+    background: rgb(3 11 18 / 0.97);
+    backdrop-filter: none;
+  }
+  .toast.is-visible {
+    transform: none;
+  }
+
+  /* Apps fill the screen. */
   html.js .window {
     inset: calc(var(--topbar-h) + env(safe-area-inset-top)) 0 calc(1.5rem + env(safe-area-inset-bottom)) !important;
     width: auto !important;
@@ -862,15 +1037,14 @@ html.js .win-bar {
     /* Opaque and full screen: a blur behind it would be wasted work on every frame. */
     backdrop-filter: none;
   }
-  .topbar {
-    background: rgb(2 9 16 / 0.94);
-    backdrop-filter: none;
-  }
   /* An app covers the home screen: stop drawing what nobody can see. */
   html.has-app .wallpaper,
   html.has-app .desk-icons {
     visibility: hidden;
     transition: visibility 0s 0.45s; /* after the app has zoomed in */
+  }
+  html.has-app .dock {
+    visibility: hidden;
   }
   .win-bar {
     height: 2.75rem;
@@ -917,6 +1091,18 @@ html.js .win-bar {
     z-index: 1200 !important;
   }
   html.has-keyboard .homebar {
+    display: none !important;
+  }
+}
+
+/* A phone on its side: no room for the name card or the search bar
+   (J.A.R.V.I.S. is in the favourites row anyway). */
+@media (max-height: 500px) and (pointer: coarse) {
+  :root {
+    --search-h: 0px;
+  }
+  .identity,
+  .dock-search {
     display: none !important;
   }
 }

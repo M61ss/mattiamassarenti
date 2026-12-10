@@ -17,17 +17,22 @@ const [trash] = launchers(locale, ["trash"]);
 <nav class="dock" aria-label={t.os.dock}>
   <ul class="dock-list" data-dock>
     {pinned.map((item) => (
-      <li>
+      <li data-app={item.id}>
         <Launcher item={item} variant="dock" />
       </li>
     ))}
     <!-- Open project files are added after this separator by the window manager. -->
     <li class="dock-sep" data-dock-files hidden aria-hidden="true"></li>
     <li class="dock-sep js-only" aria-hidden="true"></li>
-    <li class="js-only">
+    <li class="js-only" data-app="trash">
       <Launcher item={trash} variant="dock" />
     </li>
   </ul>
+  <!-- Phones only: the search bar under the favourites, here a way to ask J.A.R.V.I.S. -->
+  <button type="button" class="dock-search js-only" data-open="jarvis">
+    <AppIcon name="jarvis" size={24} bare />
+    <span>{t.os.ask}</span>
+  </button>
   <template data-dock-file-template>
     <li class="dock-file">
       <button type="button" class="launcher launcher-dock" data-open="">

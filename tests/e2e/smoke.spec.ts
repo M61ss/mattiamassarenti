@@ -33,11 +33,14 @@ for (const [locale, prefix] of [
 
 const win = (page: Page, id: string) => page.locator(`section[data-window="${id}"]`);
 const terminalInput = (page: Page) => page.getByRole("textbox", { name: "Type a command or a question" });
-/** Open an app from the desktop icons, going back to the home screen first on phones. */
+/**
+ * Open an app from the first launcher a visitor can see: a desktop icon, or on
+ * phones the home screen or the favourites row, going back home first.
+ */
 async function launch(page: Page, id: string) {
   const home = page.getByRole("button", { name: "Home" });
   if (await home.isVisible()) await home.click();
-  await page.locator(`.desk-icons [data-open="${id}"]`).click();
+  await page.locator(`.desk-icons [data-open="${id}"]:visible, .dock [data-open="${id}"]:visible`).first().click();
 }
 /** Settle open and close animations before measuring. */
 const settled = (page: Page, id: string) =>
@@ -57,7 +60,7 @@ test("the language switch keeps the open window and remembers the choice", async
 
 test("desktop icons open windows, the address follows, and back closes them", async ({ page }) => {
   await page.goto("/");
-  await page.locator(".desk-icons").getByRole("link", { name: "About me" }).click();
+  await launch(page, "about");
   await expect(win(page, "about")).toBeVisible();
   await expect(page).toHaveURL(/\/about\/?$/);
   await expect(page).toHaveTitle(/^About me ·/);
@@ -183,8 +186,12 @@ test("the recycle bin has notes and refuses to be emptied", async ({ page }) => 
 test("on phones apps fill the screen and the home bar goes back", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phones only");
   await page.goto("/");
-  await expect(page.locator(".dock")).toBeHidden();
-  await page.locator(".desk-icons").getByRole("link", { name: "About me" }).click();
+  // Android-style: the main apps in the favourites row, the rest on the home screen.
+  await expect(page.locator('.dock [data-open="about"]')).toBeVisible();
+  await expect(page.locator('.dock [data-open="settings"]')).toBeHidden();
+  await expect(page.locator('.desk-icons [data-open="about"]')).toBeHidden();
+  await expect(page.locator('.desk-icons [data-open="settings"]')).toBeVisible();
+  await page.locator('.dock [data-open="about"]').click();
   const about = win(page, "about");
   await settled(page, "about");
   const box = (await about.boundingBox())!;
@@ -193,6 +200,33 @@ test("on phones apps fill the screen and the home bar goes back", async ({ page,
   await page.getByRole("button", { name: "Home" }).click();
   await expect(about).toBeHidden();
   await expect(page.getByRole("button", { name: "Home" })).toBeHidden();
+});
+
+test("on phones the home screen comes first, whatever was open before", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only");
+  // A session that had J.A.R.V.I.S. open, for example on a wider screen.
+  await page.addInitScript(() =>
+    sessionStorage.setItem(
+      "desktop:v1",
+      JSON.stringify({
+        windows: [
+          { id: "jarvis", rect: { x: 80, y: 80, width: 560, height: 460 }, maximized: false, minimized: false, z: 11 },
+        ],
+      }),
+    ),
+  );
+  await page.goto("/");
+  await expect(page.locator(".dock-search")).toBeVisible();
+  await expect(win(page, "jarvis")).toBeHidden();
+  await page.locator(".dock-search").click();
+  await expect(terminalInput(page)).toBeVisible();
+});
+
+test("J.A.R.V.I.S. waits to be called on touch screens", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only");
+  await page.goto("/");
+  await expect(page.getByRole("status").filter({ hasText: "should you need me" })).toBeVisible();
+  await expect(win(page, "jarvis")).toBeHidden();
 });
 
 test("on phones the terminal stays above the keyboard", async ({ page, isMobile }) => {

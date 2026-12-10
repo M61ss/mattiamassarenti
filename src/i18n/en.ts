@@ -214,6 +214,7 @@ export const en = {
       shutdown: "Shut down…",
     },
     hint: "Open an icon to begin.",
+    ask: "Ask J.A.R.V.I.S.",
     home: "Home",
     standby: "I'll be right here, should you need me.",
     shutdown:
